@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COMMERCIAL
+  MANAGER
+  CONSULTANT
+}
+
+enum Seniority {
+  JUNIOR
+  CONFIRMED
+  SENIOR
+  MANAGER
+  PARTNER
+}
+
+enum OppStage {
+  LEAD
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum MissionStatus {
+  DRAFT
+  OPEN
+  ACTIVE
+  ON_HOLD
+  CLOSED
+}
+
+enum TSStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CONSULTANT)
+  createdAt    DateTime @default(now())
+
+  consultant            Consultant?
+  ownedOpportunities    Opportunity[] @relation("OppOwner")
+  managedMissions       Mission[]     @relation("MissionManager")
+  approvedTimesheets    Timesheet[]   @relation("TSApprover")
+}
+
+model Consultant {
+  id         String    @id @default(cuid())
+  userId     String    @unique
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  seniority  Seniority @default(CONFIRMED)
+  location   String?
+  phone      String?
+  dailyRate  Decimal?  @db.Decimal(10, 2)
+  active     Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+
+  skills         ConsultantSkill[]
+  certifications Certification[]
+  experiences    Experience[]
+  staffings      Staffing[]
+  timesheets     Timesheet[]
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  name      String
+  category  String
+  createdAt DateTime @default(now())
+
+  consultants   ConsultantSkill[]
+  opportunities OpportunitySkill[]
+
+  @@unique([name, category])
+}
+
+model ConsultantSkill {
+  consultantId String
+  skillId      String
+  level        Int // 1..5
+
+  consultant Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  skill      Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([consultantId, skillId])
+}
+
+model Certification {
+  id         String    @id @default(cuid())
+  consultantId String
+  consultant Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  name       String
+  issuer     String?
+  obtainedAt DateTime?
+}
+
+model Experience {
+  id           String    @id @default(cuid())
+  consultantId String
+  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  title        String
+  client       String
+  description  String?
+  startDate    DateTime
+  endDate      DateTime?
+}
+
+model Opportunity {
+  id              String    @id @default(cuid())
+  title           String
+  client          String
+  description     String?
+  stage           OppStage  @default(LEAD)
+  estimatedAmount Decimal?  @db.Decimal(12, 2)
+  probability     Int? // 0..100
+  source          String?
+  expectedStart   DateTime?
+  durationMonths  Int?
+  ownerId         String
+  owner           User      @relation("OppOwner", fields: [ownerId], references: [id])
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  requiredSkills OpportunitySkill[]
+  missions       Mission[]
+}
+
+model OpportunitySkill {
+  opportunityId  String
+  skillId        String
+  levelRequired  Int
+  headcount      Int     @default(1)
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  skill       Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([opportunityId, skillId])
+}
+
+model Mission {
+  id           String        @id @default(cuid())
+  opportunityId String?
+  opportunity  Opportunity?  @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  title        String
+  client       String
+  description  String?
+  status       MissionStatus @default(DRAFT)
+  startDate    DateTime
+  endDate      DateTime?
+  budget       Decimal?      @db.Decimal(12, 2)
+  managerId    String
+  manager      User          @relation("MissionManager", fields: [managerId], references: [id])
+  createdAt    DateTime      @default(now())
+
+  staffings        Staffing[]
+  timesheetEntries TimesheetEntry[]
+}
+
+model Staffing {
+  id           String    @id @default(cuid())
+  missionId    String
+  mission      Mission   @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  consultantId String
+  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  role         String
+  allocation   Int // % de temps alloué
+  startDate    DateTime
+  endDate      DateTime?
+  dailyRate    Decimal?  @db.Decimal(10, 2)
+}
+
+model Timesheet {
+  id          String   @id @default(cuid())
+  consultantId String
+  consultant  Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  weekStart   DateTime // lundi de la semaine
+  status      TSStatus @default(DRAFT)
+  submittedAt DateTime?
+  approvedBy  String?
+  approver    User?     @relation("TSApprover", fields: [approvedBy], references: [id])
+  approvedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  entries TimesheetEntry[]
+
+  @@unique([consultantId, weekStart])
+}
+
+model TimesheetEntry {
+  id          String   @id @default(cuid())
+  timesheetId String
+  timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
+  missionId   String?
+  mission     Mission?  @relation(fields: [missionId], references: [id], onDelete: SetNull)
+  date        DateTime
+  hours       Decimal   @db.Decimal(4, 2)
+  comment     String?
+}
