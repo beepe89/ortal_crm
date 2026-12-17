@@ -27,7 +27,8 @@ services:
       PORT: 3000
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
-      - "${APP_PORT:-3000}:3000"
+      # 127.0.0.1 par défaut : derrière un reverse proxy. APP_BIND=0.0.0.0 pour exposer directement.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
     command: >
       sh -c "prisma db push --skip-generate && node server.js"
 

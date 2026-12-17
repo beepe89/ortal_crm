@@ -38,7 +38,7 @@ cp .env.example .env   # renseigner SESSION_SECRET et POSTGRES_PASSWORD
 docker compose --profile seed run --rm seed
 ```
 
-L'application écoute sur le port 3000 (paramétrable via `APP_PORT`). Prévoir un reverse proxy (Caddy/Nginx) en frontal pour le HTTPS.
+L'application écoute sur `127.0.0.1:3000` (paramétrable via `APP_PORT`), derrière un reverse proxy (Nginx/Caddy) qui assure le HTTPS. Pour l'exposer directement sans proxy : `APP_BIND=0.0.0.0`.
 Tant que l'app est servie en HTTP simple (ex. `http://<ip>:3000`), mettre `COOKIE_SECURE=false` dans `.env`, sinon le navigateur refuse le cookie de session et la connexion échoue.
 
 ## Comptes de démo (seed)
