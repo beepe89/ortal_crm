@@ -4,8 +4,13 @@ import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
   const user = await requireUser();
+  const { notice } = await searchParams;
   const consultant = await prisma.consultant.findUnique({ where: { userId: user.id } });
 
   const [openOpps, activeMissions, pendingTS, profiles, myTS] = await Promise.all([
@@ -23,6 +28,7 @@ export default async function DashboardPage() {
   return (
     <>
       <h1>Tableau de bord</h1>
+      {notice === "password" && <div className="notice-box">Mot de passe mis à jour.</div>}
       <div className="kpi-grid mb">
         <div className="kpi">
           <div className="value">{openOpps}</div>

@@ -1,14 +1,10 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { logoutAction } from "./actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requireUser();
 
-  const canManage = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
-  const canApprove = ["ADMIN", "MANAGER"].includes(user.role);
 
   return (
     <>
@@ -19,11 +15,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/missions">Missions</Link>
         <Link href="/profiles">Profils</Link>
         <Link href="/timesheets">Timesheets</Link>
+        {user.role === "ADMIN" && <Link href="/admin/users">Administration</Link>}
         <span className="spacer" />
         <span className="user-chip">
-          <span>
+          <Link href="/account/password" title="Changer mon mot de passe">
             {user.name} · {user.role}
-          </span>
+          </Link>
           <form action={logoutAction}>
             <button className="secondary small" type="submit">
               Déconnexion

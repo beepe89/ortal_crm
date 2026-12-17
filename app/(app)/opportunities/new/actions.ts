@@ -3,26 +3,39 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { dateField, numField, withError } from "@/lib/forms";
+
+const STAGES = ["LEAD", "QUALIFIED", "PROPOSAL", "NEGOTIATION", "WON", "LOST"] as const;
 
 export async function createOpportunityAction(formData: FormData) {
   const user = await requireRole("ADMIN", "COMMERCIAL");
+  const fail = (msg: string): never => redirect(withError("/opportunities/new", msg));
 
   const title = String(formData.get("title") ?? "").trim();
   const client = String(formData.get("client") ?? "").trim();
-  if (!title || !client) redirect("/opportunities/new");
+  const stage = String(formData.get("stage") ?? "LEAD");
+  const estimatedAmount = numField(formData, "estimatedAmount", 0);
+  const probability = numField(formData, "probability", 0, 100);
+  const expectedStart = dateField(formData, "expectedStart");
+  const durationMonths = numField(formData, "durationMonths", 1, 120);
+  const ownerId = String(formData.get("ownerId") ?? "") || user.id;
 
-  const estimatedAmount = formData.get("estimatedAmount");
-  const probability = formData.get("probability");
-  const expectedStart = formData.get("expectedStart");
-  const durationMonths = formData.get("durationMonths");
+  if (!title || !client) return fail("Le titre et le client sont obligatoires.");
+  if (!(STAGES as readonly string[]).includes(stage)) return fail("Étape inconnue.");
+  if (estimatedAmount === undefined) return fail("Le montant doit être un nombre positif.");
+  if (probability === undefined) return fail("La probabilité doit être comprise entre 0 et 100.");
+  if (expectedStart === undefined) return fail("La date de démarrage n'est pas valide.");
+  if (durationMonths === undefined) return fail("La durée doit être comprise entre 1 et 120 mois.");
+  const owner = await prisma.user.findFirst({ where: { id: ownerId, active: true } });
+  if (!owner) return fail("Choisissez un responsable actif.");
 
   const skills = await prisma.skill.findMany();
   const requiredSkills = skills
     .filter((s) => formData.get(`skill-${s.id}`) === "on")
     .map((s) => ({
       skillId: s.id,
-      levelRequired: Math.min(5, Math.max(1, Number(formData.get(`level-${s.id}`)) || 3)),
-      headcount: Math.max(1, Number(formData.get(`headcount-${s.id}`)) || 1),
+      levelRequired: Math.min(5, Math.max(1, Math.round(Number(formData.get(`level-${s.id}`))) || 3)),
+      headcount: Math.max(1, Math.round(Number(formData.get(`headcount-${s.id}`))) || 1),
     }));
 
   const opportunity = await prisma.opportunity.create({
@@ -30,13 +43,13 @@ export async function createOpportunityAction(formData: FormData) {
       title,
       client,
       description: String(formData.get("description") ?? "") || null,
-      stage: String(formData.get("stage")) as never,
-      estimatedAmount: estimatedAmount ? Number(estimatedAmount) : null,
-      probability: probability ? Number(probability) : null,
+      stage: stage as (typeof STAGES)[number],
+      estimatedAmount,
+      probability: probability === null ? null : Math.round(probability),
       source: String(formData.get("source") ?? "") || null,
-      expectedStart: expectedStart ? new Date(String(expectedStart)) : null,
-      durationMonths: durationMonths ? Number(durationMonths) : null,
-      ownerId: String(formData.get("ownerId")) || user.id,
+      expectedStart,
+      durationMonths: durationMonths === null ? null : Math.round(durationMonths),
+      ownerId,
       requiredSkills: { create: requiredSkills },
     },
   });

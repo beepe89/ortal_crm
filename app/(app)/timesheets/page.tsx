@@ -22,10 +22,10 @@ const TS_LABELS: Record<string, string> = {
 export default async function TimesheetsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ week?: string }>;
+  searchParams: Promise<{ week?: string; error?: string }>;
 }) {
   const user = await requireUser();
-  const { week } = await searchParams;
+  const { week, error } = await searchParams;
   const weekStart = parseWeekStart(week);
   const isManager = ["ADMIN", "MANAGER"].includes(user.role);
 
@@ -60,7 +60,8 @@ export default async function TimesheetsPage({
 
   const pending = isManager
     ? await prisma.timesheet.findMany({
-        where: { status: "SUBMITTED" },
+        // ses propres timesheets sont validés par un autre manager
+        where: { status: "SUBMITTED", consultant: { userId: { not: user.id } } },
         include: {
           consultant: { include: { user: true } },
           entries: { include: { mission: true } },
@@ -78,6 +79,7 @@ export default async function TimesheetsPage({
   return (
     <>
       <h1>Timesheets</h1>
+      {error && <div className="error-box" role="alert">{error}</div>}
 
       {isManager && (
         <div className="panel">

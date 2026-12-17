@@ -3,30 +3,43 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { dateField, numField, withError } from "@/lib/forms";
+
+const STATUSES = ["DRAFT", "OPEN", "ACTIVE", "ON_HOLD", "CLOSED"] as const;
 
 export async function createMissionAction(formData: FormData) {
   await requireRole("ADMIN", "MANAGER");
+  const fail = (msg: string): never => redirect(withError("/missions/new", msg));
 
   const title = String(formData.get("title") ?? "").trim();
   const client = String(formData.get("client") ?? "").trim();
-  const startDate = String(formData.get("startDate") ?? "");
-  if (!title || !client || !startDate) redirect("/missions/new");
+  const startDate = dateField(formData, "startDate");
+  const endDate = dateField(formData, "endDate");
+  const budget = numField(formData, "budget", 0);
+  const status = String(formData.get("status") ?? "DRAFT");
+  const managerId = String(formData.get("managerId") ?? "");
+  const opportunityId = String(formData.get("opportunityId") ?? "") || null;
 
-  const endDate = String(formData.get("endDate") ?? "");
-  const budget = formData.get("budget");
-  const opportunityId = String(formData.get("opportunityId") ?? "");
+  if (!title || !client) return fail("Le titre et le client sont obligatoires.");
+  if (!startDate) return fail("La date de début est obligatoire.");
+  if (endDate === undefined) return fail("La date de fin n'est pas valide.");
+  if (endDate && endDate < startDate) return fail("La date de fin doit être postérieure à la date de début.");
+  if (budget === undefined) return fail("Le budget doit être un montant positif.");
+  if (!(STATUSES as readonly string[]).includes(status)) return fail("Statut inconnu.");
+  const manager = await prisma.user.findFirst({ where: { id: managerId, active: true, role: { in: ["ADMIN", "MANAGER"] } } });
+  if (!manager) return fail("Choisissez un manager actif.");
 
   const mission = await prisma.mission.create({
     data: {
       title,
       client,
       description: String(formData.get("description") ?? "") || null,
-      status: String(formData.get("status")) as never,
-      startDate: new Date(startDate),
-      endDate: endDate ? new Date(endDate) : null,
-      budget: budget ? Number(budget) : null,
-      managerId: String(formData.get("managerId")),
-      opportunityId: opportunityId || null,
+      status: status as (typeof STATUSES)[number],
+      startDate,
+      endDate,
+      budget,
+      managerId,
+      opportunityId,
     },
   });
 

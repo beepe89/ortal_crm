@@ -47,30 +47,39 @@ enum TSStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         Role     @default(CONSULTANT)
-  createdAt    DateTime @default(now())
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String
+  name               String
+  role               Role      @default(CONSULTANT)
+  // Compte désactivé : connexion refusée, sessions en cours invalidées. On n'efface jamais un compte.
+  active             Boolean   @default(true)
+  // Incrémenté à chaque changement de mot de passe / désactivation : invalide les sessions existantes.
+  sessionVersion     Int       @default(0)
+  // Mot de passe attribué par un admin : à changer à la prochaine connexion.
+  mustChangePassword Boolean   @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @default(now()) @updatedAt
 
-  consultant            Consultant?
-  ownedOpportunities    Opportunity[] @relation("OppOwner")
-  managedMissions       Mission[]     @relation("MissionManager")
-  approvedTimesheets    Timesheet[]   @relation("TSApprover")
+  consultant         Consultant?
+  ownedOpportunities Opportunity[] @relation("OppOwner")
+  managedMissions    Mission[]     @relation("MissionManager")
+  auditActions       AuditLog[]    @relation("AuditActor")
+  approvedTimesheets Timesheet[]   @relation("TSApprover")
 }
 
 model Consultant {
-  id         String    @id @default(cuid())
-  userId     String    @unique
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title      String
-  seniority  Seniority @default(CONFIRMED)
-  location   String?
-  phone      String?
-  dailyRate  Decimal?  @db.Decimal(10, 2)
-  active     Boolean   @default(true)
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title     String
+  seniority Seniority @default(CONFIRMED)
+  location  String?
+  phone     String?
+  dailyRate Decimal?  @db.Decimal(10, 2)
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
 
   skills         ConsultantSkill[]
   certifications Certification[]
@@ -100,19 +109,22 @@ model ConsultantSkill {
   skill      Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@id([consultantId, skillId])
+  @@index([skillId])
 }
 
 model Certification {
-  id         String    @id @default(cuid())
+  id           String     @id @default(cuid())
   consultantId String
-  consultant Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
-  name       String
-  issuer     String?
-  obtainedAt DateTime?
+  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  name         String
+  issuer       String?
+  obtainedAt   DateTime?
+
+  @@index([consultantId])
 }
 
 model Experience {
-  id           String    @id @default(cuid())
+  id           String     @id @default(cuid())
   consultantId String
   consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
   title        String
@@ -120,6 +132,8 @@ model Experience {
   description  String?
   startDate    DateTime
   endDate      DateTime?
+
+  @@index([consultantId])
 }
 
 model Opportunity {
@@ -140,76 +154,106 @@ model Opportunity {
 
   requiredSkills OpportunitySkill[]
   missions       Mission[]
+
+  @@index([ownerId])
 }
 
 model OpportunitySkill {
-  opportunityId  String
-  skillId        String
-  levelRequired  Int
-  headcount      Int     @default(1)
+  opportunityId String
+  skillId       String
+  levelRequired Int
+  headcount     Int    @default(1)
 
   opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
   skill       Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
 
   @@id([opportunityId, skillId])
+  @@index([skillId])
 }
 
 model Mission {
-  id           String        @id @default(cuid())
+  id            String        @id @default(cuid())
   opportunityId String?
-  opportunity  Opportunity?  @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
-  title        String
-  client       String
-  description  String?
-  status       MissionStatus @default(DRAFT)
-  startDate    DateTime
-  endDate      DateTime?
-  budget       Decimal?      @db.Decimal(12, 2)
-  managerId    String
-  manager      User          @relation("MissionManager", fields: [managerId], references: [id])
-  createdAt    DateTime      @default(now())
+  opportunity   Opportunity?  @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  title         String
+  client        String
+  description   String?
+  status        MissionStatus @default(DRAFT)
+  startDate     DateTime
+  endDate       DateTime?
+  budget        Decimal?      @db.Decimal(12, 2)
+  managerId     String
+  manager       User          @relation("MissionManager", fields: [managerId], references: [id])
+  createdAt     DateTime      @default(now())
 
   staffings        Staffing[]
   timesheetEntries TimesheetEntry[]
+
+  @@index([opportunityId])
+  @@index([managerId])
 }
 
 model Staffing {
-  id           String    @id @default(cuid())
+  id           String     @id @default(cuid())
   missionId    String
-  mission      Mission   @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  mission      Mission    @relation(fields: [missionId], references: [id], onDelete: Restrict)
   consultantId String
-  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
   role         String
   allocation   Int // % de temps alloué
   startDate    DateTime
   endDate      DateTime?
-  dailyRate    Decimal?  @db.Decimal(10, 2)
+  dailyRate    Decimal?   @db.Decimal(10, 2)
+
+  @@index([missionId])
+  @@index([consultantId])
 }
 
 model Timesheet {
-  id          String   @id @default(cuid())
+  id           String     @id @default(cuid())
   consultantId String
-  consultant  Consultant @relation(fields: [consultantId], references: [id], onDelete: Cascade)
-  weekStart   DateTime // lundi de la semaine
-  status      TSStatus @default(DRAFT)
-  submittedAt DateTime?
-  approvedBy  String?
-  approver    User?     @relation("TSApprover", fields: [approvedBy], references: [id])
-  approvedAt  DateTime?
-  createdAt   DateTime @default(now())
+  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  weekStart    DateTime // lundi de la semaine
+  status       TSStatus   @default(DRAFT)
+  submittedAt  DateTime?
+  approvedBy   String?
+  approver     User?      @relation("TSApprover", fields: [approvedBy], references: [id])
+  approvedAt   DateTime?
+  createdAt    DateTime   @default(now())
 
   entries TimesheetEntry[]
 
   @@unique([consultantId, weekStart])
+  @@index([status])
+  @@index([approvedBy])
 }
 
 model TimesheetEntry {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   timesheetId String
   timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
   missionId   String?
-  mission     Mission?  @relation(fields: [missionId], references: [id], onDelete: SetNull)
+  mission     Mission?  @relation(fields: [missionId], references: [id], onDelete: Restrict)
   date        DateTime
   hours       Decimal   @db.Decimal(4, 2)
   comment     String?
+
+  @@index([timesheetId])
+  @@index([missionId])
+}
+
+// Journal des actions sensibles (comptes, droits, mots de passe). Jamais modifié ni purgé par l'app.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  action     String // ex. user.create, user.role, user.deactivate, user.password_reset
+  targetType String // ex. User
+  targetId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+  @@index([actorId])
+  @@index([createdAt])
 }

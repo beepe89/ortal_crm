@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import type { Role, User } from "@prisma/client";
@@ -34,8 +35,19 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-export async function createSession(userId: string): Promise<void> {
-  const payload = `${userId}.${Date.now() + SESSION_TTL_MS}`;
+/** Mot de passe temporaire lisible (sans caractères ambigus), donné une seule fois par un admin. */
+export function generateTempPassword(length = 14): string {
+  const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(length);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+export const MIN_PASSWORD_LENGTH = 10;
+
+// Le cookie porte userId, sessionVersion et expiration, signés HMAC. Incrémenter
+// User.sessionVersion (mot de passe changé, compte désactivé) révoque toutes les sessions.
+export async function createSession(user: Pick<User, "id" | "sessionVersion">): Promise<void> {
+  const payload = `${user.id}.${user.sessionVersion}.${Date.now() + SESSION_TTL_MS}`;
   const value = `${Buffer.from(payload).toString("base64url")}.${sign(payload)}`;
   const jar = await cookies();
   jar.set(SESSION_COOKIE, value, {
@@ -53,7 +65,8 @@ export async function destroySession(): Promise<void> {
   jar.delete(SESSION_COOKIE);
 }
 
-export async function getSessionUser(): Promise<User | null> {
+// cache() : une seule lecture du compte par requête, même si layout et page l'appellent tous deux.
+export const getSessionUser = cache(async (): Promise<User | null> => {
   const jar = await cookies();
   const raw = jar.get(SESSION_COOKIE)?.value;
   if (!raw) return null;
@@ -64,14 +77,18 @@ export async function getSessionUser(): Promise<User | null> {
   if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
     return null;
   }
-  const [userId, exp] = payload.split(".");
-  if (!userId || Number(exp) < Date.now()) return null;
-  return prisma.user.findUnique({ where: { id: userId } });
-}
+  const [userId, version, exp] = payload.split(".");
+  if (!userId || !exp || Number(exp) < Date.now()) return null;
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !user.active || String(user.sessionVersion) !== version) return null;
+  return user;
+});
 
+/** Utilisateur connecté, mot de passe à jour. Redirige sinon. */
 export async function requireUser(): Promise<User> {
   const user = await getSessionUser();
   if (!user) redirect("/login");
+  if (user.mustChangePassword) redirect("/account/password");
   return user;
 }
 
@@ -79,4 +96,26 @@ export async function requireRole(...roles: Role[]): Promise<User> {
   const user = await requireUser();
   if (!roles.includes(user.role)) redirect("/dashboard");
   return user;
+}
+
+// --- Limitation des tentatives de connexion (mémoire du process : une seule instance) ---
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 8;
+const loginFailures = new Map<string, number[]>();
+
+export function loginBlocked(key: string, max = LOGIN_MAX_FAILURES): boolean {
+  const now = Date.now();
+  const recent = (loginFailures.get(key) ?? []).filter((t) => now - t < LOGIN_WINDOW_MS);
+  loginFailures.set(key, recent);
+  return recent.length >= max;
+}
+
+export function recordLoginFailure(key: string): void {
+  const list = loginFailures.get(key) ?? [];
+  list.push(Date.now());
+  loginFailures.set(key, list);
+}
+
+export function clearLoginFailures(key: string): void {
+  loginFailures.delete(key);
 }

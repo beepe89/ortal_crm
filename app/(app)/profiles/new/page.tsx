@@ -4,13 +4,19 @@ import { createConsultantAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewProfilePage() {
-  await requireRole("ADMIN", "MANAGER");
+export default async function NewProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const me = await requireRole("ADMIN", "MANAGER");
   const skills = await prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] });
 
   return (
     <>
       <h1>Nouveau profil consultant</h1>
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="panel">
         <form action={createConsultantAction}>
           <div className="form-grid">
@@ -24,16 +30,20 @@ export default async function NewProfilePage() {
             </div>
             <div>
               <label htmlFor="password">Mot de passe initial</label>
-              <input id="password" name="password" type="password" required minLength={8} />
+              <input id="password" name="password" type="password" required minLength={10} />
             </div>
             <div>
               <label htmlFor="role">Rôle</label>
-              <select id="role" name="role" defaultValue="CONSULTANT">
-                <option value="CONSULTANT">Consultant</option>
-                <option value="MANAGER">Manager</option>
-                <option value="COMMERCIAL">Commercial</option>
-                <option value="ADMIN">Admin</option>
-              </select>
+              {me.role === "ADMIN" ? (
+                <select id="role" name="role" defaultValue="CONSULTANT">
+                  <option value="CONSULTANT">Consultant</option>
+                  <option value="MANAGER">Manager</option>
+                  <option value="COMMERCIAL">Commercial</option>
+                  <option value="ADMIN">Admin</option>
+                </select>
+              ) : (
+                <input id="role" value="Consultant" disabled />
+              )}
             </div>
             <div>
               <label htmlFor="title">Poste</label>
