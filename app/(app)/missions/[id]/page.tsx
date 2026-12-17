@@ -77,7 +77,7 @@ export default async function MissionDetailPage({
         {canManage && (
           <form action={updateMissionStatusAction} className="mt row">
             <input type="hidden" name="missionId" value={mission.id} />
-            <select name="status" defaultValue={mission.status}>
+            <select key={mission.status} name="status" defaultValue={mission.status}>
               {Object.entries(STATUS_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
               ))}

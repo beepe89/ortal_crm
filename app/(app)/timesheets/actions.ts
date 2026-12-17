@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireRole, requireUser } from "@/lib/auth";
-import { parseWeekStart } from "@/lib/weeks";
+import { addDays, parseWeekStart } from "@/lib/weeks";
+
+const EDITABLE = ["DRAFT", "REJECTED"];
 
 async function getOwnConsultant() {
   const user = await requireUser();
@@ -23,39 +25,39 @@ async function getOrCreateDraftTimesheet(consultantId: string, weekStart: Date) 
 export async function addEntryAction(formData: FormData) {
   const { consultant } = await getOwnConsultant();
   const weekStart = parseWeekStart(String(formData.get("week")));
-  const ts = await getOrCreateDraftTimesheet(consultant.id, weekStart);
-  if (ts.status !== "DRAFT") return;
-
   const hours = Number(formData.get("hours"));
-  const date = String(formData.get("date"));
-  if (!date || Number.isNaN(hours) || hours <= 0) return;
+  const date = new Date(`${String(formData.get("date"))}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date < weekStart || date > addDays(weekStart, 6)) return;
+  if (Number.isNaN(hours) || hours <= 0 || hours > 24) return;
+
+  const ts = await getOrCreateDraftTimesheet(consultant.id, weekStart);
+  if (!EDITABLE.includes(ts.status)) return;
 
   const missionId = String(formData.get("missionId") ?? "") || null;
   await prisma.timesheetEntry.create({
     data: {
       timesheetId: ts.id,
-      date: new Date(date),
+      date,
       hours,
       missionId,
       comment: String(formData.get("comment") ?? "") || null,
     },
   });
-  revalidatePath(`/timesheets?week=${weekStart.toISOString().slice(0, 10)}`);
+  revalidatePath("/timesheets");
 }
 
 export async function deleteEntryAction(formData: FormData) {
   const { consultant } = await getOwnConsultant();
   const entryId = String(formData.get("entryId"));
-  const week = String(formData.get("week"));
 
   const entry = await prisma.timesheetEntry.findUnique({
     where: { id: entryId },
     include: { timesheet: true },
   });
-  if (!entry || entry.timesheet.consultantId !== consultant.id || entry.timesheet.status !== "DRAFT") return;
+  if (!entry || entry.timesheet.consultantId !== consultant.id || !EDITABLE.includes(entry.timesheet.status)) return;
 
   await prisma.timesheetEntry.delete({ where: { id: entryId } });
-  revalidatePath(`/timesheets?week=${week}`);
+  revalidatePath("/timesheets");
 }
 
 export async function submitTimesheetAction(formData: FormData) {
@@ -66,11 +68,11 @@ export async function submitTimesheetAction(formData: FormData) {
     where: { consultantId_weekStart: { consultantId: consultant.id, weekStart } },
     include: { entries: true },
   });
-  if (!ts || ts.status !== "DRAFT" || ts.entries.length === 0) return;
+  if (!ts || !EDITABLE.includes(ts.status) || ts.entries.length === 0) return;
 
   await prisma.timesheet.update({
     where: { id: ts.id },
-    data: { status: "SUBMITTED", submittedAt: new Date() },
+    data: { status: "SUBMITTED", submittedAt: new Date(), approvedBy: null, approvedAt: null },
   });
   revalidatePath("/timesheets");
 }
@@ -79,8 +81,9 @@ export async function approveTimesheetAction(formData: FormData) {
   const user = await requireRole("ADMIN", "MANAGER");
   const timesheetId = String(formData.get("timesheetId"));
 
-  await prisma.timesheet.update({
-    where: { id: timesheetId },
+  // updateMany + filtre de statut : on ne valide/refuse qu'un timesheet soumis
+  await prisma.timesheet.updateMany({
+    where: { id: timesheetId, status: "SUBMITTED" },
     data: { status: "APPROVED", approvedBy: user.id, approvedAt: new Date() },
   });
   revalidatePath("/timesheets");
@@ -90,8 +93,9 @@ export async function rejectTimesheetAction(formData: FormData) {
   const user = await requireRole("ADMIN", "MANAGER");
   const timesheetId = String(formData.get("timesheetId"));
 
-  await prisma.timesheet.update({
-    where: { id: timesheetId },
+  // updateMany + filtre de statut : on ne valide/refuse qu'un timesheet soumis
+  await prisma.timesheet.updateMany({
+    where: { id: timesheetId, status: "SUBMITTED" },
     data: { status: "REJECTED", approvedBy: user.id, approvedAt: new Date() },
   });
   revalidatePath("/timesheets");

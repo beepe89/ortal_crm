@@ -1,11 +1,11 @@
 import { PrismaClient } from "@prisma/client";
-import { createHmac, scryptSync } from "crypto";
+import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
 
 function hashPassword(password: string): string {
-  const secret = process.env.SESSION_SECRET ?? "seed-secret";
-  const salt = createHmac("sha256", secret).update(password).digest("hex").slice(0, 16);
+  // sel aléatoire par mot de passe (verifyPassword relit le sel stocké : les anciens hashes restent valides)
+  const salt = randomBytes(16).toString("hex");
   return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
 }
 

@@ -69,6 +69,9 @@ export default async function TimesheetsPage({
       })
     : [];
 
+  // Pas encore de timesheet pour la semaine = brouillon vide ; un timesheet refusé redevient modifiable
+  const editable = !currentTS || currentTS.status === "DRAFT" || currentTS.status === "REJECTED";
+
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const totalHours = currentTS?.entries.reduce((sum, e) => sum + Number(e.hours), 0) ?? 0;
 
@@ -105,7 +108,7 @@ export default async function TimesheetsPage({
                           <tbody>
                             {t.entries.map((e) => (
                               <tr key={e.id}>
-                                <td className="small">{new Date(e.date).toLocaleDateString("fr-FR")}</td>
+                                <td className="small">{new Date(e.date).toLocaleDateString("fr-FR", { timeZone: "UTC" })}</td>
                                 <td className="small">{e.mission?.title ?? "—"}</td>
                                 <td>{Number(e.hours)} h</td>
                                 <td className="small">{e.comment ?? "—"}</td>
@@ -160,12 +163,12 @@ export default async function TimesheetsPage({
               <tbody>
                 {currentTS?.entries.map((e) => (
                   <tr key={e.id}>
-                    <td className="small">{new Date(e.date).toLocaleDateString("fr-FR")}</td>
+                    <td className="small">{new Date(e.date).toLocaleDateString("fr-FR", { timeZone: "UTC" })}</td>
                     <td className="small">{e.mission?.title ?? "—"}</td>
                     <td>{Number(e.hours)} h</td>
                     <td className="small">{e.comment ?? "—"}</td>
                     <td>
-                      {currentTS.status === "DRAFT" && (
+                      {editable && (
                         <form action={deleteEntryAction}>
                           <input type="hidden" name="entryId" value={e.id} />
                           <input type="hidden" name="week" value={weekStart.toISOString().slice(0, 10)} />
@@ -181,7 +184,7 @@ export default async function TimesheetsPage({
               </tbody>
             </table>
 
-            {currentTS?.status === "DRAFT" && (
+            {editable && (
               <form action={addEntryAction} className="mt">
                 <input type="hidden" name="week" value={weekStart.toISOString().slice(0, 10)} />
                 <div className="form-grid">
@@ -190,7 +193,7 @@ export default async function TimesheetsPage({
                     <select id="date" name="date" defaultValue={weekStart.toISOString().slice(0, 10)}>
                       {weekDays.map((d) => (
                         <option key={d.toISOString()} value={d.toISOString().slice(0, 10)}>
-                          {d.toLocaleDateString("fr-FR", { weekday: "long", day: "2-digit", month: "2-digit" })}
+                          {d.toLocaleDateString("fr-FR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" })}
                         </option>
                       ))}
                     </select>
@@ -219,10 +222,10 @@ export default async function TimesheetsPage({
               </form>
             )}
 
-            {currentTS?.status === "DRAFT" && (
+            {editable && currentTS && currentTS.entries.length > 0 && (
               <form action={submitTimesheetAction} className="mt">
                 <input type="hidden" name="week" value={weekStart.toISOString().slice(0, 10)} />
-                <button type="submit">Soumettre à validation</button>
+                <button type="submit">{currentTS.status === "REJECTED" ? "Soumettre à nouveau" : "Soumettre à validation"}</button>
               </form>
             )}
           </div>

@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createHmac, scryptSync, timingSafeEqual } from "crypto";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import type { Role, User } from "@prisma/client";
 
@@ -17,7 +17,8 @@ function secret(): string {
 }
 
 export function hashPassword(password: string): string {
-  const salt = createHmac("sha256", secret()).update(password).digest("hex").slice(0, 16);
+  // sel aléatoire par mot de passe (verifyPassword relit le sel stocké : les anciens hashes restent valides)
+  const salt = randomBytes(16).toString("hex");
   return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
 }
 
