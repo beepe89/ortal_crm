@@ -8,7 +8,7 @@ import { withError } from "@/lib/forms";
 import { STAGES, isIn, promoteAccountIfClient } from "@/lib/crm";
 
 export async function updateStageAction(fd: FormData) {
-  await requireRole("ADMIN", "COMMERCIAL");
+  await requireRole("ADMIN", "COMMERCIAL", "MANAGER");
   const id = String(fd.get("opportunityId") ?? "");
   const stage = String(fd.get("stage") ?? "");
   if (!isIn(STAGES, stage)) redirect(withError(`/opportunities/${id}`, "Étape inconnue."));

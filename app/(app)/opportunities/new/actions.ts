@@ -9,7 +9,7 @@ import { promoteAccountIfClient } from "@/lib/crm";
 const STAGES = ["LEAD", "QUALIFIED", "PROPOSAL", "NEGOTIATION", "WON", "LOST"] as const;
 
 export async function createOpportunityAction(formData: FormData) {
-  const user = await requireRole("ADMIN", "COMMERCIAL");
+  const user = await requireRole("ADMIN", "COMMERCIAL", "MANAGER");
   const fail = (msg: string): never => redirect(withError("/opportunities/new", msg));
 
   const title = String(formData.get("title") ?? "").trim();
