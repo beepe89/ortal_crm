@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
@@ -108,15 +108,45 @@ async function main() {
     "bob@ortal.fr", "Bob Dupont", "Expert fonctionnel MM", "CONFIRMED", "Lyon", 750,
     { "S/4HANA MM (achats)": 5, "S/4HANA SD (ventes)": 4, "ABAP": 2 },
   );
-  await ensureConsultant(
+  const c3 = await ensureConsultant(
     "chloe@ortal.fr", "Chloé Bernard", "Consultante SuccessFactors", "JUNIOR", "Paris", 550,
     { "SAP SuccessFactors": 4, "Conduite du changement": 3 },
   );
 
+  const ensureAccount = async (name: string, data: Omit<Prisma.AccountUncheckedCreateInput, "name">) =>
+    (await prisma.account.findFirst({ where: { name } })) ?? prisma.account.create({ data: { name, ...data } });
+
+  const retail = await ensureAccount("RetailCo", {
+    status: "CLIENT", sector: "Distribution", city: "Lille", siren: "552100554", ownerId: commercial.id,
+    contacts: {
+      create: [
+        { firstName: "Hélène", lastName: "Morel", jobTitle: "DSI", email: "h.morel@retailco.example" },
+        { firstName: "Marc", lastName: "Petit", jobTitle: "Responsable achats IT", email: "m.petit@retailco.example" },
+        { firstName: "Sophie", lastName: "Garnier", jobTitle: "Directrice financière" },
+      ],
+    },
+  });
+  await ensureAccount("Énergies du Sud", {
+    status: "PROSPECT", sector: "Énergie", city: "Marseille", ownerId: commercial.id,
+    contacts: { create: [{ firstName: "Karim", lastName: "Benali", jobTitle: "Directeur SI", phone: "04 91 00 00 00" }] },
+  });
+  const retailContacts = await prisma.contact.findMany({ where: { accountId: retail.id } });
+  const contact = (last: string) => retailContacts.find((c) => c.lastName === last)!.id;
+
+  // Liens d'incentive : Alice a apporté Bob au cabinet et mentore Chloé.
+  if ((await prisma.consultantSponsorship.count()) === 0) {
+    await prisma.consultantSponsorship.createMany({
+      data: [
+        { consultantId: c2.id, sponsorId: c1.id, type: "APPORTEUR", startDate: new Date("2026-01-01T00:00:00Z"), endDate: new Date("2026-12-31T00:00:00Z"), sharePercent: 10, notes: "Cooptation : 10 % la première année" },
+        { consultantId: c3.id, sponsorId: c1.id, type: "MENTOR", startDate: new Date("2026-09-01T00:00:00Z"), sharePercent: 5 },
+      ],
+    });
+  }
+
   const opp = await prisma.opportunity.create({
     data: {
       title: "Migration S/4HANA — Grand compte retail",
-      client: "RetailCo",
+      accountId: retail.id,
       description: "Migration brownfield vers S/4HANA 2023, périmètre FI/MM/SD.",
       stage: "PROPOSAL",
       estimatedAmount: 850000,
@@ -124,6 +154,13 @@ async function main() {
       source: "Appel d'offres",
       durationMonths: 12,
       ownerId: commercial.id,
+      contacts: {
+        create: [
+          { contactId: contact("Morel"), role: "DECISION_MAKER" },
+          { contactId: contact("Petit"), role: "BUYER" },
+          { contactId: contact("Garnier"), role: "BUSINESS_SPONSOR" },
+        ],
+      },
       requiredSkills: {
         create: [
           { skillId: skillId("S/4HANA Finance (FI)"), levelRequired: 5, headcount: 1 },
@@ -137,7 +174,8 @@ async function main() {
   const mission = await prisma.mission.create({
     data: {
       title: "Cadrage migration S/4HANA RetailCo",
-      client: "RetailCo",
+      accountId: retail.id,
+      contacts: { create: [{ contactId: contact("Morel"), role: "CLIENT_PM" }] },
       description: "Phase de cadrage et chiffrage.",
       status: "ACTIVE",
       startDate: today(),

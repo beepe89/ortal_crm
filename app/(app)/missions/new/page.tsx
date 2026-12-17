@@ -11,12 +11,14 @@ export default async function NewMissionPage({
 }) {
   const { error } = await searchParams;
   await requireRole("ADMIN", "MANAGER");
-  const [managers, opportunities] = await Promise.all([
+  const [managers, opportunities, accounts] = await Promise.all([
     prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "MANAGER"] } }, orderBy: { name: "asc" } }),
     prisma.opportunity.findMany({
       where: { stage: { in: ["PROPOSAL", "NEGOTIATION", "WON"] } },
+      include: { account: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.account.findMany({ where: { status: { not: "INACTIVE" } }, orderBy: { name: "asc" } }),
   ]);
 
   return (
@@ -31,15 +33,18 @@ export default async function NewMissionPage({
               <input id="title" name="title" required />
             </div>
             <div>
-              <label htmlFor="client">Client</label>
-              <input id="client" name="client" required />
+              <label htmlFor="accountId">Compte (si pas d&apos;opportunité liée)</label>
+              <select id="accountId" name="accountId" defaultValue="">
+                <option value="">— Celui de l&apos;opportunité —</option>
+                {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </select>
             </div>
             <div>
               <label htmlFor="opportunityId">Opportunité liée (optionnel)</label>
               <select id="opportunityId" name="opportunityId" defaultValue="">
                 <option value="">— Aucune —</option>
                 {opportunities.map((o) => (
-                  <option key={o.id} value={o.id}>{o.title} — {o.client}</option>
+                  <option key={o.id} value={o.id}>{o.title} — {o.account.name}</option>
                 ))}
               </select>
             </div>

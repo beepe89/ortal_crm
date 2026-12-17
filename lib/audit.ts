@@ -26,4 +26,10 @@ export const AUDIT_LABELS: Record<string, string> = {
   "user.password_reset": "Mot de passe réinitialisé",
   "user.password_change": "Mot de passe changé par l'utilisateur",
   "consultant.create": "Profil consultant créé",
+  "account.create": "Compte créé",
+  "account.update": "Compte modifié",
+  "account.status": "Statut du compte changé",
+  "sponsorship.create": "Lien d'incentive créé",
+  "sponsorship.close": "Lien d'incentive clos",
+  "sponsorship.delete": "Lien d'incentive supprimé",
 };

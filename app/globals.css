@@ -168,3 +168,8 @@ button.small, .btn.small { padding: 4px 10px; font-size: 13px; }
 @media (max-width: 720px) { .filters, .form-grid { grid-template-columns: 1fr; } }
 .audit li { margin-bottom: 6px; }
 .topnav .user-chip a { color: #cbd5e1; padding: 0; }
+.badge.ACC_PROSPECT { background: #e0e7ff; color: #3730a3; }
+.badge.ACC_CLIENT { background: #dcfce7; color: var(--ok); }
+.badge.ACC_INACTIVE { background: #e2e8f0; color: var(--muted); }
+.inline-form { display: inline; }
+details.edit > summary { cursor: pointer; color: var(--brand-2); font-weight: 600; font-size: 14px; }

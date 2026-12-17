@@ -18,6 +18,7 @@ export default async function MissionsPage() {
     include: {
       manager: true,
       opportunity: true,
+      account: { select: { id: true, name: true } },
       staffings: { include: { consultant: { include: { user: true } } } },
     },
     orderBy: { createdAt: "desc" },
@@ -34,7 +35,7 @@ export default async function MissionsPage() {
           <thead>
             <tr>
               <th>Mission</th>
-              <th>Client</th>
+              <th>Compte</th>
               <th>Statut</th>
               <th>Période</th>
               <th>Manager</th>
@@ -50,7 +51,7 @@ export default async function MissionsPage() {
                     <div className="muted small">Opp. : <Link href={`/opportunities/${m.opportunity.id}`}>{m.opportunity.title}</Link></div>
                   )}
                 </td>
-                <td>{m.client}</td>
+                <td><Link href={`/accounts/${m.account.id}`}>{m.account.name}</Link></td>
                 <td><span className={`badge ${m.status}`}>{STATUS_LABELS[m.status]}</span></td>
                 <td className="small">
                   {new Date(m.startDate).toLocaleDateString("fr-FR")}

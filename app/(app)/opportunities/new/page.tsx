@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { ACCOUNT_STATUS_LABELS } from "@/lib/crm";
 import { requireRole } from "@/lib/auth";
 import { createOpportunityAction } from "./actions";
 
@@ -7,13 +9,14 @@ export const dynamic = "force-dynamic";
 export default async function NewOpportunityPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; account?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, account } = await searchParams;
   await requireRole("ADMIN", "COMMERCIAL");
-  const [skills, users] = await Promise.all([
+  const [skills, users, accounts] = await Promise.all([
     prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
     prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "COMMERCIAL"] } }, orderBy: { name: "asc" } }),
+    prisma.account.findMany({ where: { status: { not: "INACTIVE" } }, orderBy: { name: "asc" } }),
   ]);
 
   return (
@@ -28,8 +31,16 @@ export default async function NewOpportunityPage({
               <input id="title" name="title" required />
             </div>
             <div>
-              <label htmlFor="client">Client</label>
-              <input id="client" name="client" required />
+              <label htmlFor="accountId">Compte</label>
+              <select id="accountId" name="accountId" required defaultValue={account ?? ""}>
+                <option value="" disabled>Choisir un compte…</option>
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>{a.name} ({ACCOUNT_STATUS_LABELS[a.status]})</option>
+                ))}
+              </select>
+              <p className="small" style={{ margin: "4px 0 0" }}>
+                <Link href="/accounts/new?next=/opportunities/new">Nouveau compte</Link>
+              </p>
             </div>
             <div>
               <label htmlFor="source">Source</label>
