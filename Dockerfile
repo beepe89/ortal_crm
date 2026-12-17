@@ -3,7 +3,8 @@ WORKDIR /app
 
 FROM base AS deps
 RUN apk add --no-cache libc6-compat openssl
-COPY package.json package-lock.json prisma ./prisma/
+COPY package.json package-lock.json ./
+COPY prisma ./prisma/
 RUN npm ci --no-audit --no-fund && npx prisma generate
 
 FROM base AS builder
