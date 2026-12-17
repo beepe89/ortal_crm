@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createHmac, scryptSync, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import type { Role, User } from "@prisma/client";
@@ -39,7 +40,8 @@ export async function createSession(userId: string): Promise<void> {
   jar.set(SESSION_COOKIE, value, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // COOKIE_SECURE=false si l'app est servie en HTTP simple (sans reverse proxy HTTPS)
+    secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
     path: "/",
     maxAge: SESSION_TTL_MS / 1000,
   });
@@ -68,12 +70,12 @@ export async function getSessionUser(): Promise<User | null> {
 
 export async function requireUser(): Promise<User> {
   const user = await getSessionUser();
-  if (!user) throw new Error("UNAUTHENTICATED");
+  if (!user) redirect("/login");
   return user;
 }
 
 export async function requireRole(...roles: Role[]): Promise<User> {
   const user = await requireUser();
-  if (!roles.includes(user.role)) throw new Error("FORBIDDEN");
+  if (!roles.includes(user.role)) redirect("/dashboard");
   return user;
 }

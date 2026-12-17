@@ -31,12 +31,15 @@ npm run dev
 
 ```bash
 cp .env.example .env   # renseigner SESSION_SECRET et POSTGRES_PASSWORD
-# .env est lu par docker compose
-docker compose up -d --build
+./deploy.sh <branche>  # ou : docker compose up -d --build
 # l'app pousse le schéma Prisma au démarrage (prisma db push) puis démarre
+
+# Première installation uniquement : données de démo
+docker compose --profile seed run --rm seed
 ```
 
 L'application écoute sur le port 3000 (paramétrable via `APP_PORT`). Prévoir un reverse proxy (Caddy/Nginx) en frontal pour le HTTPS.
+Tant que l'app est servie en HTTP simple (ex. `http://<ip>:3000`), mettre `COOKIE_SECURE=false` dans `.env`, sinon le navigateur refuse le cookie de session et la connexion échoue.
 
 ## Comptes de démo (seed)
 

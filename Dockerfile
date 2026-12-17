@@ -20,13 +20,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN apk add --no-cache openssl
+# CLI Prisma (version verrouillée) pour "prisma db push" au démarrage ; la copie depuis deps n'embarque pas ses dépendances
+RUN npm install -g prisma@6.19.3 --no-audit --no-fund && npm cache clean --force
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=deps /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=deps /app/node_modules/@prisma ./node_modules/@prisma
-COPY --from=deps /app/node_modules/prisma ./node_modules/prisma
 COPY --from=deps /app/prisma ./prisma
 USER nextjs
 EXPOSE 3000
