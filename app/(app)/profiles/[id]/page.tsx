@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { incentivesEnabled } from "@/lib/features";
 import { SPONSORSHIP_LABELS, SPONSORSHIP_TYPES, fmtDate } from "@/lib/crm";
 import { addSponsorshipAction, closeSponsorshipAction, deleteSponsorshipAction } from "./actions";
 
@@ -42,8 +43,8 @@ export default async function ProfileDetailPage({
   if (!consultant) notFound();
 
   // Incentives : visibles par les admins/managers et par la personne elle-même ; modifiables par les admins/managers.
-  const canEditIncentives = ["ADMIN", "MANAGER"].includes(user.role);
-  const canSeeIncentives = canEditIncentives || consultant.userId === user.id;
+  const canEditIncentives = incentivesEnabled() && ["ADMIN", "MANAGER"].includes(user.role);
+  const canSeeIncentives = incentivesEnabled() && (canEditIncentives || consultant.userId === user.id);
   const sponsors = canEditIncentives
     ? await prisma.consultant.findMany({
         where: { active: true, id: { not: consultant.id } },

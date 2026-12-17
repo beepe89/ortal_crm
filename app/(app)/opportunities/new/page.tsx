@@ -12,10 +12,10 @@ export default async function NewOpportunityPage({
   searchParams: Promise<{ error?: string; account?: string }>;
 }) {
   const { error, account } = await searchParams;
-  await requireRole("ADMIN", "COMMERCIAL");
+  await requireRole("ADMIN", "COMMERCIAL", "MANAGER");
   const [skills, users, accounts] = await Promise.all([
     prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
-    prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "COMMERCIAL"] } }, orderBy: { name: "asc" } }),
+    prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "COMMERCIAL", "MANAGER"] } }, orderBy: { name: "asc" } }),
     prisma.account.findMany({ where: { status: { not: "INACTIVE" } }, orderBy: { name: "asc" } }),
   ]);
 

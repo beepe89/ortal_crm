@@ -26,6 +26,8 @@ services:
       NODE_ENV: production
       PORT: 3000
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Incentives masqués par défaut (règles de calcul à définir) : true pour les réactiver
+      FEATURE_INCENTIVES: ${FEATURE_INCENTIVES:-false}
     ports:
       # 127.0.0.1 par défaut : derrière un reverse proxy. APP_BIND=0.0.0.0 pour exposer directement.
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"

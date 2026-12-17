@@ -42,7 +42,7 @@ export default async function OpportunityDetailPage({
         <h1>{opportunity.title}</h1>
         <span className={`badge ${opportunity.stage}`}>{STAGE_LABELS[opportunity.stage]}</span>
       </div>
-      {["ADMIN", "COMMERCIAL"].includes(user.role) && (
+      {["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role) && (
         <form action={updateStageAction} className="row mb">
           <input type="hidden" name="opportunityId" value={opportunity.id} />
           <select key={opportunity.stage} name="stage" aria-label="Étape" defaultValue={opportunity.stage} style={{ width: "auto" }}>

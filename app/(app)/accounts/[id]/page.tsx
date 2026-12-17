@@ -122,7 +122,7 @@ export default async function AccountPage({
       <div className="panel">
         <div className="row space-between">
           <h2 style={{ margin: 0 }}>Opportunités</h2>
-          {["ADMIN", "COMMERCIAL"].includes(user.role) && (
+          {["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role) && (
             <Link className="btn small" href={`/opportunities/new?account=${account.id}`}>Nouvelle opportunité</Link>
           )}
         </div>
