@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
+import { incentivesEnabled } from "@/lib/features";
 import { logoutAction } from "./actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/missions">Missions</Link>
         <Link href="/profiles">Profils</Link>
         <Link href="/timesheets">Timesheets</Link>
-        {["ADMIN", "MANAGER"].includes(user.role) && <Link href="/incentives">Incentives</Link>}
+        {incentivesEnabled() && ["ADMIN", "MANAGER"].includes(user.role) && <Link href="/incentives">Incentives</Link>}
         {user.role === "ADMIN" && <Link href="/admin/users">Administration</Link>}
         <span className="spacer" />
         <span className="user-chip">

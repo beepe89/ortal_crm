@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { incentivesEnabled } from "@/lib/features";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { SPONSORSHIP_LABELS, SPONSORSHIP_TYPES, fmtDate, isIn } from "@/lib/crm";
@@ -20,6 +22,7 @@ export default async function IncentivesPage({
   searchParams: Promise<{ date?: string; type?: string }>;
 }) {
   await requireRole("ADMIN", "MANAGER");
+  if (!incentivesEnabled()) notFound();
   const { date, type = "" } = await searchParams;
   const day = parseDay(date);
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { incentivesEnabled } from "@/lib/features";
 import { audit } from "@/lib/audit";
 import { dateField, numField, withError } from "@/lib/forms";
 import { SPONSORSHIP_TYPES, isIn, overlaps } from "@/lib/crm";
@@ -13,6 +14,7 @@ const back = (consultantId: string, error?: string): never =>
 
 export async function addSponsorshipAction(fd: FormData) {
   const user = await requireRole("ADMIN", "MANAGER");
+  if (!incentivesEnabled()) redirect("/profiles");
   const consultantId = String(fd.get("consultantId") ?? "");
   const sponsorId = String(fd.get("sponsorId") ?? "");
   const type = String(fd.get("type") ?? "");
@@ -56,6 +58,7 @@ export async function addSponsorshipAction(fd: FormData) {
 
 export async function closeSponsorshipAction(fd: FormData) {
   const user = await requireRole("ADMIN", "MANAGER");
+  if (!incentivesEnabled()) redirect("/profiles");
   const id = String(fd.get("sponsorshipId") ?? "");
   const link = await prisma.consultantSponsorship.findUnique({ where: { id } });
   if (!link) redirect("/profiles");
@@ -75,6 +78,7 @@ export async function closeSponsorshipAction(fd: FormData) {
 /** Réservé aux saisies erronées : un lien réel se clôt, il ne se supprime pas. */
 export async function deleteSponsorshipAction(fd: FormData) {
   const user = await requireRole("ADMIN");
+  if (!incentivesEnabled()) redirect("/profiles");
   const id = String(fd.get("sponsorshipId") ?? "");
   const link = await prisma.consultantSponsorship.findUnique({ where: { id } });
   if (!link) redirect("/profiles");
