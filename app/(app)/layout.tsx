@@ -11,10 +11,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <nav className="topnav">
         <span className="brand-name">Ortal CRM</span>
         <Link href="/dashboard">Tableau de bord</Link>
+        <Link href="/accounts">Comptes</Link>
         <Link href="/opportunities">Opportunités</Link>
         <Link href="/missions">Missions</Link>
         <Link href="/profiles">Profils</Link>
         <Link href="/timesheets">Timesheets</Link>
+        {["ADMIN", "MANAGER"].includes(user.role) && <Link href="/incentives">Incentives</Link>}
         {user.role === "ADMIN" && <Link href="/admin/users">Administration</Link>}
         <span className="spacer" />
         <span className="user-chip">

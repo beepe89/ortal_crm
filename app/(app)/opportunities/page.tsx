@@ -16,7 +16,7 @@ const STAGE_LABELS: Record<string, string> = {
 export default async function OpportunitiesPage() {
   await requireUser();
   const opportunities = await prisma.opportunity.findMany({
-    include: { owner: true, requiredSkills: { include: { skill: true } } },
+    include: { owner: true, account: { select: { id: true, name: true } }, requiredSkills: { include: { skill: true } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -31,7 +31,7 @@ export default async function OpportunitiesPage() {
           <thead>
             <tr>
               <th>Opportunité</th>
-              <th>Client</th>
+              <th>Compte</th>
               <th>Étape</th>
               <th>Montant estimé</th>
               <th>Probabilité</th>
@@ -45,7 +45,7 @@ export default async function OpportunitiesPage() {
                 <td>
                   <Link href={`/opportunities/${o.id}`}>{o.title}</Link>
                 </td>
-                <td>{o.client}</td>
+                <td><Link href={`/accounts/${o.account.id}`}>{o.account.name}</Link></td>
                 <td>
                   <span className={`badge ${o.stage}`}>{STAGE_LABELS[o.stage]}</span>
                 </td>

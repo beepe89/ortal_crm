@@ -3,30 +3,30 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { matchProfilesForOpportunity } from "@/lib/matching";
+import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS } from "@/lib/crm";
+import { ContactLinks } from "../../contacts/ContactLinks";
+import { updateStageAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const STAGE_LABELS: Record<string, string> = {
-  LEAD: "Prospect",
-  QUALIFIED: "Qualifiée",
-  PROPOSAL: "Proposition",
-  NEGOTIATION: "Négociation",
-  WON: "Gagnée",
-  LOST: "Perdue",
-};
 
 export default async function OpportunityDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  await requireUser();
+  const user = await requireUser();
   const { id } = await params;
+  const { error } = await searchParams;
 
   const opportunity = await prisma.opportunity.findUnique({
     where: { id },
     include: {
       owner: true,
+      account: true,
+      contacts: { include: { contact: true }, orderBy: { contact: { lastName: "asc" } } },
       requiredSkills: { include: { skill: true } },
       missions: true,
     },
@@ -37,15 +37,29 @@ export default async function OpportunityDetailPage({
 
   return (
     <>
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="row space-between mb">
         <h1>{opportunity.title}</h1>
         <span className={`badge ${opportunity.stage}`}>{STAGE_LABELS[opportunity.stage]}</span>
       </div>
+      {["ADMIN", "COMMERCIAL"].includes(user.role) && (
+        <form action={updateStageAction} className="row mb">
+          <input type="hidden" name="opportunityId" value={opportunity.id} />
+          <select key={opportunity.stage} name="stage" aria-label="Étape" defaultValue={opportunity.stage} style={{ width: "auto" }}>
+            {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABELS[s]}</option>)}
+          </select>
+          <button className="secondary" type="submit">Changer l&apos;étape</button>
+        </form>
+      )}
 
       <div className="panel">
         <h2>Détails</h2>
         <div className="form-grid">
-          <div><span className="muted small">Client</span><br />{opportunity.client}</div>
+          <div>
+            <span className="muted small">Compte</span><br />
+            <Link href={`/accounts/${opportunity.account.id}`}>{opportunity.account.name}</Link>{" "}
+            <span className={`badge ACC_${opportunity.account.status}`}>{ACCOUNT_STATUS_LABELS[opportunity.account.status]}</span>
+          </div>
           <div><span className="muted small">Commercial</span><br />{opportunity.owner.name}</div>
           <div>
             <span className="muted small">Montant estimé</span><br />
@@ -61,6 +75,14 @@ export default async function OpportunityDetailPage({
           <div className="full"><span className="muted small">Description</span><br />{opportunity.description ?? "—"}</div>
         </div>
       </div>
+
+      <ContactLinks
+        kind="opportunity"
+        entityId={opportunity.id}
+        account={opportunity.account}
+        links={opportunity.contacts}
+        canEdit={["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role)}
+      />
 
       <div className="panel">
         <h2>Compétences requises</h2>
@@ -141,7 +163,7 @@ export default async function OpportunityDetailPage({
           <ul>
             {opportunity.missions.map((m) => (
               <li key={m.id}>
-                <Link href={`/missions/${m.id}`}>{m.title}</Link> — {m.client}
+                <Link href={`/missions/${m.id}`}>{m.title}</Link>
               </li>
             ))}
           </ul>

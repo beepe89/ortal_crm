@@ -39,6 +39,27 @@ enum MissionStatus {
   CLOSED
 }
 
+enum AccountStatus {
+  PROSPECT
+  CLIENT
+  INACTIVE
+}
+
+enum ContactRole {
+  DECISION_MAKER
+  BUYER
+  BUSINESS_SPONSOR
+  CLIENT_PM
+  KEY_USER
+  OTHER
+}
+
+enum SponsorshipType {
+  APPORTEUR
+  MENTOR
+  AUTRE
+}
+
 enum TSStatus {
   DRAFT
   SUBMITTED
@@ -66,6 +87,7 @@ model User {
   ownedOpportunities Opportunity[] @relation("OppOwner")
   managedMissions    Mission[]     @relation("MissionManager")
   auditActions       AuditLog[]    @relation("AuditActor")
+  ownedAccounts      Account[]     @relation("AccountOwner")
   approvedTimesheets Timesheet[]   @relation("TSApprover")
 }
 
@@ -86,6 +108,9 @@ model Consultant {
   experiences    Experience[]
   staffings      Staffing[]
   timesheets     Timesheet[]
+  // liens d'incentive : ceux dont ce consultant bénéficie (en tant que référent) / ceux qui le concernent
+  sponsorOf      ConsultantSponsorship[] @relation("Sponsor")
+  sponsoredBy    ConsultantSponsorship[] @relation("Sponsored")
 }
 
 model Skill {
@@ -139,7 +164,8 @@ model Experience {
 model Opportunity {
   id              String    @id @default(cuid())
   title           String
-  client          String
+  accountId       String
+  account         Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
   description     String?
   stage           OppStage  @default(LEAD)
   estimatedAmount Decimal?  @db.Decimal(12, 2)
@@ -154,8 +180,10 @@ model Opportunity {
 
   requiredSkills OpportunitySkill[]
   missions       Mission[]
+  contacts       OpportunityContact[]
 
   @@index([ownerId])
+  @@index([accountId])
 }
 
 model OpportunitySkill {
@@ -176,7 +204,8 @@ model Mission {
   opportunityId String?
   opportunity   Opportunity?  @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
   title         String
-  client        String
+  accountId     String
+  account       Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
   description   String?
   status        MissionStatus @default(DRAFT)
   startDate     DateTime
@@ -188,9 +217,11 @@ model Mission {
 
   staffings        Staffing[]
   timesheetEntries TimesheetEntry[]
+  contacts         MissionContact[]
 
   @@index([opportunityId])
   @@index([managerId])
+  @@index([accountId])
 }
 
 model Staffing {
@@ -256,4 +287,91 @@ model AuditLog {
   @@index([targetType, targetId])
   @@index([actorId])
   @@index([createdAt])
+}
+
+// Compte = entreprise prospect ou cliente. Un prospect devient client sans ressaisie.
+model Account {
+  id        String        @id @default(cuid())
+  name      String
+  status    AccountStatus @default(PROSPECT)
+  sector    String?
+  siren     String?       @unique
+  website   String?
+  city      String?
+  notes     String?
+  ownerId   String?
+  owner     User?         @relation("AccountOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @default(now()) @updatedAt
+
+  contacts      Contact[]
+  opportunities Opportunity[]
+  missions      Mission[]
+
+  @@index([name])
+  @@index([status])
+  @@index([ownerId])
+}
+
+model Contact {
+  id        String   @id @default(cuid())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  firstName String
+  lastName  String
+  jobTitle  String?
+  email     String?
+  phone     String?
+  notes     String?
+  // false = a quitté l'entreprise : conservé pour l'historique, plus proposé
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  opportunities OpportunityContact[]
+  missions      MissionContact[]
+
+  @@index([accountId])
+}
+
+model OpportunityContact {
+  opportunityId String
+  contactId     String
+  role          ContactRole
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@id([opportunityId, contactId])
+  @@index([contactId])
+}
+
+model MissionContact {
+  missionId String
+  contactId String
+  role      ContactRole
+  mission   Mission     @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  contact   Contact     @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@id([missionId, contactId])
+  @@index([contactId])
+}
+
+// Lien d'incentive : sur une période, `sponsor` (apporteur, mentor…) est intéressé à l'activité de `consultant`.
+// Daté pour recalculer une période passée ; on clôt un lien (endDate) plutôt que de le supprimer.
+model ConsultantSponsorship {
+  id           String          @id @default(cuid())
+  consultantId String
+  consultant   Consultant      @relation("Sponsored", fields: [consultantId], references: [id], onDelete: Restrict)
+  sponsorId    String
+  sponsor      Consultant      @relation("Sponsor", fields: [sponsorId], references: [id], onDelete: Restrict)
+  type         SponsorshipType
+  startDate    DateTime
+  endDate      DateTime?
+  // part de l'incentive revenant au référent, en % (facultatif tant que les règles ne sont pas fixées)
+  sharePercent Decimal?        @db.Decimal(5, 2)
+  notes        String?
+  createdAt    DateTime        @default(now())
+
+  @@index([consultantId])
+  @@index([sponsorId])
 }

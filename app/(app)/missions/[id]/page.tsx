@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { ContactLinks } from "../../contacts/ContactLinks";
 import { addStaffingAction, updateMissionStatusAction, removeStaffingAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,8 @@ export default async function MissionDetailPage({
     include: {
       manager: true,
       opportunity: true,
+      account: true,
+      contacts: { include: { contact: true }, orderBy: { contact: { lastName: "asc" } } },
       staffings: {
         include: { consultant: { include: { user: true } } },
         orderBy: { startDate: "asc" },
@@ -58,7 +61,7 @@ export default async function MissionDetailPage({
       <div className="panel">
         <h2>Détails</h2>
         <div className="form-grid">
-          <div><span className="muted small">Client</span><br />{mission.client}</div>
+          <div><span className="muted small">Compte</span><br /><Link href={`/accounts/${mission.account.id}`}>{mission.account.name}</Link></div>
           <div><span className="muted small">Manager</span><br />{mission.manager.name}</div>
           <div>
             <span className="muted small">Période</span><br />
@@ -90,6 +93,14 @@ export default async function MissionDetailPage({
           </form>
         )}
       </div>
+
+      <ContactLinks
+        kind="mission"
+        entityId={mission.id}
+        account={mission.account}
+        links={mission.contacts}
+        canEdit={["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role)}
+      />
 
       <div className="panel">
         <h2>Staffing</h2>
