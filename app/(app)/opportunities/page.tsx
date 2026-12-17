@@ -1,0 +1,74 @@
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+const STAGE_LABELS: Record<string, string> = {
+  LEAD: "Prospect",
+  QUALIFIED: "Qualifiée",
+  PROPOSAL: "Proposition",
+  NEGOTIATION: "Négociation",
+  WON: "Gagnée",
+  LOST: "Perdue",
+};
+
+export default async function OpportunitiesPage() {
+  await requireUser();
+  const opportunities = await prisma.opportunity.findMany({
+    include: { owner: true, requiredSkills: { include: { skill: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+
+  return (
+    <>
+      <div className="row space-between mb">
+        <h1>Opportunités</h1>
+        <Link className="btn" href="/opportunities/new">+ Nouvelle opportunité</Link>
+      </div>
+      <div className="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Opportunité</th>
+              <th>Client</th>
+              <th>Étape</th>
+              <th>Montant estimé</th>
+              <th>Probabilité</th>
+              <th>Commercial</th>
+              <th>Compétences requises</th>
+            </tr>
+          </thead>
+          <tbody>
+            {opportunities.map((o) => (
+              <tr key={o.id}>
+                <td>
+                  <Link href={`/opportunities/${o.id}`}>{o.title}</Link>
+                </td>
+                <td>{o.client}</td>
+                <td>
+                  <span className={`badge ${o.stage}`}>{STAGE_LABELS[o.stage]}</span>
+                </td>
+                <td>{o.estimatedAmount ? `${Number(o.estimatedAmount).toLocaleString("fr-FR")} €` : "—"}</td>
+                <td>{o.probability != null ? `${o.probability} %` : "—"}</td>
+                <td>{o.owner.name}</td>
+                <td className="small muted">
+                  {o.requiredSkills.length === 0
+                    ? "—"
+                    : o.requiredSkills
+                        .map((r) => `${r.skill.name} (niv. ${r.levelRequired}${r.headcount > 1 ? ` ×${r.headcount}` : ""})`)
+                        .join(", ")}
+                </td>
+              </tr>
+            ))}
+            {opportunities.length === 0 && (
+              <tr>
+                <td colSpan={7} className="muted">Aucune opportunité pour le moment.</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
