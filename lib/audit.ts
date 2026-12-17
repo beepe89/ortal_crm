@@ -26,10 +26,21 @@ export const AUDIT_LABELS: Record<string, string> = {
   "user.password_reset": "Mot de passe réinitialisé",
   "user.password_change": "Mot de passe changé par l'utilisateur",
   "consultant.create": "Profil consultant créé",
+  "opportunity.create": "Opportunité créée",
+  "opportunity.update": "Opportunité modifiée",
+  "opportunity.stage": "Étape changée",
   "account.create": "Compte créé",
   "account.update": "Compte modifié",
   "account.status": "Statut du compte changé",
   "sponsorship.create": "Lien d'incentive créé",
   "sponsorship.close": "Lien d'incentive clos",
   "sponsorship.delete": "Lien d'incentive supprimé",
+};
+
+/** Libellés des champs dans l'historique. */
+export const FIELD_LABELS: Record<string, string> = {
+  title: "titre", accountId: "compte", description: "description", estimatedAmount: "montant",
+  probability: "probabilité", source: "source", expectedStart: "début prévu", durationMonths: "durée",
+  ownerId: "responsable", name: "nom", email: "email", sector: "secteur", siren: "SIREN",
+  website: "site", city: "ville",
 };

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { matchProfilesForOpportunity } from "@/lib/matching";
-import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS } from "@/lib/crm";
+import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS, isIn } from "@/lib/crm";
+import { AUDIT_LABELS, FIELD_LABELS } from "@/lib/audit";
 import { ContactLinks } from "../../contacts/ContactLinks";
 import { updateStageAction } from "./actions";
 
@@ -15,11 +16,11 @@ export default async function OpportunityDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
 
   const opportunity = await prisma.opportunity.findUnique({
     where: { id },
@@ -33,22 +34,65 @@ export default async function OpportunityDetailPage({
   });
   if (!opportunity) notFound();
 
-  const matches = await matchProfilesForOpportunity(id);
+  const [matches, history] = await Promise.all([
+    matchProfilesForOpportunity(id),
+    prisma.auditLog.findMany({
+      where: { targetType: "Opportunity", targetId: id },
+      include: { actor: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
+  ]);
+  const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
+  // noms des comptes/responsables cités dans l'historique
+  const ids = history.flatMap((h) => {
+    const d = (h.details ?? {}) as Record<string, { from?: string | null; to?: string | null }>;
+    return [d.accountId?.from, d.accountId?.to, d.ownerId?.from, d.ownerId?.to].filter((v): v is string => !!v);
+  });
+  const [hAccounts, hUsers] = await Promise.all([
+    prisma.account.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+    prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } }),
+  ]);
+  const nameOf = new Map([...hAccounts, ...hUsers].map((x) => [x.id, x.name]));
+  const show = (k: string, v: string | null | undefined): string => {
+    if (v == null || v === "") return "—";
+    if (k === "stage" && isIn(STAGES, v)) return STAGE_LABELS[v];
+    if (k === "estimatedAmount") return `${Number(v).toLocaleString("fr-FR")} €`;
+    if (k === "probability") return `${v} %`;
+    if (k === "durationMonths") return `${v} mois`;
+    if (k === "expectedStart") return new Date(`${v}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC" });
+    return nameOf.get(v) ?? v;
+  };
+  const describe = (action: string, details: unknown) => {
+    const d = (details ?? {}) as Record<string, { from?: string | null; to?: string | null } | string>;
+    if (action === "opportunity.stage") {
+      const x = d as unknown as { from: string; to: string };
+      return `${show("stage", x.from)} → ${show("stage", x.to)}`;
+    }
+    if (action === "opportunity.update") {
+      return Object.entries(d)
+        .map(([k, v]) => (typeof v === "object" && v ? `${FIELD_LABELS[k] ?? k} : ${show(k, v.from)} → ${show(k, v.to)}` : k))
+        .join(" · ");
+    }
+    return "";
+  };
 
   return (
     <>
       {error && <div className="error-box" role="alert">{error}</div>}
+      {saved && <div className="notice-box" role="status">Opportunité enregistrée.</div>}
       <div className="row space-between mb">
         <h1>{opportunity.title}</h1>
         <span className={`badge ${opportunity.stage}`}>{STAGE_LABELS[opportunity.stage]}</span>
       </div>
-      {["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role) && (
+      {canEdit && (
         <form action={updateStageAction} className="row mb">
           <input type="hidden" name="opportunityId" value={opportunity.id} />
           <select key={opportunity.stage} name="stage" aria-label="Étape" defaultValue={opportunity.stage} style={{ width: "auto" }}>
             {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABELS[s]}</option>)}
           </select>
           <button className="secondary" type="submit">Changer l&apos;étape</button>
+          <Link className="btn" href={`/opportunities/${opportunity.id}/edit`}>Modifier l&apos;opportunité</Link>
         </form>
       )}
 
@@ -167,6 +211,26 @@ export default async function OpportunityDetailPage({
               </li>
             ))}
           </ul>
+        )}
+      </div>
+      <div className="panel">
+        <h2>Historique</h2>
+        {history.length === 0 ? (
+          <p className="muted small">Aucune modification enregistrée.</p>
+        ) : (
+          <table>
+            <thead><tr><th>Date</th><th>Action</th><th>Détail</th><th>Par</th></tr></thead>
+            <tbody>
+              {history.map((h) => (
+                <tr key={h.id}>
+                  <td className="small">{h.createdAt.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}</td>
+                  <td>{AUDIT_LABELS[h.action] ?? h.action}</td>
+                  <td className="small">{describe(h.action, h.details)}</td>
+                  <td className="small">{h.actor?.name ?? "Système"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </>
