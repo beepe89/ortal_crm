@@ -22,7 +22,7 @@ Application interne de gestion pour un cabinet de conseil spécialisé SAP.
 ```bash
 cp .env.example .env   # renseigner DATABASE_URL et SESSION_SECRET
 npm install
-npx prisma db push
+npx prisma migrate deploy  # applique les migrations versionnées (prisma/migrations)
 npm run db:seed        # données de démo (admin@ortal.fr / admin1234, etc.)
 npm run dev
 ```
@@ -32,7 +32,7 @@ npm run dev
 ```bash
 cp .env.example .env   # renseigner SESSION_SECRET et POSTGRES_PASSWORD
 ./deploy.sh <branche>  # ou : docker compose up -d --build
-# l'app pousse le schéma Prisma au démarrage (prisma db push) puis démarre
+# au démarrage, le conteneur applique les migrations (prisma migrate deploy) puis lance l'app
 
 # Première installation uniquement : données de démo
 docker compose --profile seed run --rm seed
@@ -40,6 +40,22 @@ docker compose --profile seed run --rm seed
 
 L'application écoute sur `127.0.0.1:3000` (paramétrable via `APP_PORT`), derrière un reverse proxy (Nginx/Caddy) qui assure le HTTPS. Pour l'exposer directement sans proxy : `APP_BIND=0.0.0.0`.
 Tant que l'app est servie en HTTP simple (ex. `http://<ip>:3000`), mettre `COOKIE_SECURE=false` dans `.env`, sinon le navigateur refuse le cookie de session et la connexion échoue.
+
+## Faire évoluer le schéma
+
+Ne jamais modifier la base à la main ni utiliser `prisma db push` : toute évolution passe par une migration versionnée.
+
+```bash
+# modifier prisma/schema.prisma, puis (base de dev locale) :
+npm run db:migrate -- --name description_courte   # crée prisma/migrations/<horodatage>_description_courte
+# relire le SQL généré, le commiter ; la prod l'appliquera au prochain déploiement
+```
+
+Les contraintes `CHECK` (bornes de valeurs) sont écrites à la main dans le SQL des migrations, Prisma ne sachant pas les exprimer.
+
+## Administration
+
+Les administrateurs gèrent les comptes dans **Administration** (`/admin/users`) : création (avec mot de passe temporaire à changer à la première connexion), changement de rôle, réinitialisation de mot de passe, désactivation. Un compte n'est jamais supprimé : le désactiver coupe l'accès et ferme ses sessions en conservant tout l'historique. Chaque action est tracée dans le journal du compte.
 
 ## Comptes de démo (seed)
 

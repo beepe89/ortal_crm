@@ -9,6 +9,12 @@ function hashPassword(password: string): string {
   return `${salt}:${scryptSync(password, salt, 32).toString("hex")}`;
 }
 
+// Dates « jour » à minuit UTC, comme celles saisies dans l'app.
+const today = () => {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+};
+
 async function main() {
   const sapSkills: [string, string][] = [
     ["S/4HANA Finance (FI)", "S/4HANA"],
@@ -134,14 +140,14 @@ async function main() {
       client: "RetailCo",
       description: "Phase de cadrage et chiffrage.",
       status: "ACTIVE",
-      startDate: new Date(),
+      startDate: today(),
       budget: 120000,
       managerId: admin.id,
       opportunityId: opp.id,
       staffings: {
         create: [
-          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: new Date(), dailyRate: 900 },
-          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: new Date(), dailyRate: 750 },
+          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: today(), dailyRate: 900 },
+          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: today(), dailyRate: 750 },
         ],
       },
     },

@@ -16,11 +16,14 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default async function MissionDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
+  const { error } = await searchParams;
 
   const mission = await prisma.mission.findUnique({
     where: { id },
@@ -46,6 +49,7 @@ export default async function MissionDetailPage({
 
   return (
     <>
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="row space-between mb">
         <h1>{mission.title}</h1>
         <span className={`badge ${mission.status}`}>{STATUS_LABELS[mission.status]}</span>

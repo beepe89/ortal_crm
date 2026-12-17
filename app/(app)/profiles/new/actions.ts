@@ -2,48 +2,59 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, requireRole } from "@/lib/auth";
+import { hashPassword, MIN_PASSWORD_LENGTH, requireRole } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { numField, withError } from "@/lib/forms";
+import { isEmail, isRole, isSeniority, normalizeEmail } from "@/lib/users";
 
 export async function createConsultantAction(formData: FormData) {
-  await requireRole("ADMIN", "MANAGER");
+  const actor = await requireRole("ADMIN", "MANAGER");
+  const fail = (msg: string): never => redirect(withError("/profiles/new", msg));
 
   const name = String(formData.get("name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = normalizeEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
   const title = String(formData.get("title") ?? "").trim();
-  if (!name || !email || password.length < 8 || !title) {
-    redirect("/profiles/new");
-  }
+  const seniority = String(formData.get("seniority") ?? "");
+  const dailyRate = numField(formData, "dailyRate", 0);
+  // Seul un admin peut attribuer un rôle autre que consultant.
+  const requestedRole = String(formData.get("role") ?? "CONSULTANT");
+  const role = actor.role === "ADMIN" ? requestedRole : "CONSULTANT";
 
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) redirect("/profiles/new");
+  if (!name || !title) return fail("Le nom et le poste sont obligatoires.");
+  if (!isEmail(email)) return fail("L'adresse email n'est pas valide.");
+  if (password.length < MIN_PASSWORD_LENGTH) return fail(`Le mot de passe initial doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`);
+  if (!isRole(role)) return fail("Rôle inconnu.");
+  if (!isSeniority(seniority)) return fail("Séniorité inconnue.");
+  if (dailyRate === undefined) return fail("Le TJM doit être un montant positif.");
+  if (await prisma.user.findUnique({ where: { email } })) return fail(`Un compte existe déjà avec l'adresse ${email}.`);
 
-  const dailyRate = formData.get("dailyRate");
   const skills = await prisma.skill.findMany();
   const consultantSkills = skills
     .filter((s) => formData.get(`skill-${s.id}`) === "on")
     .map((s) => ({
       skillId: s.id,
-      level: Math.min(5, Math.max(1, Number(formData.get(`level-${s.id}`)) || 3)),
+      level: Math.min(5, Math.max(1, Math.round(Number(formData.get(`level-${s.id}`))) || 3)),
     }));
 
-  const consultant = await prisma.consultant.create({
-    data: {
-      title,
-      seniority: String(formData.get("seniority")) as never,
-      location: String(formData.get("location") ?? "") || null,
-      phone: String(formData.get("phone") ?? "") || null,
-      dailyRate: dailyRate ? Number(dailyRate) : null,
-      skills: { create: consultantSkills },
-      user: {
-        create: {
-          name,
-          email,
-          passwordHash: hashPassword(password),
-          role: String(formData.get("role")) as never,
+  const consultant = await prisma.$transaction(async (tx) => {
+    const c = await tx.consultant.create({
+      data: {
+        title,
+        seniority,
+        location: String(formData.get("location") ?? "") || null,
+        phone: String(formData.get("phone") ?? "") || null,
+        dailyRate,
+        skills: { create: consultantSkills },
+        user: {
+          // mot de passe choisi par un tiers : à changer à la première connexion
+          create: { name, email, passwordHash: hashPassword(password), role, mustChangePassword: true },
         },
       },
-    },
+    });
+    await audit(actor.id, "user.create", { type: "User", id: c.userId }, { email, role, via: "profil consultant" }, tx);
+    await audit(actor.id, "consultant.create", { type: "User", id: c.userId }, { consultantId: c.id, title }, tx);
+    return c;
   });
 
   redirect(`/profiles/${consultant.id}`);

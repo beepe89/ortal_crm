@@ -4,10 +4,15 @@ import { createMissionAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewMissionPage() {
+export default async function NewMissionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   await requireRole("ADMIN", "MANAGER");
   const [managers, opportunities] = await Promise.all([
-    prisma.user.findMany({ where: { role: { in: ["ADMIN", "MANAGER"] } }, orderBy: { name: "asc" } }),
+    prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "MANAGER"] } }, orderBy: { name: "asc" } }),
     prisma.opportunity.findMany({
       where: { stage: { in: ["PROPOSAL", "NEGOTIATION", "WON"] } },
       orderBy: { createdAt: "desc" },
@@ -17,6 +22,7 @@ export default async function NewMissionPage() {
   return (
     <>
       <h1>Nouvelle mission</h1>
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="panel">
         <form action={createMissionAction}>
           <div className="form-grid">

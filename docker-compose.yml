@@ -29,8 +29,6 @@ services:
     ports:
       # 127.0.0.1 par défaut : derrière un reverse proxy. APP_BIND=0.0.0.0 pour exposer directement.
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
-    command: >
-      sh -c "prisma db push --skip-generate && node server.js"
 
   # Données de démo, à lancer une seule fois : docker compose --profile seed run --rm seed
   seed:
@@ -44,7 +42,7 @@ services:
     environment:
       DATABASE_URL: postgresql://ortal:${POSTGRES_PASSWORD:-ortal}@db:5432/ortal_crm?schema=public
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET requis dans .env}
-    command: npx tsx prisma/seed.ts
+    command: sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
 
 volumes:
   ortal-db-data:

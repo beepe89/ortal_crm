@@ -4,16 +4,22 @@ import { createOpportunityAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewOpportunityPage() {
+export default async function NewOpportunityPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   await requireRole("ADMIN", "COMMERCIAL");
   const [skills, users] = await Promise.all([
     prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
-    prisma.user.findMany({ where: { role: { in: ["ADMIN", "COMMERCIAL"] } }, orderBy: { name: "asc" } }),
+    prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "COMMERCIAL"] } }, orderBy: { name: "asc" } }),
   ]);
 
   return (
     <>
       <h1>Nouvelle opportunité</h1>
+      {error && <div className="error-box" role="alert">{error}</div>}
       <div className="panel">
         <form action={createOpportunityAction}>
           <div className="form-grid">
