@@ -113,3 +113,33 @@ Without keys, the AI, the job sources and the company directory run in demo mode
 - `npm run build` OK on every branch.
 - `scripts/check-rates-migration.sh`: rename on a pre-migration snapshot.
 - `tests/e2e/*.mjs`: Playwright scenarios, one per WO plus the earlier features. How to run them is in `tests/e2e/README.md`. Every scenario is green on the last branch: 42, 25, 33, 16, 36, 37, 28, 36, 35 and 25 checks.
+
+---
+
+# Run 2 — F6 radar (WO-008 → WO-012), started 2026-12-18 ~11:00
+
+Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with the rules of `docs/wo/README.md`; for WO-008, check each API on its official documentation first.
+
+## Branch chain (run 2)
+
+| Order | Branch | PR base | PR |
+| --- | --- | --- | --- |
+| 0 | `fix/job-enrich-grammar` (production bug found by the market watch run of 10:40) | `main` | #27 |
+| 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | — |
+
+## Run-level decisions (run 2)
+
+- **PR #25 (F6 spec and WO-008 … WO-012) is not merged.** The instruction says "mets-toi à jour sur main : la PR #25 ajoute…", but #25 is still open and conflicts with `main` on `docs/wo/README.md` (WO table). Merging it myself would push to `main`, which the README forbids. WO-008's branch therefore merges `origin/docs/f6-radar` with `main` and resolves the table; merging WO-008's PR brings #25's docs in too.
+- **Hotfix before WO-008.** The market watch launched by hand at 10:40 with the real key failed on every reading: the `job-enrich@3` schema is too large for structured outputs. Fixed in PR #27 (separate `job-clues@1` call, failed readings retried), checked against the real API. Not deployed (no `deploy.sh` in this run): until it is, new offers in production fail to be read; they are retried for 7 days once it is deployed. WO-008 is stacked on it.
+
+## API checks for WO-008 (live calls on 2026-12-18, then official docs)
+
+| Source | Endpoint checked | Result | Difference from the WO |
+| --- | --- | --- | --- |
+| BOAMP | `boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records`, `where=search("SAP")` | Works, Licence Ouverte. Full-text search is noisy ("sapeurs-pompiers", "Services à la personne (SAP)"): post-filter on SAP as software. Buyer SIRET is in the eForms `donnees` (`cac:PartyLegalEntity/cbc:CompanyID`); `donnees` also holds contact names and phones, never stored. | None |
+| TED | `POST api.ted.europa.eu/v3/notices/search`, expert query `buyer-country=FRA AND FT~"SAP"` | Works anonymously ("The Search API does not require a key"). `buyer-identifier` holds the SIRET. Full text equally noisy. Reuse terms not stated on the API pages. | None |
+| DECP | data.gouv tabular API → 404 for the consolidated files; the consolidated dataset's REST API is "disponible sur abonnement" | Used instead: the official open-data API of data.economie.gouv.fr, datasets `decp-2022-marches-valides` and `decp-v3-marches-valides`, `where=objet like "%SAP%"` (107 hits, e.g. "MAINTENANCE SAP BUSINESS OBJECT"), Licence Ouverte. | **Changed**: no daily 266 MB Parquet download |
+| BODACC | `bodacc-datadila.opendatasoft.com/api/explore/v2.1/.../annonces-commerciales/records`, `where=registre="<siren>" and familleavis in ("vente","modification","collective")` | Works, Licence Ouverte 2.0, free. Mergers are "modification" notices: post-filter on fusion / absorption / scission / transfert. data.gouv lists the base URL as `v2.0`; `v2.1` answers too. | None |
+| Press RSS | 15 candidate feeds | Answer with items: LeMagIT, Le Monde Informatique (`/rss.xml`), Silicon.fr, ZDNet.fr, ChannelNews, SAP News France, USF, IT for Business, Solutions Numériques. Not working: CIO Online (timeout), JDN (1 item), Décideur Magazine, Alliancy, ERP-infos. Some sites' robots.txt disallow crawling: articles are then read from the feed summary only. | None |
+
+## Log (run 2)
