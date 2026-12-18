@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { resolveTheme } from "@/lib/theme";
 import { incentivesEnabled } from "@/lib/features";
 import { formatMonth, monthOf } from "@/lib/calendar";
 import { Sidebar, type NavItem } from "@/components/Sidebar";
@@ -71,7 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   return (
     <div className="shell">
-      <Sidebar items={navFor(user.role, user.role === "ADMIN" || user.role === "COMMERCIAL" ? await openSignalCount() : 0)} user={{ name: user.name, initials: initialsOf(user.name), roleLabel: ROLE_LABELS[user.role] }} />
+      <Sidebar items={navFor(user.role, user.role === "ADMIN" || user.role === "COMMERCIAL" ? await openSignalCount() : 0)} user={{ name: user.name, initials: initialsOf(user.name), roleLabel: ROLE_LABELS[user.role] }} theme={await resolveTheme()} />
       <main className="shell-main">{children}</main>
     </div>
   );

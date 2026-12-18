@@ -112,6 +112,8 @@ model User {
   // Mot de passe attribué par un admin : à changer à la prochaine connexion.
   mustChangePassword Boolean   @default(false)
   lastLoginAt        DateTime?
+  // WO-012: null means the app default (AppSetting "defaultTheme", else APP_DEFAULT_THEME, else claude)
+  theme              Theme?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @default(now()) @updatedAt
 
@@ -1011,4 +1013,17 @@ model LeadFile {
 
   @@index([accountId, createdAt])
   @@index([status])
+}
+
+// ---------------------------------------------------------------- WO-012 themes
+enum Theme {
+  CLAUDE
+  NOT_CLAUDE
+}
+
+// Settings an ADMIN changes from the app (e.g. "defaultTheme").
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

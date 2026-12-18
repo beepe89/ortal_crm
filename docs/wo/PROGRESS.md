@@ -128,7 +128,8 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | #28 |
 | 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | #29 |
 | 3 | `feat/wo-010-lead-agent` | `feat/wo-009-radar-accounts` | #30 |
-| 4 | `feat/wo-011-ask-radar` | `feat/wo-010-lead-agent` | — |
+| 4 | `feat/wo-011-ask-radar` | `feat/wo-010-lead-agent` | #31 |
+| 5 | `feat/wo-012-themes` | `feat/wo-011-ask-radar` | (this one) |
 
 ## Run-level decisions (run 2)
 
@@ -169,3 +170,42 @@ Tests: vitest 212; e2e `wo10` 17/17. Live run with the production key on the tes
 Done: « Interroger le radar » (`radar-ask@1` returns a validated filter object; the app runs it with Prisma over radar tables; editable chips carried in the URL; refusal outside the radar; ten example questions as tests and suggestions); monthly `radar_refit` (logistic regression in TypeScript on the heat components stored on each lead file at creation; proposes a `RadarWeights` version, never applies it; « pas assez de recul » below 30 labelled accounts) with `/radar/weights` (ADMIN applies or rejects, then every account is recomputed); GDELT as a press source (deduplicated against RSS by URL); radar indicators on `/radar`. Migration `9_20261218_radar_refit`.
 Tests: vitest 229; e2e `wo11` 13/13; wo8, wo9 (updated: « Préparer le dossier » is now enabled), wo10 green. Live check of `radar-ask@1` with the production key: the first example question gives exactly the expected filters; the password question is refused.
 Decisions: migration named `9_…radar_refit` and not `10_…`, because Prisma sorts folder names as text (`10_` would run before `9_`); GDELT throttles anonymous calls (« one every 5 seconds »), so one request per run; fixed the layout of `/radar` (indicators and filters were stacked by `.card`'s column direction, already visible in WO-009).
+
+### WO-012 — done (PR opened, not merged)
+
+Done: every raw colour, shadow, gradient, radius and font of `tokens.css` component rules, `globals.css` and the pages moved into variables (152 component tokens plus the new theme tokens of `themes.md`, same values for `claude`); `docs/design/themes/not_claude.css` (variables, then the ten structural rules in CSS only: numbered sidebar and `//` sections with counters, square score, segmented bars, mono numbers, hard shadows); Archivo and JetBrains Mono through `next/font`; `User.theme`, `AppSetting` (migration `9_20261218_user_theme`), `<html data-theme>` set on the server (user, else cookie, else ADMIN default, else `APP_DEFAULT_THEME`); « Thème : … ⇄ » in the sidebar user card; default theme on `/admin/users`; `tests/no-raw-styles.test.ts`; `scripts/screenshots.ts` with `THEME=both` and an axe `color-contrast` check; `scripts/compare-screenshots.ts` (pixel diff).
+Tests: vitest 231; e2e `wo12` 11/11; activity2, fiches, admin2, wo6, wo9, wo10, wo11 green; crm2 35 or 36/36 (« contact d'un autre compte refusé » is intermittent: it passes one run in two on the same build; the check waits a fixed time after submitting). Contrast: no axe violation on the 26 captured pages, both themes. `claude` before/after: 0 % on unchanged pages; 0.15 % elsewhere = the new theme button in the user card; larger gaps only where demo data differ (lead files, run times).
+
+---
+
+## Wake-up summary (run 2)
+
+**PRs, in merge order**
+
+1. **#27** — hotfix of the market watch (`job-enrich@3` refused by the API in production). **Merge and deploy first**: until then, new job offers fail to be read in production (they are retried for 7 days afterwards).
+2. **#28** — WO-008 radar sources, evidence and facts. Contains PR #25's docs (F6 spec, WO-008 … WO-012), already merged with `main`: merging #28 brings them in; #25 can then be closed.
+3. **#29** — WO-009 picture, heat, radar screens, watch alerts.
+4. **#30** — WO-010 lead agent and lead files.
+5. **#31** — WO-011 ask the radar, weight refit, GDELT.
+6. **WO-012** — two themes (this branch).
+
+**Before deploying**: migrations `7_…` to `9_20261218_user_theme` (all additive, no data change); new optional variables in `.env.example` (`RADAR_DEMO=false`, `LEAD_AGENT_*`, `EUR_PER_USD`, `APP_DEFAULT_THEME`, plus `LLM_PRICE_*` to see costs); new jobs `radar_collect` 05:30, `radar_watch` 07:15, `lead_auto` 06:30, `radar_refit` monthly. The first `radar_collect` back-fills DECP over six years (about 230 SAP contracts) and BOAMP/TED over a year: expect a long first run and a few hundred Haiku calls.
+
+**What could not be done or checked**
+
+- No live collection of BOAMP, TED, DECP, BODACC or the press feeds was run end to end (it would write to a database); each API was queried by hand and the mappings are tested on recorded responses in the real format.
+- GDELT throttles anonymous callers from this server: the collector handles it, no live result got through.
+- `read_url` never read a real page with the key (the live agent run was in demo mode).
+- The `not_claude` theme follows the reference screens closely but not pixel for pixel; captures of all pages in both themes are in the WO-012 PR.
+
+**Decisions to validate**
+
+1. DECP through data.economie.gouv.fr instead of the consolidated Parquet (the Parquet's API is subscription-only).
+2. Structured facts without the model for DECP contracts and job postings.
+3. An intermediary's job offer becomes evidence only once its end client is confirmed (WO-007).
+4. The « Radar » entry replaces « Signaux IA » in the sidebar and keeps its badge (open job-offer signals).
+5. Lead agent: internal sources `[crm]` and `[équipe]` accepted by the sourcing rule; CRM contacts linked to the opportunity with the role « OTHER »; one run per account at a time.
+6. Migrations named `9_…` (not `10_…`), because Prisma sorts folder names as text.
+7. Themes: structural rules of `not_claude` done in CSS only (no duplicated markup); the theme button sits in the sidebar user card for everyone.
+
+**Spend during the run**: live API checks with the production key: a handful of Haiku calls for the schemas (`job-enrich`, `job-clues`, `radar-facts`, `radar-ask`) and one full lead-agent run (about €0.09).

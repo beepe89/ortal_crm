@@ -174,7 +174,7 @@ export function ActivityReportView(props: {
         <div className="stat"><span className="stat-label">Interne et absences</span><span className="stat-value">{fmt(other)}</span></div>
         <div className="stat">
           <span className="stat-label">Jours ouvrés sans saisie</span>
-          <span className="stat-value" style={{ color: emptyDays.length ? "#B45309" : "var(--success-ink)" }}>{emptyDays.length}</span>
+          <span className="stat-value" style={{ color: emptyDays.length ? "var(--warning-ink)" : "var(--success-ink)" }}>{emptyDays.length}</span>
         </div>
       </section>
 
@@ -183,8 +183,8 @@ export function ActivityReportView(props: {
           <h2>Saisie par jour</h2>
           <div className="ag-legend">
             {editable && <span>Clic : vide → 1 → ½ → vide</span>}
-            <span><i style={{ background: "#F1F2F7" }} aria-hidden="true" />Week-end</span>
-            <span><i style={{ background: "#FFF1DC" }} aria-hidden="true" />Férié</span>
+            <span><i style={{ background: "var(--legend-weekend)" }} aria-hidden="true" />Week-end</span>
+            <span><i style={{ background: "var(--legend-holiday)" }} aria-hidden="true" />Férié</span>
           </div>
         </div>
         <div style={{ overflowX: "auto" }}>

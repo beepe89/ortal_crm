@@ -274,7 +274,7 @@ export default async function ActivityMonthViewPage({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 12, color: "var(--muted)" }}>
           <span><span className="num" style={{ color: "var(--accent-ink)", fontWeight: 600 }}>{fmtDays(sum("BILLABLE"))}</span> facturables</span>
           <span><span className="num" style={{ color: "var(--info-ink)", fontWeight: 600 }}>{fmtDays(sum("INTERNAL"))}</span> interne</span>
-          <span><span className="num" style={{ color: "#5A4A86", fontWeight: 600 }}>{fmtDays(sum("ABSENCE"))}</span> absence</span>
+          <span><span className="num" style={{ color: "var(--row-absence-ink)", fontWeight: 600 }}>{fmtDays(sum("ABSENCE"))}</span> absence</span>
           <span><span className="num" style={{ fontWeight: 600 }}>{r ? empty : working.length}</span> vide{(r ? empty : working.length) > 1 ? "s" : ""}</span>
         </div>
         {r?.comment && <p style={{ margin: 0, fontSize: 13 }}><span className="muted">Commentaire :</span> {r.comment}</p>}
@@ -323,12 +323,12 @@ export default async function ActivityMonthViewPage({
       <h2>Relances automatiques</h2>
       {plan.map((p) => (
         <div key={p.code} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-          <span aria-hidden="true" style={{ width: 10, height: 10, marginTop: 5, borderRadius: 999, flex: "0 0 10px", background: p.past ? "#5B6478" : "var(--cyan-glow)", boxShadow: p.past ? "0 0 0 4px rgba(91,100,120,0.25)" : "0 0 0 4px rgba(143,227,236,0.18)" }} />
+          <span aria-hidden="true" style={{ width: 10, height: 10, marginTop: 5, borderRadius: "var(--r-pill)", flex: "0 0 10px", background: p.past ? "var(--plan-past-dot)" : "var(--cyan-glow)", boxShadow: p.past ? "var(--plan-past-halo)" : "var(--plan-next-halo)" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <span style={{ fontSize: 14, fontWeight: 600 }}>
               {p.date.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })} · {codeLabel(p.code)}
             </span>
-            <span style={{ fontSize: 13, color: "#B9C0D6" }}>
+            <span style={{ fontSize: 13, color: "var(--on-dark-muted)" }}>
               {p.escalation
                 ? p.past ? `Liste des manquants envoyée à l'admin (${p.sent} envoi${p.sent > 1 ? "s" : ""})` : "Liste des manquants envoyée à l'admin"
                 : p.past

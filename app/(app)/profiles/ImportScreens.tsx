@@ -39,7 +39,7 @@ function Steps({ step }: { step: 1 | 3 }) {
         const current = n === step;
         return (
           <li key={label} aria-current={current ? "step" : undefined} className={`chip ${current ? "" : "chip--accent"}`}
-            style={current ? { background: "var(--accent)", color: "#fff", padding: "6px 12px" } : { padding: "6px 12px", opacity: done || current ? 1 : 0.55 }}>
+            style={current ? { background: "var(--accent)", color: "var(--on-dark)", padding: "6px 12px" } : { padding: "6px 12px", opacity: done || current ? 1 : 0.55 }}>
             {done ? "✓ " : `${n} · `}{label}
           </li>
         );
@@ -111,7 +111,7 @@ export async function ReviewScreen({
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))", gap: 16, alignItems: "stretch" }}>
         <section className="card" style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: "16px 18px" }}>
-          <span aria-hidden="true" style={{ width: 40, height: 48, borderRadius: 8, background: "var(--danger-bg)", color: "var(--danger-ink)", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 6, fontSize: 10, fontWeight: 700 }}>
+          <span aria-hidden="true" style={{ width: 40, height: 48, borderRadius: "var(--r-8)", background: "var(--danger-bg)", color: "var(--danger-ink)", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 6, fontSize: 10, fontWeight: 700 }}>
             {imp.fileName.toLowerCase().endsWith(".docx") ? "DOCX" : "PDF"}
           </span>
           <div style={{ flex: 1, minWidth: 0 }}>

@@ -1,5 +1,6 @@
 /* Référence UI : variables et composants de docs/design/tokens.css (ne pas introduire d'autres couleurs). */
 @import "../docs/design/tokens.css";
+@import "../docs/design/themes/not_claude.css";
 
 /*
  * Couche de compatibilité : les pages qui n'ont pas encore d'écran de référence gardent leurs classes
@@ -22,12 +23,12 @@ p { line-height: 1.5; }
 button:where(:not([class*="ag-"]):not([class*="nav-"]):not(.btn):not([role="tab"])) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
   border-radius: var(--r-control); border: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  background: var(--primary-gradient); color: #FFFFFF; box-shadow: var(--shadow-primary); white-space: nowrap;
+  background: var(--primary-gradient); color: var(--g-button-where-not-ag--not-nav--not-btn-not-tab-ink); box-shadow: var(--shadow-primary); white-space: nowrap;
 }
-button:disabled, .btn:disabled { background: #A7AEC6; color: #FFFFFF; border-color: transparent; box-shadow: none; cursor: not-allowed; }
-button.secondary, .btn.secondary, .btn.btn--secondary { background: var(--surface); color: #2A3042; border: 1px solid #D9DDF0; box-shadow: 0 1px 2px rgba(13, 18, 34, 0.05); }
-button.secondary:hover, .btn.secondary:hover { background: var(--surface-muted); color: #2A3042; }
-button.danger, .btn.danger { background: var(--surface); color: var(--danger-ink); border: 1px solid #F2C9C9; box-shadow: none; }
+button:disabled, .btn:disabled { background: var(--g-button-disabled-bg); color: var(--g-button-disabled-ink); border-color: transparent; box-shadow: none; cursor: not-allowed; }
+button.secondary, .btn.secondary, .btn.btn--secondary { background: var(--surface); color: var(--g-button-secondary-ink); border: var(--g-button-secondary-border); box-shadow: var(--g-button-secondary-shadow); }
+button.secondary:hover, .btn.secondary:hover { background: var(--surface-muted); color: var(--g-button-secondary-hover-ink); }
+button.danger, .btn.danger { background: var(--surface); color: var(--danger-ink); border: var(--g-button-danger-border); box-shadow: none; }
 button.small, .btn.small { height: 36px; padding: 0 14px; font-size: 13px; }
 
 /* Formulaires */
@@ -50,9 +51,9 @@ details.edit > summary { cursor: pointer; color: var(--accent-ink); font-weight:
 /* Tableaux existants : même rendu que .table */
 table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
 th, td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
-thead th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--surface-muted); border-bottom: 1px solid #E6E9F2; }
+thead th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--surface-muted); border-bottom: var(--g-thead-th-border-bottom); }
 tbody tr:last-child > * { border-bottom: none; }
-tfoot > tr > * { border-top: 1px solid #E6E9F2; background: var(--surface-muted); font-weight: 600; border-bottom: none; }
+tfoot > tr > * { border-top: var(--g-tfoot-tr-border-top); background: var(--surface-muted); font-weight: 600; border-bottom: none; }
 
 /* Statuts : une signification par couleur (docs/design/README.md, « Status colours ») */
 .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: var(--r-pill); white-space: nowrap; background: var(--neutral-bg); color: var(--neutral-ink); }
@@ -61,11 +62,11 @@ tfoot > tr > * { border-top: 1px solid #E6E9F2; background: var(--surface-muted)
 .badge.NEGOTIATION, .badge.ON_HOLD { background: var(--warning-bg); color: var(--warning-ink); }
 .badge.WON, .badge.ACTIVE, .badge.ACTIVE_USER, .badge.AR_VALIDATED { background: var(--success-bg); color: var(--success-ink); }
 .badge.LOST, .badge.INACTIVE, .badge.AR_REJECTED { background: var(--danger-bg); color: var(--danger-ink); }
-.badge.AR_NONE { background: var(--surface); border: 1px dashed #C4C9D8; color: var(--muted); }
+.badge.AR_NONE { background: var(--surface); border: var(--g-badge-ar-none-border); color: var(--muted); }
 
 /* Messages */
-.error-box { padding: 12px 16px; border-radius: 14px; font-size: 14px; background: var(--danger-bg); border: 1px solid #F2C9C9; color: var(--danger-ink); }
-.notice-box { padding: 12px 16px; border-radius: 14px; font-size: 14px; background: var(--success-bg); border: 1px solid #BFE9D3; color: var(--success-ink); }
+.error-box { padding: 12px 16px; border-radius: var(--g-error-box-radius); font-size: 14px; background: var(--danger-bg); border: var(--g-error-box-border); color: var(--danger-ink); }
+.notice-box { padding: 12px 16px; border-radius: var(--g-notice-box-radius); font-size: 14px; background: var(--success-bg); border: var(--g-notice-box-border); color: var(--success-ink); }
 
 /* Utilitaires */
 .small { font-size: 13px; }
@@ -73,7 +74,7 @@ tfoot > tr > * { border-top: 1px solid #E6E9F2; background: var(--surface-muted)
 .space-between { justify-content: space-between; }
 .mt { margin-top: 16px; }
 .mb { margin-bottom: 0; }
-.secret { font-family: var(--font-geist-mono, "Geist Mono"), monospace; font-size: 15px; background: var(--surface-muted); border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; user-select: all; }
+.secret { font-family: var(--font-mono); font-size: 15px; background: var(--surface-muted); border: 1px dashed var(--border); border-radius: var(--g-secret-radius); padding: 6px 10px; user-select: all; }
 .score-bar { height: 6px; border-radius: var(--r-pill); background: var(--border-soft); overflow: hidden; min-width: 120px; }
 .score-bar > div { height: 100%; border-radius: var(--r-pill); background: var(--progress-gradient); }
 
@@ -97,3 +98,9 @@ tfoot > tr > * { border-top: 1px solid #E6E9F2; background: var(--surface-muted)
 .timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .timeline li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
 .timeline time { font-size: 12px; color: var(--muted); padding-top: 2px; }
+
+/* WO-012: theme switch in the sidebar user card */
+.nav-theme-btn { all: unset; cursor: pointer; font-size: 11px; color: var(--nav-muted); margin-top: 2px; }
+.nav-theme-btn:hover, .nav-theme-btn:focus-visible { color: var(--on-dark); text-decoration: underline; }
+[data-theme='not_claude'] .nav-theme-btn { font-family: var(--font-num); text-transform: uppercase; letter-spacing: 0.06em; box-shadow: none; border: 0; }
+[data-theme='not_claude'] .nav-theme-btn:hover { transform: none; box-shadow: none; }

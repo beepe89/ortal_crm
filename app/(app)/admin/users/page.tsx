@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { ROLE_LABELS, ROLES, isRole } from "@/lib/users";
+import { THEMES, appDefaultTheme } from "@/lib/theme";
+import { setDefaultThemeAction } from "@/app/theme-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,7 @@ export default async function AdminUsersPage({
     }),
     prisma.user.groupBy({ by: ["active"], _count: true }),
   ]);
+  const defaultTheme = await appDefaultTheme();
   const nActive = counts.find((c) => c.active)?._count ?? 0;
   const nInactive = counts.find((c) => !c.active)?._count ?? 0;
 
@@ -55,6 +58,16 @@ export default async function AdminUsersPage({
         {nInactive > 1 ? "s" : ""}. Un compte n&apos;est jamais supprimé : il est désactivé, ce qui conserve son
         historique (comptes rendus d&apos;activité, staffings, opportunités).
       </p>
+
+      <div className="card" aria-label="Thème par défaut" style={{ flexDirection: "row", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <span><strong>Thème par défaut</strong> <span className="muted small">(pour les comptes qui n&apos;ont pas choisi ; chacun change le sien depuis la barre latérale)</span></span>
+        <form action={setDefaultThemeAction} style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <select name="theme" defaultValue={defaultTheme} aria-label="Thème par défaut">
+            {THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+          <button type="submit" className="secondary">Enregistrer</button>
+        </form>
+      </div>
 
       <div className="card">
         <form className="filters" method="get">
