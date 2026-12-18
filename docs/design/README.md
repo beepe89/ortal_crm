@@ -17,14 +17,14 @@ The pictures of the first six screens are half-resolution captures; when a detai
 | Screen | Files | Feature / WO |
 | --- | --- | --- |
 | Navigation (shared) | `_sidebar.dc.html` | Shell, every page |
-| Dashboard (admin) | `dashboard.*` | Shell; KPIs filled as features land |
+| Dashboard (admin) | `dashboard.*` | WO-006 |
 | My activity (consultant CRA) | `activity.*` | F1 — WO-001 |
-| Activity, admin month view | `activity-admin.*` | F1 — WO-001 (reminders card: F2) |
-| Margin | `finance.*` | F3 |
-| AI signals | `signals.*` | F5 |
-| Opportunity detail | `opportunity.*` | Existing page, restyle; availability column with F5 |
-| Consultant and supplier profile | `consultant-profile.*` | Existing page, restyle; supplier and compliance blocks: F4 |
-| CV import review | `cv-import.*` | F4 |
+| Activity, admin month view | `activity-admin.*` | F1 — WO-001; reminders card and warnings: WO-003 |
+| Margin | `finance.*` | F3 — WO-005 |
+| AI signals | `signals.*` | F5 — WO-004 |
+| Opportunity detail | `opportunity.*` | Availability column: WO-004; full page: WO-006 |
+| Consultant and supplier profile | `consultant-profile.*` | F4 — WO-002 |
+| CV import review | `cv-import.*` | F4 — WO-002 |
 
 Pages that have no reference screen yet (accounts, contacts, missions, admin, login) use the same shell, cards, tables and chips. Do not invent a new pattern for them; ask in the PR if one is missing.
 
