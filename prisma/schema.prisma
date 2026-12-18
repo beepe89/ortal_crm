@@ -130,6 +130,8 @@ model User {
   convertedSignals   MarketSignal[]       @relation("SignalConvertedBy")
   endClientDecisions EndClientGuess[]     @relation("EndClientDecidedBy")
   accountWatches     AccountWatch[]
+  leadFilesCreated   LeadFile[]           @relation("LeadFileCreatedBy")
+  leadFilesReviewed  LeadFile[]           @relation("LeadFileReviewedBy")
   validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
@@ -237,6 +239,7 @@ model Opportunity {
   contacts       OpportunityContact[]
   signals        MarketSignal[]
   endClientGuesses EndClientGuess[]
+  leadFile         LeadFile?
 
   @@index([ownerId])
   @@index([accountId])
@@ -347,6 +350,8 @@ model Account {
   missions      Mission[]
   signals       MarketSignal[]
   watches       AccountWatch[]
+  agentRuns     AgentRun[]
+  leadFiles     LeadFile[]
 
   @@index([name])
   @@index([heat])
@@ -933,4 +938,76 @@ model AccountWatch {
 
   @@id([userId, accountId])
   @@index([accountId])
+}
+
+// ---------------------------------------------------------------- F6 lead agent (WO-010)
+enum AgentRunStatus {
+  RUNNING
+  DONE
+  INCOMPLETE
+  FAILED
+}
+
+enum LeadFileStatus {
+  DRAFT
+  REVIEWED
+  CONVERTED
+  DISCARDED
+}
+
+model AgentRun {
+  id         String         @id @default(cuid())
+  accountId  String
+  account    Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  status     AgentRunStatus @default(RUNNING)
+  model      String
+  stopReason String? // why it stopped early (tool calls, time, tokens) or the error
+  startedAt  DateTime       @default(now())
+  finishedAt DateTime?
+  tokensIn   Int            @default(0)
+  tokensOut  Int            @default(0)
+  costEur    Float          @default(0)
+  trigger    String         @default("manual") // manual | auto
+  steps      AgentStep[]
+  leadFile   LeadFile?
+
+  @@index([accountId, startedAt])
+}
+
+model AgentStep {
+  id         String   @id @default(cuid())
+  runId      String
+  run        AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  index      Int
+  tool       String
+  input      Json
+  output     Json // truncated
+  isError    Boolean  @default(false)
+  durationMs Int
+  createdAt  DateTime @default(now())
+
+  @@unique([runId, index])
+}
+
+model LeadFile {
+  id            String         @id @default(cuid())
+  accountId     String
+  account       Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  runId         String?        @unique
+  run           AgentRun?      @relation(fields: [runId], references: [id], onDelete: SetNull)
+  status        LeadFileStatus @default(DRAFT)
+  sections      Json // { [key]: { title, content, sources, issues, validatedAt, validatedById, editedAt } }
+  heatAtCreation Int?
+  discardReason String?
+  createdById   String?
+  createdBy     User?          @relation("LeadFileCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  reviewedById  String?
+  reviewedBy    User?          @relation("LeadFileReviewedBy", fields: [reviewedById], references: [id], onDelete: SetNull)
+  opportunityId String?        @unique
+  opportunity   Opportunity?   @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([accountId, createdAt])
+  @@index([status])
 }

@@ -126,7 +126,8 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | --- | --- | --- | --- |
 | 0 | `fix/job-enrich-grammar` (production bug found by the market watch run of 10:40) | `main` | #27 |
 | 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | #28 |
-| 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | — |
+| 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | #29 |
+| 3 | `feat/wo-010-lead-agent` | `feat/wo-009-radar-accounts` | — |
 
 ## Run-level decisions (run 2)
 
@@ -156,3 +157,8 @@ Decisions: DECP through data.economie.gouv.fr instead of the Parquet; structured
 Done: migration `8_20261218_radar_accounts` (Account picture, heat, history, register size; `RadarWeights` v1 active with the spec's weights; `AccountWatch`); `lib/radar/picture.ts` and `lib/radar/heat.ts` (pure, tested: ECC without S/4HANA scores a higher need than after an S/4HANA go-live; renewals; contradictions shown); `lib/radar/account.ts` recomputes after each radar run and each resolution; `/radar` (filters region, sector, size, product, phase, relation, watched; sparkline), `/radar/renewals`, the account « Radar SAP » tab (heat breakdown, picture lines numbered to their evidence, timeline, watch); job `radar_watch` 07:15 with a « ce qui a changé » paragraph (`radar-changes@1`); « Radar » replaces « Signaux IA » in the sidebar.
 Tests: vitest 201; e2e `wo9` 17/17, `wo8` 22/22.
 Decisions: captures in the `claude` theme only, since `not_claude` arrives with WO-012 (whose PR captures every page in both themes); new accounts take the name as written in the source rather than the register's capitals; the sidebar badge of « Radar » keeps the open job-offer signals count.
+
+### WO-010 — done (PR opened, not merged)
+
+Done: migration `9_20261218_lead_agent` (AgentRun, AgentStep, LeadFile); `lib/agent/` (manual tool-use loop on the Messages API with limits of 25 tool calls, 3 minutes and a token budget; seven tools with zod inputs; nine sections with a sourcing validator; `read_url` allow-list and robots.txt; do-not-contact check before drafts; fake provider driven by scripts in `tests/fixtures/agent/`); `/leads`, `/leads/[id]` (live progress, sources panel, edit and validate each section, convert once, discard), `/admin/do-not-contact`; « Préparer le dossier » on the account radar tab; job `lead_auto` 06:30 (heat ≥ 75, at most LEAD_AGENT_DAILY_MAX) with a digest email; agent cost this month on `/admin/jobs`.
+Tests: vitest 212; e2e `wo10` 17/17. Live run with the production key on the test database (fictional data): 18 steps, nine sections, one section rejected by the validator then fixed by the agent, two `read_url` refusals handled, do-not-contact respected, about €0.09.

@@ -15,6 +15,7 @@ Scenario scripts run against a throw-away Docker stack on seed data. They are no
 | `wo4.mjs` | WO-004: market watch pipeline, signals inbox, conversion, digest, retention |
 | `wo5.mjs` | WO-005: rates confidentiality (consultant payloads), ACTIVE rules, fixed price, `/finance` totals |
 | `skills.mjs` | Skill catalogue: categories, rename, aliases, merge, delete, rights |
+| `wo10.mjs` | WO-010: lead agent (fake provider), sections, sources, review, conversion, limits, do-not-contact, automatic files |
 | `wo9.mjs` | WO-009: radar list, filters, account radar tab, renewals, watch alerts (needs RADAR_DEMO=true) |
 | `wo8.mjs` | WO-008: radar sources, evidence, facts, resolution queue, rights (needs RADAR_DEMO=true) |
 | `wo7.mjs` | WO-007: end client behind intermediary offers (chips, filter, evidence, decisions, conversion) |

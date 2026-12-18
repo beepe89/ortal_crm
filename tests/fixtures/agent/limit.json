@@ -1,0 +1,199 @@
+{
+ "comment": "A run that writes two sections then keeps searching: it hits the 25 tool-call limit and stops, incomplete.",
+ "steps": [
+  {
+   "tool": "search_evidence",
+   "input": {}
+  },
+  {
+   "tool": "crm_history",
+   "input": {}
+  },
+  {
+   "write": "summary,picture"
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "tool": "search_evidence",
+   "input": {
+    "sinceDays": 30
+   }
+  },
+  {
+   "write": "all"
+  }
+ ]
+}

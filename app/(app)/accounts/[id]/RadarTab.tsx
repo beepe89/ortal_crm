@@ -4,6 +4,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { FACT_LABELS, PHASE_LABELS, SOURCE_LABELS, TRIGGER_LABELS, factLine } from "@/lib/radar/labels";
 import type { loadAccountRadar } from "@/lib/radar/view";
 import { toggleWatchAction } from "../../radar/actions";
+import { startLeadAction } from "../../leads/actions";
 
 const day = (d: Date | string | null) => (d ? new Date(d).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }) : "—");
 const eur = (n: number | null) => (n === null ? null : `${Math.round(n).toLocaleString("fr-FR")} €`);
@@ -18,7 +19,7 @@ function Sources({ ids, order }: { ids: string[]; order: Map<string, number> }) 
   );
 }
 
-export function RadarTab({ accountId, d }: { accountId: string; d: NonNullable<Awaited<ReturnType<typeof loadAccountRadar>>> }) {
+export function RadarTab({ accountId, d, files, canLead }: { accountId: string; d: NonNullable<Awaited<ReturnType<typeof loadAccountRadar>>>; files: { id: string; status: string; createdAt: Date }[]; canLead: boolean }) {
   const p = d.picture;
   // evidence numbered from the oldest, so references stay stable when new evidence arrives
   const order = new Map([...d.evidences].reverse().map((e, i) => [e.id, i + 1]));
@@ -39,7 +40,12 @@ export function RadarTab({ accountId, d }: { accountId: string; d: NonNullable<A
               <input type="hidden" name="accountId" value={accountId} />
               <SubmitButton className={`btn ${d.watched ? "btn--secondary" : ""}`} pendingLabel="…">{d.watched ? "Ne plus suivre" : "Suivre"}</SubmitButton>
             </form>
-            <button type="button" className="btn btn--secondary" disabled title="Arrive avec l'agent de prospection (WO-010)">Préparer le dossier</button>
+            {canLead && (
+              <form action={startLeadAction}>
+                <input type="hidden" name="accountId" value={accountId} />
+                <SubmitButton className="btn btn--secondary" pendingLabel="Lancement…">Préparer le dossier</SubmitButton>
+              </form>
+            )}
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
@@ -52,6 +58,12 @@ export function RadarTab({ accountId, d }: { accountId: string; d: NonNullable<A
           ))}
         </div>
       </section>
+
+      {files.length > 0 && (
+        <p className="small" style={{ margin: 0 }}>
+          Dossiers : {files.map((f, i) => <span key={f.id}>{i ? " · " : ""}<Link href={`/leads/${f.id}`}>{day(f.createdAt)} ({({ DRAFT: "brouillon", REVIEWED: "relu", CONVERTED: "converti", DISCARDED: "écarté" } as Record<string, string>)[f.status]})</Link></span>)}
+        </p>
+      )}
 
       {p && (
         <section className="card" aria-label="Portrait SAP" style={{ display: "flex", flexDirection: "column", gap: 12 }}>

@@ -15,7 +15,7 @@ const STAT_LABEL: Record<string, string> = {
   due: "relances prévues", sent: "envoyés", duplicates: "déjà envoyés", failed: "échecs", escalations: "escalades",
   checked: "documents vérifiés", deleted: "fichiers supprimés", postingsPurged: "offres purgées",
   fetched: "offres lues", created: "nouvelles", filtered: "sans SAP", enriched: "lues par l'IA", cached: "en cache",
-  irrelevant: "hors sujet", signalsCreated: "signaux créés", signalsUpdated: "signaux enrichis", signalsRemoved: "signaux vides retirés", reread: "offres relues", endClientPostings: "offres d'intermédiaires", endClientGuesses: "clients finaux proposés", webCalls: "recherches web", new: "nouveaux éléments", resolved: "rattachés", pending: "en attente", facts: "faits", dropped: "faits écartés", accountsRefreshed: "comptes recalculés", watches: "suivis", accounts: "comptes avec du nouveau", evidenceTextPurged: "textes purgés (24 mois)", llmCalls: "appels IA",
+  irrelevant: "hors sujet", signalsCreated: "signaux créés", signalsUpdated: "signaux enrichis", signalsRemoved: "signaux vides retirés", reread: "offres relues", endClientPostings: "offres d'intermédiaires", endClientGuesses: "clients finaux proposés", webCalls: "recherches web", new: "nouveaux éléments", resolved: "rattachés", pending: "en attente", facts: "faits", dropped: "faits écartés", accountsRefreshed: "comptes recalculés", watches: "suivis", accounts: "comptes avec du nouveau", candidates: "comptes éligibles", files: "dossiers préparés", evidenceTextPurged: "textes purgés (24 mois)", llmCalls: "appels IA",
   tokensIn: "jetons en entrée", tokensOut: "jetons en sortie", signals: "signaux",
 };
 const HIDDEN = new Set(["providerCalls", "bySource"]);
@@ -33,6 +33,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const runs = await prisma.jobRun.findMany({ orderBy: { startedAt: "desc" }, take: 200 });
   const notifications = await prisma.notification.groupBy({ by: ["status"], _count: true });
   const justRan = ran ? runs.find((r) => r.id === ran) : null;
+  const monthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1));
+  const agent = await prisma.agentRun.aggregate({ where: { startedAt: { gte: monthStart } }, _count: true, _sum: { costEur: true, tokensIn: true, tokensOut: true } });
 
   return (
     <>
@@ -52,6 +54,10 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         Canal des messages : <strong>{channel().name}</strong>
         {channel().name === "dev-mail" && " (pas de SMTP configuré : chaque message est écrit en fichier .eml dans var/mail)"} ·{" "}
         {notifications.map((n) => `${n._count} ${n.status === "SENT" ? "envoyé(s)" : n.status === "FAILED" ? "en échec" : n.status.toLowerCase()}`).join(", ") || "aucun message"}
+      </p>
+
+      <p className="page-sub" aria-label="Coût de l'agent">
+        Agent de prospection ce mois : {agent._count} dossier{agent._count > 1 ? "s" : ""}, {(agent._sum.tokensIn ?? 0).toLocaleString("fr-FR")} jetons en entrée et {(agent._sum.tokensOut ?? 0).toLocaleString("fr-FR")} en sortie, coût estimé {(agent._sum.costEur ?? 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} € <Link href="/leads">(dossiers)</Link>.
       </p>
 
       {Object.entries(JOBS).map(([name, job]) => {
