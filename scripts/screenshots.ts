@@ -19,6 +19,11 @@ const ACCOUNTS = {
   consultant: { email: process.env.CONSULTANT_EMAIL ?? "alice@ortal.fr", password: process.env.CONSULTANT_PASSWORD ?? "alice1234" },
 };
 
+function prevMonth(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+}
+
 /** Opens the seed consultant's profile (Alice Martin) from the profiles list. */
 async function aliceProfile(page: Page): Promise<string> {
   await page.goto(`${BASE_URL}/profiles`);
@@ -46,6 +51,8 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string | ((page: P
     },
   },
   { name: "signals", as: "admin", path: "/signals" },
+  // previous month: the current one has no validated days yet
+  { name: "finance", as: "admin", path: `/finance?month=${prevMonth(MONTH)}` },
   {
     name: "opportunity",
     as: "admin",

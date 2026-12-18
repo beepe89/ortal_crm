@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { ACCOUNT_STATUSES, ACCOUNT_STATUS_LABELS, isIn } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export default async function AccountsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireStaff();
   const { q = "", status = "" } = await searchParams;
   const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
 

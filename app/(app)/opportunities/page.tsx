@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +14,7 @@ const STAGE_LABELS: Record<string, string> = {
 };
 
 export default async function OpportunitiesPage() {
-  await requireUser();
+  await requireStaff();
   const opportunities = await prisma.opportunity.findMany({
     include: { owner: true, account: { select: { id: true, name: true } }, requiredSkills: { include: { skill: true } } },
     orderBy: { createdAt: "desc" },

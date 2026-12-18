@@ -47,3 +47,11 @@ describe("C6 — billable on a mission that is not active", () => {
   it("passes on an active mission", () => expect(codes(fullMonth())).not.toContain("C6:warning"));
   it("warns on a mission on hold", () => expect(codes(fullMonth(), [st({ missionStatus: "ON_HOLD" })])).toContain("C6:warning"));
 });
+
+describe("C7 — billable on a staffing with incomplete rates (ADMIN only)", () => {
+  it("passes when rates are complete", () => expect(codes(fullMonth(), [st({ ratesIncomplete: false })])).not.toContain("C7:warning"));
+  it("warns, flagged for ADMIN only, when rates are missing", () => {
+    const f = checkReport({ month: JAN, consultantId: "c1", entries: fullMonth() }, [st({ ratesIncomplete: true })]).find((x) => x.code === "C7");
+    expect(f).toMatchObject({ severity: "warning", adminOnly: true });
+  });
+});

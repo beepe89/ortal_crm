@@ -4,7 +4,7 @@ import { AUDIT_LABELS, FIELD_LABELS } from "@/lib/audit";
 type Change = { from?: string | null; to?: string | null };
 
 const DATE_FIELDS = new Set(["startDate", "endDate", "expectedStart", "obtainedAt"]);
-const MONEY_FIELDS = new Set(["budget", "dailyRate", "estimatedAmount"]);
+const MONEY_FIELDS = new Set(["budget", "dailyRate", "estimatedAmount", "targetRate", "dailyCost", "sellRate", "consultantRate", "fixedAmount"]);
 const ID_FIELDS = new Set(["accountId", "managerId", "ownerId", "opportunityId"]);
 
 /**

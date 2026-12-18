@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { ACCOUNT_STATUS_LABELS, CONTACT_ROLE_LABELS, STAGE_LABELS, contactName, fmtDate } from "@/lib/crm";
 import { addContactAction, updateAccountAction } from "../actions";
 import { AccountFields } from "../AccountFields";
@@ -19,7 +19,7 @@ export default async function AccountPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireStaff();
   const { id } = await params;
   const { error } = await searchParams;
   const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);

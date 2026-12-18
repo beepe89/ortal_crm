@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { incentivesEnabled } from "@/lib/features";
 import { fmtDate } from "@/lib/crm";
 import { SENIORITY_LABELS } from "@/lib/users";
+import { redactConsultant, redactStaffing } from "@/lib/rates-access";
 import { formatMonth, monthOf } from "@/lib/calendar";
 import { availableFrom, upcomingLoad } from "@/lib/availability";
 import { COMPLIANCE_CHIP, COMPLIANCE_LABELS, DOC_TYPES, DOC_TYPE_LABELS, daysLeft, docState, supplierCompliance } from "@/lib/compliance";
@@ -56,6 +57,11 @@ export default async function ProfileDetailPage({
     },
   });
   if (!consultant) notFound();
+  // F3 confidentiality: a consultant opens their own profile only
+  if (user.role === "CONSULTANT" && consultant.userId !== user.id) redirect("/dashboard");
+  // rates the viewer may not see are removed here, before rendering (spec F3 "Who sees what")
+  const rated = consultant.staffings.map((st) => redactStaffing(st, user, { managerId: st.mission.managerId, consultantUserId: consultant.userId }));
+  const rates = redactConsultant({ targetRate: consultant.targetRate, dailyCost: consultant.dailyCost }, user, consultant.userId);
 
   const now = new Date();
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -74,7 +80,8 @@ export default async function ProfileDetailPage({
 
   const loads = upcomingLoad(consultant.staffings, today, 6);
   const freeOn = availableFrom(consultant.staffings, today, 50);
-  const current = consultant.staffings.find((s) => s.startDate <= today && (s.endDate === null || s.endDate >= today));
+  const current = rated.find((s) => s.startDate <= today && (s.endDate === null || s.endDate >= today));
+  const euro = (v: unknown) => `${Number(v).toLocaleString("fr-FR")} €`;
   const canEditIncentives = incentivesEnabled() && isManager;
   const canSeeIncentives = incentivesEnabled() && (canEditIncentives || consultant.userId === user.id);
   const sponsors = canEditIncentives
@@ -244,9 +251,11 @@ export default async function ProfileDetailPage({
                   <strong>{current.mission.account.name} · {current.mission.title}</strong> · {current.allocation} %{" "}
                   {current.endDate ? `jusqu'au ${dayShort(current.endDate)}` : "sans date de fin"}
                 </span>
-                {isManager && current.dailyRate !== null && (
-                  <span className="num">TJM <strong>{Number(current.dailyRate).toLocaleString("fr-FR")} €</strong></span>
-                )}
+                <span className="num" style={{ display: "flex", gap: 12 }}>
+                  {"sellRate" in current && current.sellRate != null && <span>TJM client <strong>{euro(current.sellRate)}</strong></span>}
+                  {"consultantRate" in current && current.consultantRate != null && <span>Taux consultant <strong>{euro(current.consultantRate)}</strong></span>}
+                  {!freelance && "dailyCost" in rates && rates.dailyCost != null && <span>Coût jour <strong>{euro(rates.dailyCost)}</strong></span>}
+                </span>
               </div>
             ) : (
               <p className="muted" style={{ margin: 0, fontSize: 13 }}>Pas de mission en cours.</p>

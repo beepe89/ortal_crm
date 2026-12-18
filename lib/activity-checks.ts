@@ -1,4 +1,4 @@
-// Consistency checks of a monthly activity report (spec F2, C1–C6; C7 comes with WO-005).
+// Consistency checks of a monthly activity report (spec F2, C1–C7; C7 is shown to ADMIN only).
 // Pure function: no database access, so it runs on save, on submit, in the month view and in jobs.
 import { addDays, daysOfMonth, holidayName, isoDate, isWorkingDay, toDay } from "@/lib/calendar";
 
@@ -11,9 +11,11 @@ export type CheckStaffing = {
   allocation: number;
   missionStatus: string;
   missionTitle: string;
+  /** Rates incomplete for the billing type (C7). Only known when the viewer is ADMIN. */
+  ratesIncomplete?: boolean;
 };
-export type FindingCode = "C1" | "C2" | "C3" | "C4" | "C5" | "C6";
-export type Finding = { code: FindingCode; severity: "block" | "warning"; message: string; dates: string[] };
+export type FindingCode = "C1" | "C2" | "C3" | "C4" | "C5" | "C6" | "C7";
+export type Finding = { code: FindingCode; severity: "block" | "warning"; message: string; dates: string[]; adminOnly?: true };
 
 export type Calendar = { isWorkingDay: (d: Date) => boolean; holidayName: (d: Date) => string | null };
 export const frenchCalendar: Calendar = { isWorkingDay, holidayName };
@@ -92,6 +94,11 @@ export function checkReport(
           message: `${empty.length} jour${empty.length > 1 ? "s" : ""} ouvré${empty.length > 1 ? "s" : ""} sans saisie sur « ${s.missionTitle} » (staffé à 100 %) : ${list(empty)}.`,
         });
       }
+    }
+
+    // C7 — billable entry on a staffing whose rates are incomplete (warning, ADMIN only)
+    if (declared > 0 && s.ratesIncomplete) {
+      out.push({ code: "C7", severity: "warning", adminOnly: true, dates: [], message: `Taux incomplets sur « ${s.missionTitle} » : la marge de ces jours ne peut pas être calculée.` });
     }
 
     // C6 — billable entry on a mission whose status is not ACTIVE

@@ -33,6 +33,11 @@ export const AUDIT_LABELS: Record<string, string> = {
   "consultant.contract": "Type de contrat changé",
   "skill.proposal": "Compétence hors catalogue traitée",
   "job.run": "Tâche lancée à la main",
+  "staffing.rate_change": "Taux d'un staffing modifiés",
+  "mission.billing": "Facturation de la mission modifiée",
+  "milestone.add": "Jalon ajouté",
+  "milestone.status": "Statut d'un jalon modifié",
+  "milestone.delete": "Jalon supprimé",
   "signal.convert": "Signal converti en opportunité",
   "signal.dismiss": "Signal ignoré",
   "signal.snooze": "Signal reporté de 30 jours",
@@ -73,5 +78,5 @@ export const FIELD_LABELS: Record<string, string> = {
   ownerId: "responsable", name: "nom", email: "email", sector: "secteur", siren: "SIREN",
   website: "site", city: "ville", status: "statut", startDate: "début", endDate: "fin", budget: "budget",
   managerId: "manager", opportunityId: "opportunité", seniority: "séniorité", location: "localisation",
-  phone: "téléphone", dailyRate: "TJM", skills: "compétences",
+  phone: "téléphone", dailyRate: "TJM", targetRate: "TJM de référence", dailyCost: "coût journalier", sellRate: "TJM client", consultantRate: "taux consultant", billingType: "facturation", fixedAmount: "montant forfaitaire", skills: "compétences",
 };

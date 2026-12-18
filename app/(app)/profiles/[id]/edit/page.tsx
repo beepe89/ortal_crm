@@ -56,9 +56,17 @@ export default async function EditProfilePage({
               <input id="phone" name="phone" defaultValue={c.phone ?? ""} />
             </div>
             <div>
-              <label htmlFor="dailyRate">TJM (€)</label>
-              <input id="dailyRate" name="dailyRate" type="number" step="0.01" min="0" defaultValue={c.dailyRate === null ? "" : Number(c.dailyRate)} />
+              <label htmlFor="targetRate">TJM de référence (€)</label>
+              <input id="targetRate" name="targetRate" type="number" step="0.01" min="0.01" defaultValue={c.targetRate === null ? "" : Number(c.targetRate)} />
+              <span className="muted small">Pré-remplit le taux consultant d&apos;un nouveau staffing.</span>
             </div>
+            {me.role === "ADMIN" && c.contractType === "EMPLOYEE" && (
+              <div>
+                <label htmlFor="dailyCost">Coût journalier chargé (€)</label>
+                <input id="dailyCost" name="dailyCost" type="number" step="0.01" min="0.01" defaultValue={c.dailyCost === null ? "" : Number(c.dailyCost)} />
+                <span className="muted small">Salarié : coût complet par jour, visible de l&apos;admin seulement. Aucun salaire n&apos;est stocké.</span>
+              </div>
+            )}
             <div className="full">
               <label>Compétences et niveau (1 à 5)</label>
               <div className="form-grid">

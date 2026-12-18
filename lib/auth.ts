@@ -92,6 +92,11 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
+/** Pages of the staff (ADMIN, MANAGER, COMMERCIAL): a consultant only has their dashboard, activity and own profile (F3 confidentiality). */
+export async function requireStaff(): Promise<User> {
+  return requireRole("ADMIN", "MANAGER", "COMMERCIAL");
+}
+
 export async function requireRole(...roles: Role[]): Promise<User> {
   const user = await requireUser();
   if (!roles.includes(user.role)) redirect("/dashboard");
