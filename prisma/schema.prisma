@@ -124,6 +124,7 @@ model User {
   uploadedFiles      StoredFile[]         @relation("FileUploader")
   verifiedDocuments  ComplianceDocument[] @relation("DocVerifier")
   profileImports     ProfileImport[]      @relation("ImportCreator")
+  notifications      Notification[]
   validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
@@ -541,4 +542,43 @@ model SkillProposal {
   resolvedAt     DateTime?
 
   @@index([consultantId, status])
+}
+
+// One execution of a scheduled job (worker or "Lancer maintenant").
+model JobRun {
+  id         String    @id @default(cuid())
+  job        String // reminders | compliance | cleanup | market_watch | digest
+  trigger    String    @default("schedule") // schedule | manual
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  status     String // RUNNING | OK | FAILED | SKIPPED (lock held by another run)
+  stats      Json?
+  error      String?
+
+  @@index([job, startedAt])
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+// Every message sent to a person; dedupKey makes a given reminder impossible to send twice.
+model Notification {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  channel   String // email | dev-mail | memory
+  type      String // e.g. activity.reminder.m-5, activity.rejected, compliance.expiring.d-30
+  dedupKey  String             @unique
+  payload   Json
+  status    NotificationStatus @default(PENDING)
+  error     String?
+  createdAt DateTime           @default(now())
+  sentAt    DateTime?
+
+  @@index([userId])
+  @@index([type, createdAt])
 }

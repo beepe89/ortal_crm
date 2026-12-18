@@ -43,7 +43,10 @@ export default async function AdminUsersPage({
     <>
       <div className="row space-between mb">
         <h1 style={{ margin: 0 }}>Comptes utilisateurs</h1>
-        <Link className="btn" href="/admin/users/new">Nouveau compte</Link>
+        <div className="row">
+          <Link className="btn secondary" href="/admin/jobs">Tâches planifiées</Link>
+          <Link className="btn" href="/admin/users/new">Nouveau compte</Link>
+        </div>
       </div>
       <p className="muted small mb">
         {nActive} compte{nActive > 1 ? "s" : ""} actif{nActive > 1 ? "s" : ""}, {nInactive} désactivé

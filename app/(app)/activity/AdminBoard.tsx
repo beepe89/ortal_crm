@@ -15,7 +15,7 @@ export type BoardRow = {
   submitted: boolean; // sélectionnable pour la validation en masse
   billable: string | null;
   other: string | null;
-  check: { text: string; tone: "ok" | "warning" | "none" };
+  check: { text: string; tone: "ok" | "warning" | "block" | "none"; count: number; detail: string };
   submittedAt: string | null;
   href: string; // ouvre la carte de détail
 };
@@ -122,7 +122,11 @@ export function AdminBoard({
                     <td className="r num" style={{ color: r.other === null ? "#8A92A6" : "var(--muted)" }}>{r.other ?? "—"}</td>
                     <td>
                       {r.check.tone === "ok" && <span style={{ fontSize: 12, color: "var(--success-ink)", fontWeight: 600 }}>{r.check.text}</span>}
-                      {r.check.tone === "warning" && <span className="chip chip--warning">{r.check.text}</span>}
+                      {(r.check.tone === "warning" || r.check.tone === "block") && (
+                        <span className={`chip ${r.check.tone === "block" ? "chip--danger" : "chip--warning"}`} title={r.check.detail}>
+                          {r.check.text}{r.check.count > 1 ? ` · +${r.check.count - 1}` : ""}
+                        </span>
+                      )}
                       {r.check.tone === "none" && <span style={{ fontSize: 12, color: "var(--muted)" }}>{r.check.text}</span>}
                     </td>
                     <td style={{ fontSize: 13, color: r.submittedAt ? "var(--muted)" : "#8A92A6" }}>{r.submittedAt ?? "—"}</td>

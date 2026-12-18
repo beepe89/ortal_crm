@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveReportAction, type GridState } from "./actions";
+import type { Finding } from "@/lib/activity-checks";
 
 // Présentation de screens/activity (docs/design). La logique métier reste dans l'action serveur.
 
@@ -50,6 +51,8 @@ export function ActivityReportView(props: {
   version: string;
   comment: string;
   previous: { title: string; status: string; statusTone: string; detail: string } | null;
+  /** C1–C6 findings of the report as saved (server side). */
+  findings: Finding[];
 }) {
   const { days, rows, initial, editable, version } = props;
   const [state, action, pending] = useActionState<GridState, FormData>(saveReportAction, null);
@@ -96,12 +99,14 @@ export function ActivityReportView(props: {
     }),
   );
 
-  // Contrôles : bloquants (empêchent la soumission), à vérifier (n'empêchent rien)
+  // Contrôles: live C1 on the grid being edited, then the C2–C6 findings of the last save (server side)
+  const serverFindings = (state && "findings" in state && state.findings ? state.findings : props.findings).filter((f) => f.code !== "C1");
   const checks: { tone: "danger" | "warning" | "success"; tag: string; text: string }[] = [];
-  if (state && !state.ok) state.errors.slice(0, 6).forEach((e) => checks.push({ tone: "danger", tag: "Refusé", text: e }));
+  if (state && !state.ok) state.errors.filter((e) => !serverFindings.some((f) => f.message === e)).slice(0, 6).forEach((e) => checks.push({ tone: "danger", tag: "Refusé", text: e }));
   overDays.forEach((d) =>
     checks.push({ tone: "danger", tag: "Bloquant", text: `Plus d’une journée déclarée le ${d.dayNum} ${props.monthName}. Corrige ce jour pour pouvoir soumettre.` }),
   );
+  serverFindings.forEach((f) => checks.push({ tone: f.severity === "block" ? "danger" : "warning", tag: f.severity === "block" ? "Bloquant" : "À vérifier", text: f.message }));
   if (state?.ok && state.manualDates?.length) {
     checks.push({
       tone: "warning",
@@ -109,7 +114,7 @@ export function ActivityReportView(props: {
       text: `Plusieurs missions ce jour-là : à saisir à la main — ${state.manualDates.map((d) => Number(d.slice(8))).join(", ")} ${props.monthName}.`,
     });
   }
-  if (emptyDays.length && props.status.chip !== "chip--success") {
+  if (emptyDays.length && props.status.chip !== "chip--success" && !serverFindings.some((f) => f.code === "C5")) {
     checks.push({
       tone: "warning",
       tag: "À vérifier",
@@ -213,7 +218,8 @@ export function ActivityReportView(props: {
                   {days.map((d) => {
                     const v = get(r.key, d.iso);
                     const inPeriod = r.allowed === null || r.allowed.includes(d.iso);
-                    const open = editable && inPeriod && !isOff(d);
+                    // weekends and holidays stay greyed; only billable rows accept them (C3 then asks for a comment)
+                    const open = editable && inPeriod && (!isOff(d) || r.kind === "BILLABLE");
                     const over = v > 0 && dayTotal(d.iso) > 1;
                     const cls = ["ag-cell", v ? "is-filled" : "", over ? "is-over" : ""].filter(Boolean).join(" ");
                     return (
