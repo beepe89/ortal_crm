@@ -206,6 +206,34 @@ For validated billable entries, per staffing and month: revenue = days × `sellR
 - Every change to a rate writes an `AuditLog` entry with old and new values.
 - The F1 XLSX export gets rate, revenue, cost and margin columns when exported by an ADMIN.
 
+### Fixed-price missions
+
+A mission is billed either by the day or as a fixed price paid on milestones; days are still declared in both cases, because they are the cost and the proof of delivery.
+
+```prisma
+enum BillingType { TIME_AND_MATERIALS FIXED_PRICE }
+// Mission
+billingType  BillingType @default(TIME_AND_MATERIALS)
+fixedAmount  Decimal?    @db.Decimal(12, 2) // required when FIXED_PRICE
+
+enum MilestoneStatus { PLANNED INVOICED CANCELLED }
+
+model BillingMilestone {
+  id        String          @id @default(cuid())
+  missionId String          // onDelete: Cascade
+  label     String
+  amount    Decimal         @db.Decimal(12, 2)
+  dueDate   DateTime        @db.Date
+  status    MilestoneStatus @default(PLANNED)
+  @@index([missionId, dueDate])
+}
+```
+
+- On a FIXED\_PRICE mission, `Staffing.sellRate` is optional and ignored for revenue; `consultantRate` (or `dailyCost`) stays required, since it is the cost.
+- Revenue of a fixed-price mission in a month = sum of milestones due that month (PLANNED or INVOICED); cost = validated days × cost rate, as for any staffing.
+- The mission page shows the fixed amount, the milestones, the days consumed and the margin to date (milestones due so far minus cost so far). A warning appears when cost to date exceeds 80 % of the fixed amount.
+- Sum of milestone amounts must equal `fixedAmount` before the mission can go ACTIVE.
+
 ### Who sees what
 
 Filtering happens in the server queries (Prisma `select`), not only in the UI.
