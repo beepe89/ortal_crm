@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Navigation not_claude</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=JetBrains+Mono:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nc-a{color:#E6E6E6;text-decoration:none}
+.nc-a:hover{background:#1E1E1E;color:#FFFFFF}
+</style>
+</helmet>
+<nav aria-label="Navigation principale" style="width: 248px; height: 100%; min-height: 960px; box-sizing: border-box; background: #0A0A0A; font-family: Archivo, system-ui, sans-serif; display: flex; flex-direction: column; padding: 22px 0 18px; gap: 18px; border-right: 2px solid #0A0A0A">
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-stretch: 125%; font-weight: 900; font-size: 30px; letter-spacing: -0.03em; color: #D7FF1F; line-height: 1">ORTAL</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9A9A9A; letter-spacing: 0.08em">CRM / V2026.12</span>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{items}}" as="item" hint-placeholder-count="9">
+<sc-if value="{{item.section}}" hint-placeholder-val="{{false}}">
+<div style="font-family: 'JetBrains Mono', monospace; color: #9A9A9A; font-size: 11px; letter-spacing: 0.12em; padding: 16px 20px 6px">// {{item.section}}</div>
+</sc-if>
+<a class="nc-a" href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 20px; font-size: 14px; font-weight: {{item.weight}}; background: {{item.bg}}; color: {{item.color}}">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; width: 18px; color: {{item.numColor}}">{{item.num}}</span>
+<span style="flex: 1; text-transform: uppercase; font-stretch: 112%; letter-spacing: 0.02em">{{item.label}}</span>
+<sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800; padding: 1px 6px; background: {{item.badgeBg}}; color: {{item.badgeInk}}">{{item.badge}}</span>
+</sc-if>
+</a>
+</sc-for>
+</div>
+<div style="flex: 1"></div>
+<div style="margin: 0 14px; padding: 12px; border: 2px solid #2A2A2A; display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 34px; height: 34px; background: #D7FF1F; color: #0A0A0A; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; font-stretch: 125%">{{initials}}</div>
+<div style="display: flex; flex-direction: column; min-width: 0; flex: 1">
+<span style="color: #FFFFFF; font-size: 13px; font-weight: 700">{{userName}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; color: #9A9A9A; font-size: 11px">{{userRole}}</span>
+</div>
+</div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["dashboard","accounts","opportunities","signals","missions","profiles","activity","finance","admin"],"default":"dashboard"},"role":{"editor":"enum","options":["admin","consultant"],"default":"admin"},"$preview":{"width":248,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'dashboard';
+    const role = this.props.role ?? 'admin';
+    const all = [
+      { id: 'dashboard', label: 'Tableau de bord', roles: ['admin', 'consultant'] },
+      { id: 'accounts', label: 'Comptes', section: 'COMMERCIAL', roles: ['admin'] },
+      { id: 'opportunities', label: 'Opportunités', roles: ['admin'] },
+      { id: 'signals', label: 'Signaux IA', badge: '6', roles: ['admin'] },
+      { id: 'missions', label: 'Missions', section: 'DELIVERY', roles: ['admin'] },
+      { id: 'profiles', label: 'Profils', roles: ['admin'] },
+      { id: 'activity', label: role === 'admin' ? 'Activité' : 'Mon activité', roles: ['admin', 'consultant'] },
+      { id: 'finance', label: 'Marge', section: 'PILOTAGE', roles: ['admin'] },
+      { id: 'admin', label: 'Administration', roles: ['admin'] }
+    ];
+    const items = all.filter((i) => i.roles.includes(role)).map((i, n) => {
+      const on = i.id === active;
+      return {
+        ...i,
+        num: String(n + 1).padStart(2, '0'),
+        section: role === 'admin' ? (i.section || '') : '',
+        badge: i.badge || '',
+        bg: on ? '#D7FF1F' : 'transparent',
+        color: on ? '#0A0A0A' : '#E6E6E6',
+        numColor: on ? '#0A0A0A' : '#6E6E6E',
+        weight: on ? '800' : '500',
+        badgeBg: on ? '#0A0A0A' : '#D7FF1F',
+        badgeInk: on ? '#D7FF1F' : '#0A0A0A'
+      };
+    });
+    return {
+      items,
+      initials: role === 'admin' ? 'OR' : 'AM',
+      userName: role === 'admin' ? 'Direction Ortal' : 'Alice Martin',
+      userRole: role === 'admin' ? 'ADMIN' : 'CONSULTANTE · FREELANCE'
+    };
+  }
+}
+</script>
+</body>
+</html>
