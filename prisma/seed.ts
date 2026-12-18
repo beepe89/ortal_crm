@@ -1,4 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
+import { prefill } from "../lib/activity";
+import { monthOf, shiftMonth } from "../lib/calendar";
 import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
@@ -171,6 +173,10 @@ async function main() {
     },
   });
 
+  // Staffings démarrés le mois précédent : un compte rendu validé (mois passé) et un brouillon (mois courant).
+  const currentMonth = monthOf(today());
+  const previousMonth = shiftMonth(currentMonth, -1);
+
   const mission = await prisma.mission.create({
     data: {
       title: "Cadrage migration S/4HANA RetailCo",
@@ -178,18 +184,47 @@ async function main() {
       contacts: { create: [{ contactId: contact("Morel"), role: "CLIENT_PM" }] },
       description: "Phase de cadrage et chiffrage.",
       status: "ACTIVE",
-      startDate: today(),
+      startDate: previousMonth,
       budget: 120000,
       managerId: admin.id,
       opportunityId: opp.id,
       staffings: {
         create: [
-          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: today(), dailyRate: 900 },
-          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: today(), dailyRate: 750 },
+          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: previousMonth, dailyRate: 900 },
+          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: previousMonth, dailyRate: 750 },
         ],
       },
     },
   });
+
+  const staffings = await prisma.staffing.findMany({ where: { missionId: mission.id } });
+  for (const c of [c1, c2]) {
+    const own = staffings.filter((st) => st.consultantId === c.id);
+    // mois précédent : pré-rempli puis validé par l'admin
+    const past = prefill(previousMonth, own, []).entries;
+    await prisma.activityReport.create({
+      data: {
+        consultantId: c.id,
+        month: previousMonth,
+        status: "VALIDATED",
+        submittedAt: new Date(),
+        submittedById: c.userId,
+        validatedAt: new Date(),
+        validatedById: admin.id,
+        entries: { create: past.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
+      },
+    });
+    // mois courant : brouillon avec la première semaine ouvrée remplie
+    const firstWeek = prefill(currentMonth, own, []).entries.slice(0, 5);
+    await prisma.activityReport.create({
+      data: {
+        consultantId: c.id,
+        month: currentMonth,
+        status: "DRAFT",
+        entries: { create: firstWeek.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
+      },
+    });
+  }
 
   console.log("Seed OK:", {
     admin: admin.email,

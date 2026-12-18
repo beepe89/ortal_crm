@@ -60,11 +60,17 @@ enum SponsorshipType {
   AUTRE
 }
 
-enum TSStatus {
+enum ActivityStatus {
   DRAFT
   SUBMITTED
-  APPROVED
+  VALIDATED
   REJECTED
+}
+
+enum ActivityKind {
+  BILLABLE
+  INTERNAL
+  ABSENCE
 }
 
 model User {
@@ -84,11 +90,12 @@ model User {
   updatedAt          DateTime  @default(now()) @updatedAt
 
   consultant         Consultant?
-  ownedOpportunities Opportunity[] @relation("OppOwner")
-  managedMissions    Mission[]     @relation("MissionManager")
-  auditActions       AuditLog[]    @relation("AuditActor")
-  ownedAccounts      Account[]     @relation("AccountOwner")
-  approvedTimesheets Timesheet[]   @relation("TSApprover")
+  ownedOpportunities Opportunity[]    @relation("OppOwner")
+  managedMissions    Mission[]        @relation("MissionManager")
+  auditActions       AuditLog[]       @relation("AuditActor")
+  ownedAccounts      Account[]        @relation("AccountOwner")
+  submittedReports   ActivityReport[] @relation("ReportSubmitter")
+  validatedReports   ActivityReport[] @relation("ReportValidator")
 }
 
 model Consultant {
@@ -103,14 +110,14 @@ model Consultant {
   active    Boolean   @default(true)
   createdAt DateTime  @default(now())
 
-  skills         ConsultantSkill[]
-  certifications Certification[]
-  experiences    Experience[]
-  staffings      Staffing[]
-  timesheets     Timesheet[]
+  skills          ConsultantSkill[]
+  certifications  Certification[]
+  experiences     Experience[]
+  staffings       Staffing[]
+  activityReports ActivityReport[]
   // liens d'incentive : ceux dont ce consultant bénéficie (en tant que référent) / ceux qui le concernent
-  sponsorOf      ConsultantSponsorship[] @relation("Sponsor")
-  sponsoredBy    ConsultantSponsorship[] @relation("Sponsored")
+  sponsorOf       ConsultantSponsorship[] @relation("Sponsor")
+  sponsoredBy     ConsultantSponsorship[] @relation("Sponsored")
 }
 
 model Skill {
@@ -215,9 +222,8 @@ model Mission {
   manager       User          @relation("MissionManager", fields: [managerId], references: [id])
   createdAt     DateTime      @default(now())
 
-  staffings        Staffing[]
-  timesheetEntries TimesheetEntry[]
-  contacts         MissionContact[]
+  staffings Staffing[]
+  contacts  MissionContact[]
 
   @@index([opportunityId])
   @@index([managerId])
@@ -236,41 +242,10 @@ model Staffing {
   endDate      DateTime?
   dailyRate    Decimal?   @db.Decimal(10, 2)
 
+  activityEntries ActivityEntry[]
+
   @@index([missionId])
   @@index([consultantId])
-}
-
-model Timesheet {
-  id           String     @id @default(cuid())
-  consultantId String
-  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
-  weekStart    DateTime // lundi de la semaine
-  status       TSStatus   @default(DRAFT)
-  submittedAt  DateTime?
-  approvedBy   String?
-  approver     User?      @relation("TSApprover", fields: [approvedBy], references: [id])
-  approvedAt   DateTime?
-  createdAt    DateTime   @default(now())
-
-  entries TimesheetEntry[]
-
-  @@unique([consultantId, weekStart])
-  @@index([status])
-  @@index([approvedBy])
-}
-
-model TimesheetEntry {
-  id          String    @id @default(cuid())
-  timesheetId String
-  timesheet   Timesheet @relation(fields: [timesheetId], references: [id], onDelete: Cascade)
-  missionId   String?
-  mission     Mission?  @relation(fields: [missionId], references: [id], onDelete: Restrict)
-  date        DateTime
-  hours       Decimal   @db.Decimal(4, 2)
-  comment     String?
-
-  @@index([timesheetId])
-  @@index([missionId])
 }
 
 // Journal des actions sensibles (comptes, droits, mots de passe). Jamais modifié ni purgé par l'app.
@@ -374,4 +349,44 @@ model ConsultantSponsorship {
 
   @@index([consultantId])
   @@index([sponsorId])
+}
+
+// Compte rendu d'activité (CRA) : un rapport par consultant et par mois, en jours et demi-jours.
+model ActivityReport {
+  id              String          @id @default(cuid())
+  consultantId    String
+  consultant      Consultant      @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  month           DateTime        @db.Date // toujours le 1er du mois
+  status          ActivityStatus  @default(DRAFT)
+  comment         String?
+  submittedAt     DateTime?
+  // le consultant, ou un ADMIN qui saisit à sa place
+  submittedById   String?
+  submittedBy     User?           @relation("ReportSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  validatedById   String?
+  validatedBy     User?           @relation("ReportValidator", fields: [validatedById], references: [id], onDelete: Restrict)
+  validatedAt     DateTime?
+  rejectionReason String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  entries         ActivityEntry[]
+
+  @@unique([consultantId, month])
+  @@index([status])
+}
+
+model ActivityEntry {
+  id         String         @id @default(cuid())
+  reportId   String
+  report     ActivityReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  date       DateTime       @db.Date
+  kind       ActivityKind
+  // obligatoire pour BILLABLE (CHECK SQL)
+  staffingId String?
+  staffing   Staffing?      @relation(fields: [staffingId], references: [id], onDelete: Restrict)
+  days       Decimal        @db.Decimal(2, 1) // 0.5 ou 1.0 (CHECK SQL)
+  comment    String?
+
+  @@index([reportId])
+  @@index([staffingId])
 }

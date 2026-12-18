@@ -80,7 +80,7 @@ export function CreateUserForm({ roles, seniorities }: { roles: Option[]; senior
           onChange={(e) => setWithProfile(e.target.checked)}
           style={{ width: "auto" }}
         />
-        Créer aussi le profil consultant (staffing, compétences, timesheets)
+        Créer aussi le profil consultant (staffing, compétences, compte rendu d&apos;activité)
       </label>
       {withProfile && (
         <div className="form-grid">

@@ -40,7 +40,7 @@ export default async function AdminUserPage({
   const user = await prisma.user.findUnique({
     where: { id },
     include: {
-      consultant: { include: { _count: { select: { staffings: true, timesheets: true } } } },
+      consultant: { include: { _count: { select: { staffings: true, activityReports: true } } } },
       _count: { select: { ownedOpportunities: true, managedMissions: true } },
     },
   });
@@ -91,7 +91,7 @@ export default async function AdminUserPage({
           <p>
             <Link href={`/profiles/${user.consultant.id}`}>{user.consultant.title}</Link>
             <span className="muted small">
-              {" "}· {user.consultant._count.staffings} staffing(s), {user.consultant._count.timesheets} timesheet(s)
+              {" "}· {user.consultant._count.staffings} staffing(s), {user.consultant._count.activityReports} compte(s) rendu(s) d&apos;activité
               {!user.consultant.active && " · profil inactif"}
             </span>
           </p>

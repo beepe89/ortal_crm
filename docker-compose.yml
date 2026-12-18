@@ -36,7 +36,7 @@ services:
   seed:
     build:
       context: .
-      target: deps
+      target: seed
     profiles: ["seed"]
     depends_on:
       db:

@@ -7,7 +7,7 @@ Application interne de gestion pour un cabinet de conseil spécialisé SAP.
 - **Opportunités** : suivi du pipeline commercial (prospect → gagné/perdu), compétences requises par opportunité
 - **Pré-matching** : sur chaque opportunité, classement des profils consultants selon les compétences requises (niveau 1–5, effectif demandé)
 - **Missions & staffing** : création de missions, staffing des consultants (rôle, allocation %, TJM, période), changement de statut
-- **Timesheets** : saisie hebdomadaire des temps par les consultants (par jour et par mission), soumission, validation/refus par les managers
+- **Activité (CRA)** : compte rendu mensuel par consultant, en jours et demi-jours ; chaque jour facturable est rattaché à un staffing. Pré-remplissage d'après les staffings (« Remplir mes jours ouvrés »), soumission, validation / refus motivé / réouverture par un administrateur, saisie pour le compte d'un consultant, export XLSX du mois. Les managers consultent en lecture seule les jours déclarés sur leurs missions. Jours fériés français calculés (`lib/calendar.ts`).
 - **Bibliothèque de profils** : poste, seniority, compétences, certifications, expériences, historique de staffing
 
 ## Stack
@@ -45,13 +45,24 @@ Tant que l'app est servie en HTTP simple (ex. `http://<ip>:3000`), mettre `COOKI
 
 Ne jamais modifier la base à la main ni utiliser `prisma db push` : toute évolution passe par une migration versionnée.
 
+**Nommage des migrations** : Prisma les applique dans l'ordre alphabétique des dossiers. Les trois premières s'appellent `0_init`, `1_solidify`, `2_comptes_contacts_incentives` ; toutes les suivantes prennent le préfixe `3_` suivi de la date : `3_AAAAMMJJ_nom_court` (ex. `3_20261218_activity_report`). Ne pas utiliser le préfixe horodaté par défaut de `migrate dev` (« 2026… » se classerait avant « 2_… »), ni une numérotation 4_, 5_… (« 10_ » se classerait avant « 2_ »).
+
 ```bash
 # modifier prisma/schema.prisma, puis (base de dev locale) :
-npm run db:migrate -- --name description_courte   # crée prisma/migrations/<horodatage>_description_courte
-# relire le SQL généré, le commiter ; la prod l'appliquera au prochain déploiement
+npm run db:migrate -- --create-only --name nom_court           # crée prisma/migrations/<horodatage>_nom_court
+mv prisma/migrations/<horodatage>_nom_court prisma/migrations/3_AAAAMMJJ_nom_court
+# relire le SQL généré, ajouter les CHECK à la main, puis l'appliquer en dev :
+npm run db:migrate
+# commiter ; la prod l'appliquera au prochain déploiement
 ```
 
 Les contraintes `CHECK` (bornes de valeurs) sont écrites à la main dans le SQL des migrations, Prisma ne sachant pas les exprimer.
+
+## Tests
+
+```bash
+npm test   # vitest : calendrier (jours fériés) et règles des comptes rendus d'activité
+```
 
 ## Administration
 

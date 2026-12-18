@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { formatMonth, monthLabel, monthOf } from "@/lib/calendar";
+import { STATUS_LABELS } from "@/lib/activity";
 
 export const dynamic = "force-dynamic";
 
@@ -13,16 +15,17 @@ export default async function DashboardPage({
   const { notice } = await searchParams;
   const consultant = await prisma.consultant.findUnique({ where: { userId: user.id } });
 
-  const [openOpps, activeMissions, pendingTS, profiles, myTS] = await Promise.all([
+  const month = monthOf(new Date());
+  const [openOpps, activeMissions, toValidate, profiles, myReport] = await Promise.all([
     prisma.opportunity.count({
       where: { stage: { in: ["LEAD", "QUALIFIED", "PROPOSAL", "NEGOTIATION"] } },
     }),
     prisma.mission.count({ where: { status: "ACTIVE" } }),
-    prisma.timesheet.count({ where: { status: "SUBMITTED" } }),
+    prisma.activityReport.count({ where: { status: "SUBMITTED" } }),
     prisma.consultant.count({ where: { active: true } }),
     consultant
-      ? prisma.timesheet.count({ where: { consultantId: consultant.id, status: "DRAFT" } })
-      : Promise.resolve(0),
+      ? prisma.activityReport.findUnique({ where: { consultantId_month: { consultantId: consultant.id, month } } })
+      : Promise.resolve(null),
   ]);
 
   return (
@@ -42,15 +45,17 @@ export default async function DashboardPage({
           <div className="value">{profiles}</div>
           <div className="label">Consultants actifs</div>
         </div>
-        <div className="kpi">
-          <div className="value">{pendingTS}</div>
-          <div className="label">Timesheets à valider</div>
-        </div>
-        {consultant && (
-          <div className="kpi">
-            <div className="value">{myTS}</div>
-            <div className="label">Mes brouillons de TS</div>
-          </div>
+        {user.role === "ADMIN" && (
+          <Link className="kpi" href={`/activity?month=${formatMonth(month)}`} style={{ color: "inherit", textDecoration: "none" }}>
+            <div className="value">{toValidate}</div>
+            <div className="label">Rapports à valider</div>
+          </Link>
+        )}
+        {consultant && user.role !== "COMMERCIAL" && (
+          <Link className="kpi" href={`/activity/${formatMonth(month)}`} style={{ color: "inherit", textDecoration: "none" }}>
+            <div className="value" style={{ fontSize: 20 }}>{myReport ? STATUS_LABELS[myReport.status] : "À saisir"}</div>
+            <div className="label">Mon rapport de {monthLabel(month)}</div>
+          </Link>
         )}
       </div>
 
@@ -60,7 +65,7 @@ export default async function DashboardPage({
           <Link className="btn" href="/opportunities/new">Nouvelle opportunité</Link>
           <Link className="btn" href="/missions/new">Nouvelle mission</Link>
           <Link className="btn" href="/profiles">Bibliothèque de profils</Link>
-          <Link className="btn" href="/timesheets">Saisir mes temps</Link>
+          <Link className="btn" href={`/activity/${formatMonth(month)}`}>Mon compte rendu d&apos;activité</Link>
         </div>
       </div>
     </>
