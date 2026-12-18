@@ -50,6 +50,7 @@ services:
       FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      ADZUNA_MAX_PAGES: ${ADZUNA_MAX_PAGES:-4}
       # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
       MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
       MARKET_DEMO: ${MARKET_DEMO:-false}
@@ -108,6 +109,7 @@ services:
       FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      ADZUNA_MAX_PAGES: ${ADZUNA_MAX_PAGES:-4}
       # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
       MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
       MARKET_DEMO: ${MARKET_DEMO:-false}

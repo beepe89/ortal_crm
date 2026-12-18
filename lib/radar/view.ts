@@ -1,11 +1,9 @@
-// Read side of the radar screens (WO-009): list with filters, renewals, account tab.
+// Read side of the radar screens (WO-009): list with filters, account tab.
 import type { AccountStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { departmentOf } from "@/lib/market/geo";
-import { endingWithin, type Picture } from "@/lib/radar/picture";
+import type { Picture } from "@/lib/radar/picture";
 import type { HeatPart } from "@/lib/radar/heat";
-import { lookupCompany } from "@/lib/companies";
-import { displayName } from "@/lib/market/normalize";
 
 const REGIONS: [string, string[]][] = [
   ["Île-de-France", ["75", "77", "78", "91", "92", "93", "94", "95"]],
@@ -59,48 +57,6 @@ export async function loadRadarList(f: RadarFilters, userId: string) {
     regions: REGION_NAMES.filter((r) => list.some((a) => a.region === r)),
   };
   return { list: filtered, total: list.length, options };
-}
-
-export type Renewal = {
-  factId: string; buyer: string; accountId: string | null; object: string; holder: string | null; holderSiren: string | null;
-  amount: number | null; start: string | null; end: string; url: string | null; source: string;
-};
-
-/** Public SAP contracts ending in the next `months` months (WO-009 §3), resolved or not. */
-export async function loadRenewals(now: Date, months = 18): Promise<Renewal[]> {
-  const facts = await prisma.fact.findMany({
-    where: { type: "CONTRACT" },
-    include: { evidence: { select: { title: true, url: true, source: true, companyName: true, candidateName: true, account: { select: { id: true, name: true } } } } },
-  });
-  const rows = facts
-    .map((f) => ({ f, d: f.data as Record<string, unknown> }))
-    .filter(({ d }) => typeof d.end === "string" && endingWithin(d.end as string, now, months))
-    .sort((a, b) => String(a.d.end).localeCompare(String(b.d.end)));
-  // holder names: CRM account by SIREN, else the company register (a few lookups, cached for the request)
-  const names = new Map<string, string | null>();
-  const sirens = [...new Set(rows.map(({ d }) => d.holderSiren).filter((s): s is string => typeof s === "string"))];
-  const known = await prisma.account.findMany({ where: { siren: { in: sirens } }, select: { siren: true, name: true } });
-  for (const k of known) names.set(k.siren!, k.name);
-  for (const s of sirens.filter((x) => !names.has(x)).slice(0, 30)) {
-    try {
-      names.set(s, (await lookupCompany({ siren: s }))[0]?.name ?? null);
-    } catch {
-      names.set(s, null);
-    }
-  }
-  return rows.map(({ f, d }) => ({
-    factId: f.id,
-    buyer: f.evidence.account?.name ?? (f.evidence.companyName || f.evidence.candidateName ? displayName([f.evidence.companyName, f.evidence.candidateName].filter((x): x is string => !!x)) : "Acheteur non identifié"),
-    accountId: f.evidence.account?.id ?? null,
-    object: (d.object as string) ?? f.evidence.title,
-    holder: (d.holder as string) ?? (typeof d.holderSiren === "string" ? names.get(d.holderSiren) ?? null : null),
-    holderSiren: (d.holderSiren as string) ?? null,
-    amount: typeof d.amount === "number" ? d.amount : null,
-    start: (d.start as string) ?? null,
-    end: d.end as string,
-    url: f.evidence.url,
-    source: f.evidence.source,
-  }));
 }
 
 export async function loadAccountRadar(accountId: string, userId: string) {

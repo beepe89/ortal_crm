@@ -44,7 +44,6 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
           </p>
         </div>
         <div className="row">
-          <Link className="btn btn--secondary" href="/radar/renewals">Renouvellements</Link>
           <Link className="btn btn--secondary" href="/radar/resolve">À rattacher{pending ? ` (${pending})` : ""}</Link>
           <Link className="btn btn--secondary" href="/signals">Offres d&apos;emploi{signals ? ` (${signals})` : ""}</Link>
           {user.role === "ADMIN" && <Link className="btn btn--secondary" href="/radar/sources">Sources</Link>}
@@ -119,7 +118,6 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
                   <td className="small">{a.project ? a.project.label : <span className="muted">—</span>}</td>
                   <td className="small">{day(a.lastEvidence)}</td>
                   <td><div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                    {a.flags.renewal && <span className="chip chip--warning">Renouvellement</span>}
                     {a.flags.subcontracting && <span className="chip chip--violet">Sous-traitance</span>}
                     {a.flags.client && <span className="chip chip--success">Client</span>}
                     {a.watched && <span className="chip chip--accent">Suivi</span>}

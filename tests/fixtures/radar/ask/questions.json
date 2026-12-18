@@ -28,13 +28,17 @@
    }
   },
   {
-   "question": "Quels marchés publics de support SAP se terminent en 2027 ?",
+   "question": "Quelles grandes entreprises de la distribution recrutent des profils SAP ?",
    "expected": {
     "refused": false,
     "refusal": null,
     "regions": [],
-    "sectors": [],
-    "sizes": [],
+    "sectors": [
+     "distribution"
+    ],
+    "sizes": [
+     "GE"
+    ],
     "products": [],
     "modules": [],
     "phases": [],
@@ -42,8 +46,8 @@
     "heatMin": null,
     "heatMax": null,
     "contractEndWithinMonths": null,
-    "contractEndBy": "2027-12-31",
-    "hiringWithinDays": null,
+    "contractEndBy": null,
+    "hiringWithinDays": 90,
     "relation": null,
     "watched": false
    }
@@ -187,7 +191,7 @@
    }
   },
   {
-   "question": "Quels contrats publics SAP finissent dans les 12 mois ?",
+   "question": "Quels comptes en migration S/4HANA sont chauds ?",
    "expected": {
     "refused": false,
     "refusal": null,
@@ -197,10 +201,12 @@
     "products": [],
     "modules": [],
     "phases": [],
-    "projectTypes": [],
-    "heatMin": null,
+    "projectTypes": [
+     "MIGRATION"
+    ],
+    "heatMin": 70,
     "heatMax": null,
-    "contractEndWithinMonths": 12,
+    "contractEndWithinMonths": null,
     "contractEndBy": null,
     "hiringWithinDays": null,
     "relation": null,

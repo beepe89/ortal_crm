@@ -36,13 +36,11 @@ ok(await A.locator('button',{hasText:'Préparer le dossier'}).isEnabled(),'« Pr
 // ---- resolve the public buyer: it enters the radar with its renewal
 await A.goto(base+'/radar/resolve'); await A.locator('section',{hasText:/Valrh/}).first().locator('button',{hasText:'Créer le compte'}).click(); await A.waitForURL(/linked=/);
 await A.goto(base+'/radar?product=ECC'); bd=await main(A);
-ok((await rows.count())===1 && /Valrh/.test(bd) && bd.includes('Renouvellement') && bd.includes('S/4HANA (prévu)'),'filtre produit ECC : acheteur public avec repère « Renouvellement » et S/4HANA prévu');
+ok((await rows.count())===1 && /Valrh/.test(bd) && !bd.includes('Renouvellement') && bd.includes('S/4HANA (prévu)'),'filtre produit ECC : S/4HANA prévu, sans repère « Renouvellement »');
 await A.goto(base+'/radar?status=CLIENT'); ok((await rows.count())===1 && (await main(A)).includes('RetailCo'),'filtre relation : clients');
 
-// ---- renewals
-await A.goto(base+'/radar/renewals'); bd=await main(A);
-const ren=A.locator('tbody tr');
-ok((await ren.count())===1 && bd.includes('TMA SAP ECC6') && /KERANIS CONSEIL/i.test(bd) && bd.includes('1 sept. 2027') && !bd.includes('BusinessObjects'),'renouvellements : contrat DECP sous 18 mois avec son titulaire, l\'échu exclu');
+// ---- renewals page removed (private sector only)
+const rr=await A.request.get(base+'/radar/renewals'); ok(rr.status()===404 && !(await main(await (async()=>{await A.goto(base+'/radar'); return A;})())).includes('Renouvellements'),'plus de page renouvellements ni de lien');
 
 // ---- watch and alert
 const ener=sql(`select id from "Account" where name='Énergies du Sud'`);

@@ -33,6 +33,20 @@ export function mapAdzuna(j: AdzunaJob): RawPosting {
 
 const keys = () => ({ id: process.env.ADZUNA_APP_ID, key: process.env.ADZUNA_APP_KEY });
 
+/** Result pages read per query (50 offers each), newest first; ADZUNA_MAX_PAGES, default 4. */
+export const adzunaMaxPages = () => {
+  const n = Number(process.env.ADZUNA_MAX_PAGES || 4);
+  return Number.isFinite(n) && n >= 1 ? Math.min(20, Math.floor(n)) : 4;
+};
+// at most one call every 2.5 s across queries: Adzuna limits the request rate per key
+const PAUSE_MS = 2500;
+let lastCall = 0;
+async function pace() {
+  const wait = lastCall + PAUSE_MS - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastCall = Date.now();
+}
+
 export const adzuna: JobSource = {
   name: "adzuna",
   mode: () => (keys().id && keys().key && !process.env.VITEST ? "live" : "fake"),
@@ -55,10 +69,20 @@ export const adzuna: JobSource = {
       "content-type": "application/json",
     });
     if (query.location) params.set("where", query.location);
-    const res = await fetch(`https://api.adzuna.com/v1/api/jobs/fr/search/1?${params}`, { signal: AbortSignal.timeout(20_000) });
-    if (!res.ok) throw new Error(`Adzuna : recherche en échec (${res.status}).`);
-    const body = (await res.json()) as { results?: AdzunaJob[] };
-    return (body.results ?? []).map(mapAdzuna);
+    params.set("sort_by", "date");
+    const out: AdzunaJob[] = [];
+    for (let page = 1; page <= adzunaMaxPages(); page++) {
+      await pace();
+      const res = await fetch(`https://api.adzuna.com/v1/api/jobs/fr/search/${page}?${params}`, { signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) {
+        if (page > 1) break; // keep what the first pages gave
+        throw new Error(`Adzuna : recherche en échec (${res.status}).`);
+      }
+      const body = (await res.json()) as { results?: AdzunaJob[]; count?: number };
+      out.push(...(body.results ?? []));
+      if ((body.results ?? []).length < 50) break;
+    }
+    return out.map(mapAdzuna);
   },
 };
 
