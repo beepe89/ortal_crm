@@ -15,12 +15,14 @@ const DAY = 86_400_000;
 
 /** Creates the file and its run, then runs the agent in the background (the page polls). */
 export async function startLeadFile(accountId: string, userId: string | null, opts: { trigger?: "manual" | "auto"; wait?: boolean; script?: string } = {}) {
-  const account = await prisma.account.findUnique({ where: { id: accountId }, select: { id: true, heat: true } });
+  const account = await prisma.account.findUnique({ where: { id: accountId }, select: { id: true, heat: true, heatBreakdown: true } });
   if (!account) throw new LeadError("Compte introuvable.");
   const running = await prisma.agentRun.findFirst({ where: { accountId, status: "RUNNING", startedAt: { gte: new Date(Date.now() - 10 * 60_000) } } });
   if (running) throw new LeadError("Un dossier est déjà en préparation pour ce compte.");
   const run = await prisma.agentRun.create({ data: { accountId, model: agentModel(), trigger: opts.trigger ?? "manual" } });
-  const file = await prisma.leadFile.create({ data: { accountId, runId: run.id, sections: {}, heatAtCreation: account.heat, createdById: userId } });
+  // heat components at this moment: the features of the monthly refit (WO-011)
+  const values = Object.fromEntries(((account.heatBreakdown as { key: string; value: number }[] | null) ?? []).map((b) => [b.key, b.value]));
+  const file = await prisma.leadFile.create({ data: { accountId, runId: run.id, sections: {}, heatAtCreation: account.heat, heatValuesAtCreation: values, createdById: userId } });
   if (userId) await audit(userId, "lead.start", { type: "LeadFile", id: file.id }, { accountId });
   const p = runLeadAgent(run.id, { script: opts.script }).catch(async (e) => {
     await prisma.agentRun.update({ where: { id: run.id }, data: { status: "FAILED", stopReason: e instanceof Error ? e.message.slice(0, 300) : String(e), finishedAt: new Date() } });

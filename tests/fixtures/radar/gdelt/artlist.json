@@ -1,0 +1,28 @@
+{
+ "articles": [
+  {
+   "url": "https://presse-it.example/2026/12/vernay-s4hana",
+   "title": "Groupe Vernay lance sa migration vers SAP S/4HANA",
+   "seendate": "20261216T091500Z",
+   "domain": "presse-it.example",
+   "language": "French",
+   "sourcecountry": "France"
+  },
+  {
+   "url": "https://journal-eco.example/2026/12/valrhone-erp",
+   "title": "La Métropole de Valrhône prépare la migration de son ERP SAP ECC vers S/4HANA",
+   "seendate": "20261217T070000Z",
+   "domain": "journal-eco.example",
+   "language": "French",
+   "sourcecountry": "France"
+  },
+  {
+   "url": "https://journal-eco.example/2026/12/foot",
+   "title": "Le club local remporte le derby",
+   "seendate": "20261217T080000Z",
+   "domain": "journal-eco.example",
+   "language": "French",
+   "sourcecountry": "France"
+  }
+ ]
+}

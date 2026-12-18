@@ -33,7 +33,14 @@ function demoItems(now: Date): FeedItem[] {
 export const press: Collector = {
   kind: "PRESS",
   async collect(source, since, ctx) {
-    const cfg = source.config as PressConfig;
+    const cfg = source.config as PressConfig & { gdelt?: boolean; query?: string };
+    if (cfg.gdelt) {
+      // WO-011: GDELT as a press source, deduplicated against the RSS feeds by article URL
+      const { collectGdelt } = await import("@/lib/radar/sources/gdelt");
+      const { prisma } = await import("@/lib/prisma");
+      const feeds = (await prisma.radarSource.findMany({ where: { kind: "PRESS" }, select: { config: true } })).map((s) => (s.config as { url?: string }).url ?? "").filter(Boolean);
+      return collectGdelt({ gdelt: true, query: cfg.query, fetchArticle: cfg.fetchArticle }, since, { now: ctx.now, demo: ctx.demo, pressFeeds: feeds });
+    }
     const items = ctx.demo ? demoItems(ctx.now) : parseFeed(await getText(cfg.url));
     const out: RawEvidence[] = [];
     for (const i of items) {

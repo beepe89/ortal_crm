@@ -29,14 +29,14 @@ ok(r.status==='OK' && r.stats.new===0 && r.stats.llmCalls===0 && r.stats.provide
 
 // ---- sources page
 await A.goto(base+'/radar/sources'); let bd=await main(A);
-ok(bd.includes('Sources du radar') && await A.locator('tbody tr').count()===14 && bd.includes('Mode démonstration'),'page des sources : 14 sources (6 types, 9 flux de presse)');
+ok(bd.includes('Sources du radar') && await A.locator('tbody tr').count()===15 && bd.includes('Mode démonstration'),'page des sources : 15 sources (6 types, 9 flux de presse, GDELT)');
 const boampRow=A.locator('tr',{hasText:'BOAMP — marchés publics'});
 await boampRow.locator('button',{hasText:'Tester'}).click(); await A.waitForURL(/tested=/); await A.locator('.banner--violet').waitFor();
 ok((await main(A)).includes('Test sur 7 jours : 1 élément') && n_(`select count(*) from "Evidence"`)===before,'« Tester » : compte sans rien enregistrer');
 await A.fill('#new-label','Presse démo'); await A.fill('#new-url','https://presse-demo.example/feed'); await A.locator('form:has(#new-url) button[type=submit]').click(); await A.waitForURL(/saved=1/);
-ok(n_(`select count(*) from "RadarSource" where kind='PRESS'`)===10,'flux de presse ajouté');
+ok(n_(`select count(*) from "RadarSource" where kind='PRESS'`)===11,'flux de presse ajouté');
 await A.locator('tr',{hasText:'Presse démo'}).locator('button',{hasText:'Retirer'}).click(); await A.waitForURL(/saved=1/);
-ok(n_(`select count(*) from "RadarSource" where kind='PRESS'`)===9,'flux retiré');
+ok(n_(`select count(*) from "RadarSource" where kind='PRESS'`)===10,'flux retiré');
 
 // ---- document upload on an account
 await A.goto(base+'/radar/sources');

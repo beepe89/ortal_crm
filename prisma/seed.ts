@@ -391,6 +391,7 @@ async function main() {
         { kind: "DECP", label: "DECP — marchés attribués", config: { terms: ["SAP"] } },
         { kind: "BODACC", label: "BODACC — fusions, cessions, procédures", config: {} },
         ...feeds.map(([label, url]) => ({ kind: "PRESS" as const, label, config: { url, fetchArticle: false } })),
+        { kind: "PRESS" as const, label: "GDELT — presse française", config: { gdelt: true, query: '"SAP" (S4HANA OR ERP OR "SAP ECC" OR SuccessFactors) sourcecountry:FR', fetchArticle: false } },
       ],
     });
   }

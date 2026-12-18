@@ -58,7 +58,12 @@ export default async function RadarSourcesPage({ searchParams }: { searchParams:
                         <input type="hidden" name="id" value={src.id} />
                         <input type="hidden" name="kind" value={src.kind} />
                         <input type="hidden" name="label" value={src.label} />
-                        {src.kind === "PRESS" ? (
+                        {src.kind === "PRESS" && (cfg as { gdelt?: boolean }).gdelt ? (
+                          <>
+                            <input type="hidden" name="gdelt" value="1" />
+                            <input name="query" defaultValue={(cfg as { query?: string }).query ?? ""} aria-label={`Requête de ${src.label}`} style={{ minWidth: 260 }} />
+                          </>
+                        ) : src.kind === "PRESS" ? (
                           <>
                             <input name="url" defaultValue={cfg.url ?? ""} aria-label={`Flux de ${src.label}`} style={{ minWidth: 260 }} />
                             <label className="small" style={{ display: "flex", gap: 4, alignItems: "center" }}><input type="checkbox" name="fetchArticle" defaultChecked={!!cfg.fetchArticle} /> lire l&apos;article</label>

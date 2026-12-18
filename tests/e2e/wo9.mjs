@@ -31,7 +31,7 @@ const lines=A.locator('[aria-label="Portrait SAP"] tbody tr'); const lc=await li
 for(let i=0;i<lc;i++){ if(await lines.nth(i).locator('a[href^="#ev-"]').count()===0) linked=false; }
 ok(linked,`portrait : ${lc} lignes, chacune reliée à ses éléments`);
 ok(bd.includes('SuccessFactors') && bd.includes('Kéranis Conseil') && bd.includes('Fusion') && bd.includes('Chaleur du compte') && await A.locator('[aria-label="Chaleur"] .bar').count()===5,'portrait (produit, intégrateur, événement) et détail de la chaleur');
-ok(await A.locator('button',{hasText:'Préparer le dossier'}).isDisabled(),'« Préparer le dossier » en attente de WO-010');
+ok(await A.locator('button',{hasText:'Préparer le dossier'}).isEnabled(),'« Préparer le dossier » disponible (WO-010)');
 
 // ---- resolve the public buyer: it enters the radar with its renewal
 await A.goto(base+'/radar/resolve'); await A.locator('section',{hasText:/Valrh/}).first().locator('button',{hasText:'Créer le compte'}).click(); await A.waitForURL(/linked=/);

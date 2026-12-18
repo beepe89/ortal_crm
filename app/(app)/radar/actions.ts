@@ -9,6 +9,8 @@ import { audit } from "@/lib/audit";
 import { runSource } from "@/lib/radar/collect";
 import { confirmResolution, ignoreResolution, ResolveError } from "@/lib/radar/resolve";
 import { addDocument, RadarUploadError } from "@/lib/radar/upload";
+import { askRadar, encodeQuery } from "@/lib/radar/ask";
+import { applyWeights, rejectWeights, WeightsError } from "@/lib/radar/refit";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const KINDS: EvidenceSource[] = ["JOB_POSTING", "BOAMP", "TED", "DECP", "BODACC", "PRESS"];
@@ -22,7 +24,9 @@ export async function saveSourceAction(fd: FormData) {
   if (!label) redirect(`/radar/sources?error=${encodeURIComponent("Le nom est obligatoire.")}`);
   if (!KINDS.includes(kind)) redirect(`/radar/sources?error=${encodeURIComponent("Type de source inconnu.")}`);
   let config: Record<string, unknown>;
-  if (kind === "PRESS") {
+  if (kind === "PRESS" && fd.get("gdelt")) {
+    config = { gdelt: true, query: s(fd, "query"), fetchArticle: false };
+  } else if (kind === "PRESS") {
     const url = s(fd, "url");
     if (!/^https?:\/\/\S+$/.test(url)) redirect(`/radar/sources?error=${encodeURIComponent("Adresse du flux invalide.")}`);
     config = { url, fetchArticle: fd.get("fetchArticle") === "on" };
@@ -120,4 +124,38 @@ export async function toggleWatchAction(fd: FormData) {
   await audit(user.id, existing ? "radar.unwatch" : "radar.watch", { type: "Account", id: accountId }, {});
   revalidatePath(`/accounts/${accountId}`);
   redirect(`/accounts/${accountId}?tab=radar`);
+}
+
+// ---------------------------------------------------------------- ask the radar, weights (WO-011)
+export async function askRadarAction(fd: FormData) {
+  const user = await requireRole("ADMIN", "COMMERCIAL");
+  const q = s(fd, "q").slice(0, 500);
+  if (!q) redirect("/radar");
+  const f = await askRadar(q, new Date());
+  await audit(user.id, "radar.ask", { type: "Radar", id: "-" }, { question: q, refused: f.refused });
+  redirect(`/radar?${new URLSearchParams({ q, f: encodeQuery(f) })}`);
+}
+
+export async function applyWeightsAction(fd: FormData) {
+  const user = await requireRole("ADMIN");
+  try {
+    const n = await applyWeights(s(fd, "id"), user.id);
+    revalidatePath("/radar");
+    redirect(`/radar/weights?applied=${n}`);
+  } catch (e) {
+    if (e instanceof WeightsError) redirect(`/radar/weights?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+}
+
+export async function rejectWeightsAction(fd: FormData) {
+  const user = await requireRole("ADMIN");
+  try {
+    await rejectWeights(s(fd, "id"), user.id);
+  } catch (e) {
+    if (e instanceof WeightsError) redirect(`/radar/weights?error=${encodeURIComponent(e.message)}`);
+    throw e;
+  }
+  revalidatePath("/radar/weights");
+  redirect("/radar/weights?rejected=1");
 }
