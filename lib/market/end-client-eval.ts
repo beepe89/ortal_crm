@@ -2,10 +2,9 @@
 // (fake LLM and directory fixtures) unless EVAL_LIVE=1 with an API key. Used by `npm run eval:end-client` and a test.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { extract } from "@/lib/llm";
-import { JobEnrichment, JOB_PROMPT, PROMPT_VERSION, fakeJobDefault } from "@/lib/llm/prompts/job-enrich";
+import { readPosting } from "@/lib/market/read";
 import { mapCompany, type CompanySearch } from "@/lib/companies";
-import { companyKey, enrichmentInput } from "@/lib/market/normalize";
+import { companyKey } from "@/lib/market/normalize";
 import { posterTypeOf, isIntermediary } from "@/lib/market/intermediaries";
 import { assignMissions } from "@/lib/market/mission";
 import { candidatesFor, postingView, SHOW_SCORE, type Candidate, type PostingView } from "@/lib/market/end-client";
@@ -30,10 +29,10 @@ export async function runEndClientEval(): Promise<EvalResult> {
   const views: PostingView[] = [];
   for (const p of postings) {
     const raw = { title: p.title, companyRaw: p.company, location: p.location, contractType: null, description: p.description };
-    const r = await extract(JobEnrichment, enrichmentInput(raw), { prompt: JOB_PROMPT, promptVersion: PROMPT_VERSION, fakeDefault: fakeJobDefault });
+    const r = await readPosting(raw);
     const v = postingView({
-      id: p.id, companyRaw: p.company, posterType: posterTypeOf(p.company, r.data.posterType.value), publishedAt: new Date(p.date), fetchedAt: new Date(p.date),
-      location: p.location, title: p.title, description: p.description, url: `https://example.test/${p.id}`, missionKey: null, enrichment: r.data as never,
+      id: p.id, companyRaw: p.company, posterType: posterTypeOf(p.company, r.enrichment.posterType.value), publishedAt: new Date(p.date), fetchedAt: new Date(p.date),
+      location: p.location, title: p.title, description: p.description, url: `https://example.test/${p.id}`, missionKey: null, enrichment: r.enrichment as never,
     });
     if (v) views.push(v);
   }
