@@ -3,17 +3,18 @@
 import type { AccountStatus, PosterType, Prisma, SignalKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { extract, fakeCallCount } from "@/lib/llm";
-import { JobEnrichment, JOB_PROMPT, PROMPT_VERSION as JOB_PROMPT_VERSION, fakeJobDefault } from "@/lib/llm/prompts/job-enrich";
+import { JobEnrichment, PROMPT_VERSION as JOB_PROMPT_VERSION } from "@/lib/llm/prompts/job-enrich";
+import { needsClues, readClues, readPosting } from "@/lib/market/read";
 import { SignalSummary, SUMMARY_PROMPT, PROMPT_VERSION as SUMMARY_PROMPT_VERSION, fakeSummaryDefault, type SummaryInput } from "@/lib/llm/prompts/signal-summary";
 import { lookupCompany } from "@/lib/companies";
 import { mapSkill } from "@/lib/profile-import";
 import { SOURCE_LABELS, activeSources, selectedSources, type JobSource, type RawPosting } from "@/lib/market/sources";
-import { companyKey, contentHash, displayName, duplicateKey, enrichmentInput, mentionsSap } from "@/lib/market/normalize";
+import { companyKey, contentHash, displayName, duplicateKey, mentionsSap } from "@/lib/market/normalize";
 import { scoreSignal, type BenchConsultant } from "@/lib/market/scoring";
 import type { Requirement } from "@/lib/matching";
 import type { JobStats } from "@/lib/jobs/run";
 import { MAX_SKILL_LEVEL } from "@/lib/skill-levels";
-import { INTERMEDIARY_TYPES, isIntermediary, isJunkCompany, posterTypeOf } from "@/lib/market/intermediaries";
+import { isIntermediary, isJunkCompany, posterTypeOf } from "@/lib/market/intermediaries";
 import { runEndClient } from "@/lib/market/end-client";
 
 const DAY = 86_400_000;
@@ -27,7 +28,7 @@ type Stats = {
   tokensIn: number; tokensOut: number; errors: string[];
   reread: number; signalsRemoved: number; endClientPostings: number; endClientGuesses: number; webCalls: number;
 };
-// older readings of intermediary offers (before job-enrich@3) are read again for their clues, a few per run
+// intermediaries' readings without clues are completed, a few per run
 const REREAD_PER_RUN = 100;
 
 const kindOf = (t: PosterType): SignalKind => (isIntermediary(t) ? "INTERMEDIARY" : "END_CLIENT");
@@ -94,6 +95,9 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
     stats.created += 1;
   }
 
+  // offers whose reading failed in the last 7 days are read again (a failure is often transient)
+  await prisma.jobPosting.updateMany({ where: { status: "FAILED", fetchedAt: { gte: new Date(now.getTime() - FETCH_LOOKBACK_DAYS * DAY) } }, data: { status: "NEW" } });
+
   // 2–4. process new postings, oldest first, so the original of a duplicate is always the earlier one
   const fresh = await prisma.jobPosting.findMany({ where: { status: "NEW" }, orderBy: [{ publishedAt: "asc" }, { fetchedAt: "asc" }] });
   for (const p of fresh) {
@@ -124,11 +128,11 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
         model = cached.model ?? "";
         stats.cached += 1;
       } else {
-        const r = await extract(JobEnrichment, enrichmentInput(p), { prompt: JOB_PROMPT, promptVersion: JOB_PROMPT_VERSION, fakeDefault: fakeJobDefault });
-        llmCalls += 1;
-        stats.tokensIn += r.usage.inputTokens;
-        stats.tokensOut += r.usage.outputTokens;
-        enrichment = r.data;
+        const r = await readPosting(p);
+        llmCalls += r.calls;
+        stats.tokensIn += r.tokensIn;
+        stats.tokensOut += r.tokensOut;
+        enrichment = r.enrichment;
         model = r.model;
       }
       await prisma.jobPosting.update({
@@ -144,23 +148,26 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
     }
   }
 
-  // older intermediary readings without clues: read again with the current prompt (WO-007)
+  // intermediaries' readings without clues (before WO-007, or when that call failed): read the clues only
   const since = new Date(now.getTime() - SIGNAL_WINDOW_DAYS * DAY);
-  const stale = await prisma.jobPosting.findMany({
-    where: { status: "ENRICHED", promptVersion: { not: JOB_PROMPT_VERSION }, posterType: { in: INTERMEDIARY_TYPES }, OR: [{ publishedAt: { gte: since } }, { publishedAt: null, fetchedAt: { gte: since } }] },
+  const enriched = await prisma.jobPosting.findMany({
+    where: { status: "ENRICHED", OR: [{ publishedAt: { gte: since } }, { publishedAt: null, fetchedAt: { gte: since } }] },
     orderBy: { publishedAt: "desc" },
-    take: REREAD_PER_RUN,
   });
-  for (const p of stale) {
+  const stale = enriched
+    .map((p) => ({ p, e: JobEnrichment.safeParse(p.enrichment) }))
+    .filter((x) => x.e.success && !x.e.data.clues && needsClues(x.p.companyRaw, x.e.data))
+    .slice(0, REREAD_PER_RUN);
+  for (const { p, e } of stale) {
     try {
-      const r = await extract(JobEnrichment, enrichmentInput(p), { prompt: JOB_PROMPT, promptVersion: JOB_PROMPT_VERSION, fakeDefault: fakeJobDefault });
+      const c = await readClues(p);
       llmCalls += 1;
-      stats.tokensIn += r.usage.inputTokens;
-      stats.tokensOut += r.usage.outputTokens;
-      await prisma.jobPosting.update({ where: { id: p.id }, data: { enrichment: r.data as unknown as Prisma.InputJsonValue, model: r.model, promptVersion: JOB_PROMPT_VERSION, posterType: posterTypeOf(p.companyRaw, r.data.posterType.value) } });
+      stats.tokensIn += c.tokensIn;
+      stats.tokensOut += c.tokensOut;
+      await prisma.jobPosting.update({ where: { id: p.id }, data: { enrichment: { ...e.data!, clues: c.clues } as unknown as Prisma.InputJsonValue, posterType: posterTypeOf(p.companyRaw, e.data!.posterType.value) } });
       stats.reread += 1;
-    } catch (e) {
-      stats.errors.push(`${p.title} (relecture) : ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`);
+    } catch (err) {
+      stats.errors.push(`${p.title} (indices) : ${err instanceof Error ? err.message.slice(0, 200) : String(err)}`);
     }
   }
 
