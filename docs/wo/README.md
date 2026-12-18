@@ -5,11 +5,12 @@ Work orders (WO) turn the spec (`docs/specs/next-features.md`) into units of wor
 | WO | Feature | Depends on | Status |
 | --- | --- | --- | --- |
 | [WO-001](WO-001-activity-report-man-days.md) | F1 — Monthly activity report in man-days | — | Done (PR #7, #9) |
-| [WO-002](WO-002-profiles-suppliers-cv-import.md) | F4 — Contract type, supplier record, compliance, CV import, LLM adapter | — | To do |
-| [WO-003](WO-003-worker-reminders-checks.md) | F2 — Worker, reminders, consistency checks, compliance reminders | WO-002 | To do |
-| [WO-004](WO-004-market-watch-signals.md) | F5 — Market watch and AI signals | WO-002, WO-003 | To do |
-| [WO-005](WO-005-rates-margin-fixed-price.md) | F3 — Dual rates, margin, fixed-price missions | WO-003 | To do |
-| [WO-006](WO-006-dashboard-opportunity-ui.md) | Dashboard and opportunity page from the reference | WO-002 to WO-005 | To do |
+| [WO-002](WO-002-profiles-suppliers-cv-import.md) | F4 — Contract type, supplier record, compliance, CV import, LLM adapter | — | Done (PR #12, landed via #17) |
+| [WO-003](WO-003-worker-reminders-checks.md) | F2 — Worker, reminders, consistency checks, compliance reminders | WO-002 | Done (PR #13, landed via #17) |
+| [WO-004](WO-004-market-watch-signals.md) | F5 — Market watch and AI signals | WO-002, WO-003 | Done (PR #14, landed via #17) |
+| [WO-005](WO-005-rates-margin-fixed-price.md) | F3 — Dual rates, margin, fixed-price missions | WO-003 | Done (PR #15, landed via #17) |
+| [WO-006](WO-006-dashboard-opportunity-ui.md) | Dashboard and opportunity page from the reference | WO-002 to WO-005 | Done (PR #16, landed via #17) |
+| [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | To do |
 
 ## Running several WOs in one unattended session
 
