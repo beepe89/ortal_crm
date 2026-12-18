@@ -108,7 +108,7 @@ export async function todos(now: Date, role: Role): Promise<Todo[]> {
       out.push({
         key: `doc-${d.id}`, kind: "compliance", urgency: expired ? 0 : 4,
         title: `${DOC_TYPE_LABELS[d.type]} de ${d.supplier.consultant.user.name} ${expired ? "a expiré le" : "expire le"} ${shortDate(d.expiresAt!)}`,
-        sub: d.type === "URSSAF_VIGILANCE" ? "Obligation de vigilance : à renouveler tous les 6 mois" : "Document de conformité à renouveler",
+        sub: d.type === "URSSAF_VIGILANCE" ? "Attestation valable 6 mois : à renouveler" : "Document de conformité à renouveler",
         cta: "Ouvrir la fiche", href: `/profiles/${d.supplier.consultantId}#conformite`,
       });
     }

@@ -22,8 +22,10 @@ describe("vigilance certificate (spec F4 acceptance)", () => {
 
 describe("supplier status", () => {
   const today = d(2027, 3, 1);
-  it("is red without any vigilance certificate", () =>
-    expect(supplierCompliance([{ type: "RC_PRO_INSURANCE", expiresAt: d(2028, 1, 1) }], today)).toBe("blocking"));
+  it("requires nothing: no documents is neutral, no vigilance certificate is not an error", () => {
+    expect(supplierCompliance([], today)).toBe("none");
+    expect(supplierCompliance([{ type: "RC_PRO_INSURANCE", expiresAt: d(2028, 1, 1) }], today)).toBe("ok");
+  });
   it("ignores an expired certificate replaced by a valid one", () =>
     expect(supplierCompliance([
       { type: "URSSAF_VIGILANCE", expiresAt: d(2026, 12, 1) },
