@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { SENIORITY_LABELS } from "@/lib/users";
 import { COMPLIANCE_LABELS, supplierCompliance } from "@/lib/compliance";
 import { canImportCv } from "@/lib/profile-access";
@@ -17,6 +18,11 @@ const DOT = { ok: "success", warning: "warning", blocking: "danger" } as const;
 
 export default async function ProfilesPage({ searchParams }: { searchParams: Promise<{ contract?: string }> }) {
   const user = await requireUser();
+  // F3 confidentiality: a consultant only opens their own profile
+  if (user.role === "CONSULTANT") {
+    const own = await prisma.consultant.findUnique({ where: { userId: user.id }, select: { id: true } });
+    redirect(own ? `/profiles/${own.id}` : "/dashboard");
+  }
   const { contract = "" } = await searchParams;
   const canManage = ["ADMIN", "MANAGER"].includes(user.role);
   const where: Prisma.ConsultantWhereInput = contract === "FREELANCE" || contract === "EMPLOYEE" ? { contractType: contract } : {};

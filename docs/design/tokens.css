@@ -326,3 +326,19 @@ span.ag-cell:hover { filter: none; }
 .popover > summary { list-style: none; }
 .popover > summary::-webkit-details-marker { display: none; }
 .popover-body { position: absolute; right: 0; top: 46px; z-index: 20; padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(13, 18, 34, 0.12); }
+
+/* ---------------------------------------------------------------- Added with WO-005 (finance) */
+.margin-chart { display: flex; align-items: flex-end; gap: 18px; height: 180px; padding: 8px 4px 0; border-bottom: 1px solid var(--border-soft); }
+.margin-chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.margin-chart .bar-v { width: 100%; max-width: 44px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #5868FF 0%, #4351F2 100%); }
+.margin-chart .bar-v--forecast { background: repeating-linear-gradient(135deg, #C7CDFE 0 4px, #E8EBFF 4px 8px); }
+.margin-chart .bar-v--negative { background: #F2C9C9; }
+.margin-chart .val { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.margin-chart-axis { display: flex; gap: 18px; padding: 8px 4px 0; }
+.margin-chart-axis span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+.legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+.rate-bar { display: inline-block; width: 64px; height: 6px; border-radius: var(--r-pill); background: var(--border-soft); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+.rate-bar > span { display: block; height: 100%; background: #4351F2; }
+.rate-bar--high > span { background: #22A06B; }
+.chip--confidential { display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: #FFFFFF; }
+.table td.num, .table th.num { white-space: nowrap; }

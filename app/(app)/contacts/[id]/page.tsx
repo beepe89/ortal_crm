@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { CONTACT_ROLE_LABELS, contactName } from "@/lib/crm";
 import { updateContactAction } from "../../accounts/actions";
 
@@ -14,7 +14,7 @@ export default async function ContactPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireStaff();
   const { id } = await params;
   const { error, saved } = await searchParams;
   const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);

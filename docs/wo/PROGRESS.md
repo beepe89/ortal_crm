@@ -10,7 +10,7 @@ Run started 2026-12-18 (night). Rules: `docs/wo/README.md`. This file is committ
 | 1 | `feat/wo-002-profiles-cv-import` | `feat/edition-profils-missions-tutoiement` | #12 |
 | 2 | `feat/wo-003-worker-reminders` | `feat/wo-002-profiles-cv-import` | #13 |
 | 3 | `feat/wo-004-market-watch` | `feat/wo-003-worker-reminders` | #14 |
-| 4 | `feat/wo-005-rates-margin` | `feat/wo-004-market-watch` | — |
+| 4 | `feat/wo-005-rates-margin` | `feat/wo-004-market-watch` | #15 |
 | 5 | `feat/wo-006-dashboard-ui` | `feat/wo-005-rates-margin` | — |
 
 ## Run-level decisions
@@ -39,3 +39,10 @@ Done: migration `3_20261218_market_watch`; sources France Travail and Adzuna (li
 Tests: vitest 112; e2e 36/36 (incl. 0 LLM call on re-run, one entry for a cross-source duplicate, double conversion refused, one PROSPECT account); regression suites re-run.
 Key decisions (details in the PR): `companyKey` + unique (companyKey, kind); intermediary keeps the named end clients on its own signal (no second signal); dismissed stays dismissed; conversion claims the signal with a conditional update.
 Not done: no live call to France Travail / Adzuna / the LLM (no keys) — mapping functions to check with real keys; contract-type filters not sent to the APIs.
+
+### WO-005 — done (PR opened, not merged)
+
+Done: migration `3_20261218_rates_margin` (RENAME COLUMN dailyRate → sellRate / targetRate, consultantRate, dailyCost, BillingType, fixedAmount, BillingMilestone, CHECKs > 0; 0 → NULL) and `scripts/check-rates-migration.sh` (pre-migration snapshot); `lib/margin.ts` (cost rate, activation rules, actuals, forecast, idle cost, periods); `lib/rates-access.ts` (who sees what + redaction) applied in loaders and actions; consultants confined to dashboard, activity and own profile; `/finance` after `finance.*` with XLSX export; mission page billing, milestones, rates editor (negative-margin confirmation, `staffing.rate_change` audit), margin to date and 80 % warning; staffing form pre-fill; employee daily cost on the profile; F1 export columns; C7 (ADMIN only); seed (rates, employee cost, fixed-price mission with milestones, two validated months); capture `finance`.
+Tests: vitest 129; migration snapshot script OK; e2e 35/35 (incl. no sell rate / cost / margin in any consultant page, RSC payload or action response; finance total = SQL recomputation); regression suites re-run (test expectations updated for the renamed field and the consultant redirects).
+Key decisions (details in the PR): consultants can no longer open missions / opportunities / accounts / other profiles by URL; fixed-price mission = one finance row; margin recomputed from current rates (no snapshot).
+Not done: margin snapshot per month; invoicing (D9).

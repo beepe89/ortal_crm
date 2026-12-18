@@ -96,7 +96,7 @@ async function main() {
         title,
         seniority,
         location,
-        dailyRate,
+        targetRate: dailyRate,
         skills: {
           create: Object.entries(skillLevels).map(([skillName, level]) => ({
             skillId: skillId(skillName),
@@ -182,6 +182,7 @@ async function main() {
   // Staffings démarrés le mois précédent : un compte rendu validé (mois passé) et un brouillon (mois courant).
   const currentMonth = monthOf(today());
   const previousMonth = shiftMonth(currentMonth, -1);
+  const twoMonthsAgo = shiftMonth(currentMonth, -2);
 
   const mission = await prisma.mission.create({
     data: {
@@ -190,14 +191,14 @@ async function main() {
       contacts: { create: [{ contactId: contact("Morel"), role: "CLIENT_PM" }] },
       description: "Phase de cadrage et chiffrage.",
       status: "ACTIVE",
-      startDate: previousMonth,
+      startDate: twoMonthsAgo,
       budget: 120000,
       managerId: admin.id,
       opportunityId: opp.id,
       staffings: {
         create: [
-          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: previousMonth, dailyRate: 900 },
-          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: previousMonth, dailyRate: 750 },
+          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: twoMonthsAgo, sellRate: 900, consultantRate: 720 },
+          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: twoMonthsAgo, sellRate: 750, consultantRate: 600 },
         ],
       },
     },
@@ -206,12 +207,13 @@ async function main() {
   const staffings = await prisma.staffing.findMany({ where: { missionId: mission.id } });
   for (const c of [c1, c2]) {
     const own = staffings.filter((st) => st.consultantId === c.id);
-    // mois précédent : pré-rempli puis validé par l'admin
-    const past = prefill(previousMonth, own, []).entries;
+    // two previous months: pre-filled then validated by the admin (finance history, WO-005)
+    for (const m of [twoMonthsAgo, previousMonth]) {
+    const past = prefill(m, own, []).entries;
     await prisma.activityReport.create({
       data: {
         consultantId: c.id,
-        month: previousMonth,
+        month: m,
         status: "VALIDATED",
         submittedAt: new Date(),
         submittedById: c.userId,
@@ -220,6 +222,7 @@ async function main() {
         entries: { create: past.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
       },
     });
+    }
     // mois courant : brouillon avec la première semaine ouvrée remplie
     const firstWeek = prefill(currentMonth, own, []).entries.slice(0, 5);
     await prisma.activityReport.create({
@@ -233,7 +236,44 @@ async function main() {
   }
 
   // ---------------------------------------------------------------- WO-002: contracts, suppliers, compliance, CV import
-  await prisma.consultant.update({ where: { id: c3.id }, data: { contractType: "EMPLOYEE" } });
+  await prisma.consultant.update({ where: { id: c3.id }, data: { contractType: "EMPLOYEE", dailyCost: 380 } });
+
+  // ---------------------------------------------------------------- WO-005: a fixed-price mission with three milestones
+  if (!(await prisma.mission.findFirst({ where: { billingType: "FIXED_PRICE" } }))) {
+    const mutuelle = await ensureAccount("Mutuelle Horizon", { status: "CLIENT", sector: "Assurance", city: "Nantes", ownerId: commercial.id });
+    const fp = await prisma.mission.create({
+      data: {
+        title: "Déploiement SuccessFactors — forfait",
+        accountId: mutuelle.id,
+        status: "ACTIVE",
+        billingType: "FIXED_PRICE",
+        fixedAmount: 24000,
+        startDate: twoMonthsAgo,
+        endDate: new Date(shiftMonth(currentMonth, 0).getTime() - 86_400_000),
+        managerId: admin.id,
+        staffings: { create: [{ consultantId: c3.id, role: "Consultante SuccessFactors", allocation: 100, startDate: twoMonthsAgo, endDate: new Date(currentMonth.getTime() - 86_400_000) }] },
+        milestones: {
+          create: [
+            { label: "Cadrage validé", amount: 8000, dueDate: new Date(twoMonthsAgo.getTime() + 27 * 86_400_000), status: "INVOICED" },
+            { label: "Paramétrage livré", amount: 8000, dueDate: new Date(previousMonth.getTime() + 27 * 86_400_000), status: "INVOICED" },
+            { label: "Recette et bascule", amount: 8000, dueDate: new Date(currentMonth.getTime() + 20 * 86_400_000), status: "PLANNED" },
+          ],
+        },
+      },
+      include: { staffings: true },
+    });
+    for (const m of [twoMonthsAgo, previousMonth]) {
+      const days = prefill(m, fp.staffings, []).entries;
+      await prisma.activityReport.upsert({
+        where: { consultantId_month: { consultantId: c3.id, month: m } },
+        create: {
+          consultantId: c3.id, month: m, status: "VALIDATED", submittedAt: new Date(), submittedById: c3.userId, validatedAt: new Date(), validatedById: admin.id,
+          entries: { create: days.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
+        },
+        update: {},
+      });
+    }
+  }
   const aliasOf: [string, string][] = [
     ["sap sd", "S/4HANA SD (ventes)"],
     ["s/4hana sales", "S/4HANA SD (ventes)"],

@@ -19,6 +19,7 @@ import { STATUS_LABELS, num } from "@/lib/activity";
 import { rejectReportAction, reopenReportAction, validateReportAction } from "./actions";
 import { AdminBoard, type BoardRow } from "./AdminBoard";
 import { checkReport } from "@/lib/activity-checks";
+import { incompleteRates } from "@/lib/activity";
 import { reminderPlan } from "@/lib/jobs/reminders";
 
 export const dynamic = "force-dynamic";
@@ -158,6 +159,8 @@ export default async function ActivityMonthViewPage({
 
   const monthDays = daysOfMonth(month);
   const working = monthDays.filter(isWorkingDay);
+  // C7 (incomplete rates) only for an ADMIN
+  const incomplete = user.role === "ADMIN" ? await incompleteRates(consultants.flatMap((c) => c.staffings.map((s) => s.id))) : new Set<string>();
   const all = consultants.map((c) => {
     const r = c.activityReports[0] ?? null;
     const entries = r?.entries ?? [];
@@ -170,8 +173,8 @@ export default async function ActivityMonthViewPage({
     const findings = r
       ? checkReport(
           { month, consultantId: c.id, entries: entries.map((e) => ({ ...e, days: num(e.days) })), comment: r.comment },
-          c.staffings.map((s) => ({ ...s, missionStatus: s.mission.status, missionTitle: s.mission.title })),
-        )
+          c.staffings.map((s) => ({ ...s, missionStatus: s.mission.status, missionTitle: s.mission.title, ratesIncomplete: incomplete.has(s.id) })),
+        ).filter((f) => !f.adminOnly || user.role === "ADMIN")
       : [];
     const first = findings.find((f) => f.severity === "block") ?? findings[0];
     const short: Record<string, (f: typeof findings[number]) => string> = {
@@ -181,6 +184,7 @@ export default async function ActivityMonthViewPage({
       C4: () => "Au-delà de l'allocation",
       C5: (f) => `${f.dates.length} jour${f.dates.length > 1 ? "s" : ""} vide${f.dates.length > 1 ? "s" : ""}`,
       C6: () => "Mission non active",
+      C7: () => "Taux incomplets",
     };
     const check: BoardRow["check"] = !r
       ? { text: "—", tone: "none", count: 0, detail: "" }

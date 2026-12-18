@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { matchProfilesForOpportunity } from "@/lib/matching";
 import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS, isIn } from "@/lib/crm";
 import { AUDIT_LABELS, FIELD_LABELS } from "@/lib/audit";
@@ -18,7 +18,7 @@ export default async function OpportunityDetailPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireStaff();
   const { id } = await params;
   const { error, saved } = await searchParams;
 
