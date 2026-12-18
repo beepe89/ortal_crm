@@ -19,10 +19,32 @@ const ACCOUNTS = {
   consultant: { email: process.env.CONSULTANT_EMAIL ?? "alice@ortal.fr", password: process.env.CONSULTANT_PASSWORD ?? "alice1234" },
 };
 
-/** Pages à capturer : nom du fichier (= nom de l'écran de référence), compte, chemin. */
-const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string }[] = [
+/** Opens the seed consultant's profile (Alice Martin) from the profiles list. */
+async function aliceProfile(page: Page): Promise<string> {
+  await page.goto(`${BASE_URL}/profiles`);
+  const href = await page.locator('main a[href^="/profiles/"]', { hasText: "Alice Martin" }).first().getAttribute("href");
+  if (!href) throw new Error("Alice Martin introuvable dans la liste des profils (seed ?)");
+  return href;
+}
+
+/**
+ * Pages to capture: file name (= name of the reference screen in docs/design/screens), account, and
+ * either a fixed path or a function that finds it from the seed data.
+ */
+const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string | ((page: Page) => Promise<string>) }[] = [
   { name: "activity", as: "consultant", path: `/activity/${MONTH}` },
   { name: "activity-admin", as: "admin", path: `/activity?month=${MONTH}` },
+  { name: "consultant-profile", as: "admin", path: aliceProfile },
+  {
+    name: "cv-import",
+    as: "admin",
+    path: async (page) => {
+      await page.goto(`${BASE_URL}${await aliceProfile(page)}`);
+      const href = await page.locator("a", { hasText: "Vérifier les changements" }).first().getAttribute("href");
+      if (!href) throw new Error("Aucun import de CV en attente pour Alice Martin (seed ?)");
+      return href;
+    },
+  },
 ];
 
 async function login(browser: Browser, who: keyof typeof ACCOUNTS): Promise<Page> {
@@ -46,11 +68,12 @@ async function main() {
     for (const p of PAGES) {
       const page = sessions.get(p.as) ?? (await login(browser, p.as));
       sessions.set(p.as, page);
-      await page.goto(`${BASE_URL}${p.path}`, { waitUntil: "networkidle" });
+      const path = typeof p.path === "string" ? p.path : await p.path(page);
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       const file = `screenshots/${p.name}.png`;
       await page.screenshot({ path: file });
-      console.log(`${file}  ←  ${p.path} (${ACCOUNTS[p.as].email})`);
+      console.log(`${file}  ←  ${path} (${ACCOUNTS[p.as].email})`);
     }
   } finally {
     await browser.close();
