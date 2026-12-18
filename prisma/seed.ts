@@ -356,7 +356,7 @@ async function main() {
     const saved = { lookup: process.env.COMPANY_LOOKUP, llm: process.env.LLM_PROVIDER };
     process.env.COMPANY_LOOKUP = "fake";
     process.env.LLM_PROVIDER = "fake";
-    const sources = (await import("../lib/market/sources")).SOURCES.map((s) => ({ ...s, mode: () => "fake" as const }));
+    const sources = (await import("../lib/market/sources")).ALL_SOURCES.map((s) => ({ ...s, mode: () => "fake" as const }));
     const run = await runJob("market_watch", (now) => runMarketWatch(now, { sources }), { trigger: "manual" });
     const stats = run.stats;
     for (const [k, v] of [["COMPANY_LOOKUP", saved.lookup], ["LLM_PROVIDER", saved.llm]] as const) {

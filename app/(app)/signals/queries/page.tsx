@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { SubmitButton } from "@/components/SubmitButton";
-import { SOURCES, SOURCE_LABELS } from "@/lib/market/sources";
+import { SOURCE_LABELS, marketDemo, selectedSources } from "@/lib/market/sources";
 import { deleteWatchQueryAction, saveWatchQueryAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function WatchQueriesPage({ searchParams }: { searchParams:
           <h1>Requêtes de veille</h1>
           <p className="page-sub" style={{ margin: 0 }}>
             Chaque matin à 6 h, chaque requête active interroge{" "}
-            {SOURCES.map((s) => `${SOURCE_LABELS[s.name]}${s.mode() === "fake" ? " (démonstration : pas de clé)" : ""}`).join(" et ")}.
+            {selectedSources().map((s) => `${SOURCE_LABELS[s.name]}${s.mode() === "live" ? "" : marketDemo() ? " (démonstration)" : " (en attente de la clé d'API)"}`).join(" et ") || "aucune source"}.
           </p>
         </div>
         <Link className="btn btn--secondary" href="/admin/jobs?job=market_watch#market_watch">Journal des exécutions</Link>

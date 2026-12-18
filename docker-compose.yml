@@ -50,6 +50,9 @@ services:
       FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
+      MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
+      MARKET_DEMO: ${MARKET_DEMO:-false}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
@@ -92,6 +95,9 @@ services:
       FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
       ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
       ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
+      MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
+      MARKET_DEMO: ${MARKET_DEMO:-false}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
