@@ -48,7 +48,7 @@ export default async function AdminUsersPage({
       <p className="muted small mb">
         {nActive} compte{nActive > 1 ? "s" : ""} actif{nActive > 1 ? "s" : ""}, {nInactive} désactivé
         {nInactive > 1 ? "s" : ""}. Un compte n&apos;est jamais supprimé : il est désactivé, ce qui conserve son
-        historique (timesheets, staffings, opportunités).
+        historique (comptes rendus d&apos;activité, staffings, opportunités).
       </p>
 
       <div className="panel">

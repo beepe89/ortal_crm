@@ -6,8 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { dateField, numField, withError } from "@/lib/forms";
 
-const dayStart = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-
 const STATUSES = ["DRAFT", "OPEN", "ACTIVE", "ON_HOLD", "CLOSED"] as const;
 
 export async function updateMissionStatusAction(formData: FormData) {
@@ -63,19 +61,13 @@ export async function removeStaffingAction(formData: FormData) {
   const staffing = await prisma.staffing.findUnique({ where: { id: staffingId } });
   if (!staffing || staffing.missionId !== missionId) redirect(`/missions/${missionId}`);
 
-  // Des heures saisies sur la période justifient l'affectation : on ne la retire pas, on la clôt.
-  const logged = await prisma.timesheetEntry.count({
-    where: {
-      missionId,
-      timesheet: { consultantId: staffing.consultantId },
-      date: { gte: dayStart(staffing.startDate), ...(staffing.endDate ? { lte: staffing.endDate } : {}) },
-    },
-  });
+  // Des jours déclarés sur ce staffing justifient l'affectation : on ne la retire pas, on la clôt.
+  const logged = await prisma.activityEntry.count({ where: { staffingId } });
   if (logged > 0) {
     redirect(
       withError(
         `/missions/${missionId}`,
-        `Impossible de retirer ce staffing : ${logged} saisie(s) de temps s'y rapportent. Renseignez plutôt une date de fin.`,
+        `Impossible de retirer ce staffing : ${logged} jour(s) déclaré(s) dans les comptes rendus d'activité s'y rapportent. Renseignez plutôt une date de fin.`,
       ),
     );
   }

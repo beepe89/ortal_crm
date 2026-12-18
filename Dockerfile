@@ -7,6 +7,11 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma/
 RUN npm ci --no-audit --no-fund && npx prisma generate
 
+# Seed des données de démo : dépendances + code partagé (lib/), sans build Next
+FROM deps AS seed
+COPY tsconfig.json ./
+COPY lib ./lib
+
 FROM base AS builder
 RUN apk add --no-cache libc6-compat openssl
 WORKDIR /app

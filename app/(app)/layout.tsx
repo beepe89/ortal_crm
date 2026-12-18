@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/opportunities">Opportunités</Link>
         <Link href="/missions">Missions</Link>
         <Link href="/profiles">Profils</Link>
-        <Link href="/timesheets">Timesheets</Link>
+        <Link href="/activity">Activité</Link>
         {incentivesEnabled() && ["ADMIN", "MANAGER"].includes(user.role) && <Link href="/incentives">Incentives</Link>}
         {user.role === "ADMIN" && <Link href="/admin/users">Administration</Link>}
         <span className="spacer" />
