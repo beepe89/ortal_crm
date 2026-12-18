@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Import de CV, vérification — Ortal CRM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5FA}
+a{color:#3A49E6;text-decoration:none}a:hover{color:#2733B8}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:11px 12px;border-bottom:1px solid #EEF0F6;text-align:left;vertical-align:top;font-size:13px}
+.t thead th{font-size:12px;font-weight:500;color:#5B6478;background:#FAFBFD}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F5FA; font-family: Geist, system-ui, sans-serif; color: #0D1222">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="Sidebar" active="profiles" role="admin" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 18px">
+<nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #5B6478"><a href="Profile.dc.html">Alice Martin</a> / Mise à jour depuis un CV</nav>
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Vérifier les changements proposés</h1>
+<ol aria-label="Étapes" style="list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; font-size: 13px">
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #EEF0FF; color: #2F3CCB; font-weight: 600">✓ Fichier</li>
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #EEF0FF; color: #2F3CCB; font-weight: 600">✓ Lecture IA</li>
+<li style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: {{stepBg}}; color: {{stepInk}}; font-weight: 600">{{stepLabel}}</li>
+</ol>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 1 1 360px; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E2E5EE">
+<div aria-hidden="true" style="width: 40px; height: 48px; border-radius: 8px; background: #FDECEC; color: #A51E1E; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; box-sizing: border-box; font-size: 10px; font-weight: 700">PDF</div>
+<div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 14px; font-weight: 600">Profile.pdf</span><span style="font-size: 12px; color: #5B6478">Export « Enregistrer au format PDF » de LinkedIn · 3 pages · déposé par Direction Ortal</span></div>
+<span style="font-size: 12px; color: #5B6478; white-space: nowrap">Lu en 6 s</span>
+</div>
+<div style="flex: 1 1 360px; display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: #0D1222; color: #FFFFFF">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8FE3EC" stroke-width="1.9" stroke-linejoin="round" style="flex: 0 0 18px; margin-top: 1px"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>
+<span style="font-size: 13px; line-height: 1.5; color: #D5DAEA">Ce document a été lu par un modèle d'IA externe (<span style="font-family: 'Geist Mono', monospace; color: #FFFFFF">claude-haiku-5-5</span>). Rien n'est écrit sur la fiche avant « Appliquer ». Le fichier est supprimé 30 jours après.</span>
+</div>
+</div>
+
+<sc-if value="{{applied}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 14px; background: #E3F7EE; border: 1px solid #BFE9D3; color: #0F6B41; font-size: 14px">
+<span><strong>{{count}} changements appliqués à la fiche.</strong> Ils sont tracés dans le journal du profil.</span>
+<button onClick="{{reset}}" style="border: none; background: transparent; color: #0F6B41; font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer">Réinitialiser la démo</button>
+</div>
+</sc-if>
+
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="4">
+<section style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; overflow: hidden">
+<div style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #EEF0F6"><h2 style="margin: 0; font-size: 15px; font-weight: 600">{{s.title}}</h2><span style="font-size: 12px; color: #5B6478">{{s.note}}</span></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 820px">
+<thead><tr><th scope="col" style="width: 5%"><br></th><th scope="col" style="width: 15%">Champ</th><th scope="col" style="width: 20%">Sur la fiche</th><th scope="col" style="width: 28%">Proposé</th><th scope="col" style="width: 32%">Passage du document</th></tr></thead>
+<tbody>
+<sc-for list="{{s.rows}}" as="r" hint-placeholder-count="2">
+<tr>
+<td style="background: {{r.rowBg}}"><input type="checkbox" checked="{{r.on}}" onChange="{{r.toggle}}" disabled="{{r.locked}}" aria-label="{{r.aria}}" style="width: 17px; height: 17px; accent-color: #4351F2; cursor: pointer"></td>
+<th scope="row" style="font-weight: 600; background: {{r.rowBg}}"><div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start"><span>{{r.field}}</span><span style="font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: {{r.kindBg}}; color: {{r.kindInk}}">{{r.kind}}</span></div></th>
+<td style="color: #5B6478; background: {{r.rowBg}}">{{r.current}}</td>
+<td style="background: {{r.rowBg}}"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600; color: #0D1222">{{r.proposed}}</span><sc-if value="{{r.hint}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: {{r.hintInk}}">{{r.hint}}</span></sc-if></div></td>
+<td style="background: {{r.rowBg}}"><span style="font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 1.5; padding: 2px 6px; border-radius: 6px; background: #FFF6D6; color: #5C4300">« {{r.quote}} »</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #5B6478">6 champs identiques à la fiche sont masqués. <a href="#" style="font-weight: 600">Les afficher</a></p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E2E5EE; box-shadow: 0 12px 32px rgba(13,18,34,0.10)">
+<span style="font-size: 14px"><strong class="num">{{count}}</strong> changements sélectionnés sur <span class="num">{{total}}</span></span>
+<div style="display: flex; gap: 10px">
+<a href="Profile.dc.html" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #E2E5EE; background: #FFFFFF; color: #3B4256; font-size: 14px; font-weight: 600">Abandonner</a>
+<button onClick="{{apply}}" disabled="{{applied}}" style="height: 40px; padding: 0 18px; border-radius: 10px; border: none; background: {{applyBg}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 16px rgba(67,81,242,0.28)">Appliquer à la fiche</button>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { off: { sd: true }, applied: false };
+  }
+  renderVals() {
+    const { off, applied } = this.state;
+    const K = {
+      mod: { kind: 'Modifié', kindBg: '#EEF0FF', kindInk: '#2F3CCB' },
+      add: { kind: 'Nouveau', kindBg: '#E3F7EE', kindInk: '#0F6B41' },
+      cat: { kind: 'Hors catalogue', kindBg: '#FFF4E3', kindInk: '#8A4B00' },
+      low: { kind: 'Plus bas', kindBg: '#FDECEC', kindInk: '#A51E1E' }
+    };
+    const data = [
+      ['Profil', '', [
+        ['title', 'Titre', 'Consultante SAP FI-CO', 'Consultante SAP FI-CO senior · S/4HANA', 'mod', '', 'Senior SAP FI-CO Consultant · S/4HANA']
+      ]],
+      ['Compétences', 'Niveau suggéré d\u2019après les années de pratique, à confirmer', [
+        ['gr', 'Group Reporting', '—', 'Niveau 3 suggéré', 'add', '3 ans de pratique', 'Group Reporting consolidation (2023 – present)'],
+        ['sac', 'SAP Analytics Cloud', '—', 'Niveau 2 suggéré', 'cat', 'Absente du catalogue : un admin la crée ou la rattache', 'SAC dashboards for the CFO office'],
+        ['sd', 'SAP SD', 'Niveau 3', 'Niveau 2 suggéré', 'low', 'Le CV en dit moins que la fiche : décoché par défaut', 'SD integration (billing, 2 years)']
+      ]],
+      ['Expériences', '', [
+        ['lor', 'Pharma Lorient', '—', 'Consultante FI-CO · 2020 → 2022', 'add', '', 'FI-CO Consultant · Pharma Lorient · 2020 – 2022'],
+        ['ker', 'Groupe Kerlan', '2024 → 2026', 'janv. 2024 → févr. 2026', 'mod', 'Dates précisées', 'Jan 2024 – Feb 2026 · Groupe Kerlan']
+      ]],
+      ['Certifications', '', [
+        ['cert', 'SAP Certified', '—', 'S/4HANA Cloud Private Edition, Finance', 'add', 'Date : 2025', 'SAP Certified Associate – S/4HANA Cloud Private Edition, Finance (2025)']
+      ]]
+    ];
+    let total = 0, count = 0;
+    const sections = data.map(([title, note, rows]) => ({
+      title, note,
+      rows: rows.map(([id, field, current, proposed, k, hint, quote]) => {
+        total += 1;
+        const on = !off[id];
+        if (on) count += 1;
+        return {
+          field, current, proposed, hint, quote, on, locked: applied, ...K[k],
+          hintInk: k === 'low' ? '#A51E1E' : k === 'cat' ? '#8A4B00' : '#5B6478',
+          rowBg: on ? '#FFFFFF' : '#FAFBFD',
+          aria: 'Appliquer : ' + field,
+          toggle: () => this.setState({ off: { ...off, [id]: on } })
+        };
+      })
+    }));
+    return {
+      sections, total: String(total), count: String(count), applied,
+      stepLabel: applied ? '✓ Appliqué' : '3 · Vérification',
+      stepBg: applied ? '#E3F7EE' : 'linear-gradient(180deg, #5868FF 0%, #4351F2 100%)',
+      stepInk: applied ? '#0F6B41' : '#FFFFFF',
+      applyBg: applied ? '#A7AEC6' : 'linear-gradient(180deg, #5868FF 0%, #4351F2 100%)',
+      apply: () => this.setState({ applied: true }),
+      reset: () => this.setState({ off: { sd: true }, applied: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

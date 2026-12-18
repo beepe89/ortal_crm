@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Signaux IA — Ortal CRM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5FA}
+a{color:#3A49E6;text-decoration:none}a:hover{color:#2733B8}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #EEF0F6;text-align:left;vertical-align:top;font-size:13px}
+.t thead th{font-size:12px;font-weight:500;color:#5B6478;background:#FAFBFD}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F5FA; font-family: Geist, system-ui, sans-serif; color: #0D1222">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="Sidebar" active="signals" role="admin" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4351F2" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"></path></svg>Signaux IA</h1>
+<p style="margin: 0; color: #5B6478; font-size: 14px">Veille du 18 déc. à 6 h 02 · <span class="num">214</span> offres lues · <span class="num">31</span> parlent de SAP · <span class="num">6</span> nouveaux signaux</p>
+</div>
+<div style="display: flex; gap: 10px; align-items: center">
+<a href="#" style="font-size: 13px; font-weight: 600">Requêtes de veille</a>
+<a href="#" style="display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #D9DDF0; background: #FFFFFF; color: #2A3042; font-size: 13px; font-weight: 600">Journal des exécutions</a>
+</div>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section aria-label="Liste des signaux" style="flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div role="tablist" aria-label="Filtrer" style="display: inline-flex; gap: 4px; padding: 4px; background: #E9EBF3; border-radius: 12px; align-self: flex-start">
+<button role="tab" aria-selected="true" style="border: none; border-radius: 9px; padding: 7px 12px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(13,18,34,0.1); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Tous</button>
+<button role="tab" aria-selected="false" style="border: none; border-radius: 9px; padding: 7px 12px; background: transparent; font: inherit; font-size: 13px; color: #3B4256; cursor: pointer">Clients finaux</button>
+<button role="tab" aria-selected="false" style="border: none; border-radius: 9px; padding: 7px 12px; background: transparent; font: inherit; font-size: 13px; color: #3B4256; cursor: pointer">Intermédiaires</button>
+</div>
+<sc-for list="{{list}}" as="s" hint-placeholder-count="6">
+<a href="#" style="display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: {{s.bg}}; border: 1px solid {{s.border}}; box-shadow: {{s.shadow}}; color: #0D1222">
+<div style="width: 44px; height: 44px; flex: 0 0 44px; border-radius: 999px; background: conic-gradient({{s.ring}} {{s.deg}}, #E6E9F4 0); display: flex; align-items: center; justify-content: center"><div class="num" style="width: 36px; height: 36px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{{s.score}}</div></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 600">{{s.company}}</span><span style="font-size: 11px; color: #5B6478; white-space: nowrap">{{s.when}}</span></div>
+<span style="font-size: 12px; color: #5B6478">{{s.summary}}</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{s.kindBg}}; color: {{s.kindInk}}">{{s.kind}}</span><span style="font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: #F0F2F8; color: #3B4256">{{s.offers}}</span></div>
+</div>
+</a>
+</sc-for>
+</section>
+
+<article style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 12px 32px rgba(13,18,34,0.07)">
+<div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 16px; align-items: center">
+<div style="width: 68px; height: 68px; border-radius: 999px; background: conic-gradient(#4351F2 310deg, #E6E9F4 0); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(67,81,242,0.25)"><div class="num" style="width: 56px; height: 56px; border-radius: 999px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600">86</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Groupe Vernay</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F7EE; color: #0F6B41">Client final</span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF0FF; color: #2F3CCB">Déjà client · 2 consultants en mission</span><span style="font-size: 12px; font-weight: 500; padding: 3px 9px; border-radius: 999px; background: #F0F2F8; color: #3B4256">SIREN trouvé, confiance élevée</span></div>
+</div>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E2E5EE; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #3B4256; cursor: pointer">Ignorer…</button>
+<button style="height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E2E5EE; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; color: #3B4256; cursor: pointer">Dans 30 jours</button>
+<button style="height: 40px; padding: 0 16px; border-radius: 10px; border: none; background: linear-gradient(180deg, #5868FF 0%, #4351F2 100%); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 16px rgba(67,81,242,0.28)">Créer l'opportunité</button>
+</div>
+</div>
+
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #1E2436; padding: 14px 16px; border-radius: 12px; background: #F7F8FF; border: 1px solid #E6E9FF">Vernay recrute trois profils SAP en 30 jours, FI-CO et SD, pour une migration S/4HANA qui démarre en janvier 2027. Alice Martin se libère le 31 janvier et couvre FI-CO.</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 600">Pourquoi 86</h3>
+<sc-for list="{{breakdown}}" as="b" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #3B4256">{{b.label}}</span><span class="num" style="font-weight: 600">{{b.value}}</span></div>
+<div aria-hidden="true" style="height: 6px; border-radius: 999px; background: #EEF0F6"><div style="height: 100%; width: {{b.w}}; border-radius: 999px; background: linear-gradient(90deg, #5868FF, #3FD0E0)"></div></div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 600">Consultants compatibles</h3>
+<sc-for list="{{fits}}" as="f" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #EEF0F6">
+<div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: #EEF0FF; color: #2F3CCB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{f.ini}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{f.name}}</span><span style="font-size: 12px; color: #5B6478">{{f.skills}}</span></div>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{f.availBg}}; color: {{f.availInk}}; white-space: nowrap">{{f.avail}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 600">Ce que l'IA a lu, avec ses preuves</h3>
+<div style="border: 1px solid #EEF0F6; border-radius: 12px; overflow: hidden">
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 18%">Champ</th><th scope="col" style="width: 26%">Valeur extraite</th><th scope="col" style="width: 56%">Passage de l'offre</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500; color: #5B6478">Projet</th><td style="font-weight: 600">Migration S/4HANA</td><td><span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: #FFF6D6; color: #5C4300">« dans le cadre de notre migration vers S/4HANA »</span></td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6478">Modules</th><td style="font-weight: 600">FI-CO niv. 4, SD niv. 3</td><td><span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: #FFF6D6; color: #5C4300">« solide expérience FI-CO, notions SD appréciées »</span></td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6478">Démarrage</th><td style="font-weight: 600">Janvier 2027</td><td><span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: #FFF6D6; color: #5C4300">« prise de poste dès janvier 2027 »</span></td></tr>
+<tr><th scope="row" style="font-weight: 500; color: #5B6478">Annonceur</th><td style="font-weight: 600">Client final</td><td><span style="font-family: 'Geist Mono', monospace; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: #FFF6D6; color: #5C4300">« rejoignez la DSI du Groupe Vernay »</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 14px; font-weight: 600">Offres regroupées</h3>
+<sc-for list="{{offers}}" as="o" hint-placeholder-count="3">
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FAFBFD; border: 1px solid #EEF0F6; color: #0D1222">
+<span style="font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: {{o.srcBg}}; color: {{o.srcInk}}; white-space: nowrap">{{o.source}}</span>
+<span style="flex: 1; font-size: 14px; font-weight: 500">{{o.title}}</span>
+<span style="font-size: 12px; color: #5B6478; white-space: nowrap">{{o.meta}}</span>
+</a>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 14px; border-top: 1px solid #EEF0F6; font-size: 12px; color: #5B6478"><span>Analysé le 18 déc. à 6 h 02 · <span style="font-family: 'Geist Mono', monospace">claude-haiku-5-5</span> · prompt v3</span><span>Une erreur ? « Ignorer » avec un motif améliore la veille.</span></div>
+</article>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kinds = {
+      end: { kind: 'Client final', kindBg: '#E3F7EE', kindInk: '#0F6B41' },
+      mid: { kind: 'Intermédiaire', kindBg: '#EEEBFF', kindInk: '#4B2FC2' },
+      rec: { kind: 'Cabinet de recrutement', kindBg: '#F0F2F8', kindInk: '#3B4256' }
+    };
+    const raw = [
+      ['Groupe Vernay', 86, 'end', '3 offres', 'Migration S/4 · FI-CO, SD', '6 h', true],
+      ['Laboratoires Pelletan', 81, 'end', '1 offre', 'CDI chef de projet SAP · rollout', 'hier', false],
+      ['Kéranis Conseil', 74, 'mid', '2 offres', 'Freelance CCM pour Laboratoires Orsel', 'hier', false],
+      ['Maison Arlequin', 68, 'end', '1 offre', 'CDI consultant SAP MM · prospect', '2 j', false],
+      ['Talentis Recrutement', 55, 'rec', '1 offre', 'CDI SAP SD · client non nommé', '3 j', false],
+      ['Coopérative Val d\u2019Or', 49, 'end', '1 offre', 'Responsable applicatif SAP', '4 j', false]
+    ];
+    const list = raw.map(([company, score, k, offers, summary, when, sel]) => ({
+      company, score: String(score), offers, summary, when: when === 'hier' ? 'hier' : 'il y a ' + when,
+      deg: Math.round(score * 3.6) + 'deg',
+      ring: score >= 80 ? '#4351F2' : score >= 65 ? '#8F9BFF' : '#B8BED0',
+      bg: sel ? '#FFFFFF' : 'rgba(255,255,255,0.6)',
+      border: sel ? '#C7CDFE' : '#E6E9F2',
+      shadow: sel ? '0 0 0 3px rgba(88,104,255,0.15), 0 6px 18px rgba(13,18,34,0.06)' : 'none',
+      ...kinds[k]
+    }));
+    return {
+      list,
+      breakdown: [
+        { label: 'Adéquation au bench', value: '34 / 40', w: '85%' },
+        { label: 'Disponibilité au démarrage', value: '20 / 25', w: '80%' },
+        { label: 'Type d\u2019annonceur', value: '15 / 15', w: '100%' },
+        { label: 'Fraîcheur', value: '9 / 10', w: '90%' },
+        { label: 'Relation existante', value: '8 / 10', w: '80%' }
+      ],
+      fits: [
+        { ini: 'AM', name: 'Alice Martin', skills: 'FI-CO 5 · S/4 migration', avail: 'Libre 1er févr.', availBg: '#E3F7EE', availInk: '#0F6B41' },
+        { ini: 'KB', name: 'Karim Benali', skills: 'FI-CO 3 · PP 4', avail: '50 % libre', availBg: '#FFF4E3', availInk: '#8A4B00' },
+        { ini: 'LF', name: 'Léa Fontaine', skills: 'SD 4 · déjà chez Vernay', avail: 'Staffée', availBg: '#F0F2F8', availInk: '#4A5168' }
+      ],
+      offers: [
+        { source: 'France Travail', srcBg: '#E6F0FF', srcInk: '#1D4ED8', title: 'Consultant SAP FI-CO (H/F) · CDI', meta: 'Lyon · 12 déc.' },
+        { source: 'Adzuna', srcBg: '#FFF1DC', srcInk: '#8A4B00', title: 'Chef de projet migration S/4HANA · CDI', meta: 'Lyon · 15 déc.' },
+        { source: 'France Travail', srcBg: '#E6F0FF', srcInk: '#1D4ED8', title: 'Key user SAP SD (H/F) · CDD 12 mois', meta: 'Villeurbanne · 17 déc.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

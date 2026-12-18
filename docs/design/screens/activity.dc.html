@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon activité, décembre 2026 — Ortal CRM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5FA}
+a{color:#3A49E6;text-decoration:none}a:hover{color:#2733B8}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.grid{border-collapse:separate;border-spacing:0;overflow:clip;table-layout:fixed}
+.grid th,.grid td{padding:5px 1px;border-bottom:1px solid #EEF0F6;text-align:center}
+.grid tbody tr:last-child td,.grid tbody tr:last-child th{border-bottom:none}
+.cell:hover{filter:brightness(0.96)}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F5FA; font-family: Geist, system-ui, sans-serif; color: #0D1222">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="Sidebar" active="activity" role="consultant" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<div style="display: flex; align-items: center; gap: 14px">
+<div style="display: flex; gap: 4px">
+<button aria-label="Mois précédent" style="width: 36px; height: 36px; border-radius: 10px; border: 1px solid #E2E5EE; background: #FFFFFF; color: #3B4256; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+<button aria-label="Mois suivant" style="width: 36px; height: 36px; border-radius: 10px; border: 1px solid #E2E5EE; background: #FFFFFF; color: #3B4256; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; color: #5B6478; font-weight: 500">Mon activité</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Décembre 2026</h1>
+<span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{statusBg}}; color: {{statusInk}}">{{statusLabel}}</span>
+</div>
+</div>
+</div>
+<sc-if value="{{editable}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{prefill}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9DDF0; background: #FFFFFF; color: #2F3CCB; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(13,18,34,0.05)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>Remplir mes jours ouvrés</button>
+<button onClick="{{submit}}" disabled="{{blocked}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 10px; border: none; background: {{submitBg}}; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(13,18,34,0.2), 0 6px 16px rgba(67,81,242,0.25)">Soumettre à Ortal</button>
+</div>
+</sc-if>
+</header>
+
+<sc-if value="{{submitted}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-radius: 14px; background: #EEEBFF; border: 1px solid #DCD5FF; color: #3E2A9E; font-size: 14px">
+<span><strong>Soumis le 18 décembre.</strong> Ortal valide ton rapport ; il n'est plus modifiable sauf s'il t'est renvoyé.</span>
+<button onClick="{{reset}}" style="border: none; background: transparent; color: #3E2A9E; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline">Réinitialiser la démo</button>
+</div>
+</sc-if>
+
+<section aria-label="Résumé du mois" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5B6478">Jours ouvrés</span><span class="num" style="font-size: 24px; font-weight: 500">22</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5B6478">Jours facturables</span><span class="num" style="font-size: 24px; font-weight: 500; color: #2F3CCB">{{billable}}</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5B6478">Interne et absences</span><span class="num" style="font-size: 24px; font-weight: 500">{{other}}</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5B6478">Jours ouvrés sans saisie</span><span class="num" style="font-size: 24px; font-weight: 500; color: {{emptyInk}}">{{emptyCount}}</span></div>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 1px 2px rgba(13,18,34,0.04)">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Saisie par jour</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #5B6478; align-items: center">
+<span>Clic : vide → 1 → ½ → vide</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: #F1F2F7"></span>Week-end</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: #FFF1DC"></span>Férié</span>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="grid" style="width: 100%; min-width: 980px; font-size: 13px">
+<thead>
+<tr>
+<th scope="col" style="width: 19%; text-align: left; padding-left: 4px; font-size: 12px; color: #5B6478; font-weight: 500">Ligne</th>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="31">
+<th scope="col" title="{{d.title}}" style="width: 2.35%; font-weight: 500; background: {{d.bg}}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15">
+<span style="font-size: 10px; color: #5B6478">{{d.letter}}</span>
+<span class="num" style="font-size: 12px; color: {{d.ink}}">{{d.n}}</span>
+</div>
+</th>
+</sc-for>
+<th scope="col" style="width: 8%; font-size: 12px; color: #5B6478; font-weight: 500">Total</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<tr>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 4px; font-weight: 400">
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 8px; height: 28px; border-radius: 999px; background: {{r.swatch}}"></span>
+<div style="display: flex; flex-direction: column; gap: 1px; min-width: 0">
+<span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+<span style="font-size: 12px; color: #5B6478; white-space: nowrap">{{r.sub}}</span>
+</div>
+</div>
+</th>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="31">
+<td style="background: {{c.colBg}}">
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{true}}">
+<button class="cell" onClick="{{c.click}}" aria-label="{{c.aria}}" style="width: 100%; max-width: 30px; height: 32px; border-radius: 7px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.ink}}; box-shadow: {{c.ring}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0">{{c.label}}</button>
+</sc-if>
+<sc-if value="{{c.isShown}}" hint-placeholder-val="{{false}}">
+<span class="num" style="display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 30px; height: 32px; border-radius: 7px; background: {{c.bg}}; color: {{c.ink}}; font-weight: 600">{{c.label}}</span>
+</sc-if>
+</td>
+</sc-for>
+<td class="num" style="font-size: 15px; font-weight: 600; color: {{r.ink}}">{{r.total}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; align-items: start">
+<section style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Contrôles</h2>
+<sc-for list="{{checks}}" as="k" hint-placeholder-count="2">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: {{k.bg}}">
+<span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #FFFFFF; color: {{k.ink}}; white-space: nowrap">{{k.tag}}</span>
+<span style="font-size: 13px; color: #2A3042; line-height: 1.45">{{k.text}}</span>
+</div>
+</sc-for>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<label for="cmt" style="font-size: 16px; font-weight: 600">Commentaire pour Ortal</label>
+<textarea id="cmt" placeholder="Une précision sur ce mois (astreinte, jour travaillé un samedi…)" style="min-height: 84px; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid #E2E5EE; font: inherit; font-size: 14px; color: #0D1222"></textarea>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #5B6478; padding-top: 4px; border-top: 1px solid #EEF0F6"><span>Novembre 2026</span><span><span style="color: #0F6B41; font-weight: 600">Validé</span> le 2 déc. · <span class="num">20</span> j facturables</span></div>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { vals: this.initial(), submitted: false };
+  }
+  initial() {
+    const n = {};
+    [1, 2, 3, 4, 7, 8, 9, 10, 14, 15, 16, 17, 18].forEach((d) => { n[d] = 1; });
+    n[11] = 0.5;
+    return { nordal: n, internal: { 11: 0.5 }, absence: { 24: 1 } };
+  }
+  info(d) {
+    const dow = new Date(2026, 11, d).getDay();
+    return { weekend: dow === 0 || dow === 6, holiday: d === 25, letter: ['D', 'L', 'M', 'M', 'J', 'V', 'S'][dow] };
+  }
+  fmt(x) { return String(x).replace('.', ','); }
+  renderVals() {
+    const { vals, submitted } = this.state;
+    const keys = ['nordal', 'internal', 'absence'];
+    const meta = {
+      nordal: { name: 'Nordal · S/4 FI-CO', sub: 'Facturable · 100 %', swatch: '#5868FF', fill: '#E8EBFF', ink: '#2F3CCB' },
+      internal: { name: 'Interne', sub: 'Formation, avant-vente', swatch: '#3FC7D4', fill: '#E3F8FA', ink: '#0B6A74' },
+      absence: { name: 'Absence', sub: 'Congés, indisponibilité', swatch: '#A99BD6', fill: '#F1EEF9', ink: '#5A4A86' }
+    };
+    const dayNums = Array.from({ length: 31 }, (_, i) => i + 1);
+    const tot = (d) => keys.reduce((s, k) => s + (vals[k][d] || 0), 0);
+    const working = dayNums.filter((d) => { const i = this.info(d); return !i.weekend && !i.holiday; });
+    const empty = working.filter((d) => tot(d) === 0);
+    const over = dayNums.filter((d) => tot(d) > 1);
+    const colBg = (d) => { const i = this.info(d); return i.holiday ? '#FFF6E8' : i.weekend ? '#F6F7FA' : 'transparent'; };
+    const cycle = (k, d) => () => {
+      const v = vals[k][d] || 0;
+      const next = v === 0 ? 1 : v === 1 ? 0.5 : 0;
+      const row = { ...vals[k] };
+      if (next === 0) delete row[d]; else row[d] = next;
+      this.setState({ vals: { ...vals, [k]: row } });
+    };
+    const rows = keys.map((k) => {
+      const m = meta[k];
+      const cells = dayNums.map((d) => {
+        const i = this.info(d);
+        const v = vals[k][d] || 0;
+        const open = !i.weekend && !i.holiday && !submitted;
+        const bad = v > 0 && over.includes(d);
+        return {
+          colBg: colBg(d),
+          isOpen: open,
+          isShown: !open && v > 0,
+          label: v === 1 ? '1' : v === 0.5 ? '½' : '',
+          bg: v > 0 ? m.fill : '#FFFFFF',
+          ink: m.ink,
+          border: v > 0 ? 'transparent' : '#E6E9F2',
+          ring: bad ? '0 0 0 2px #E5484D' : 'none',
+          aria: m.name + ', ' + d + ' décembre : ' + (v ? this.fmt(v) + ' jour' : 'vide'),
+          click: cycle(k, d)
+        };
+      });
+      const total = Object.values(vals[k]).reduce((s, x) => s + x, 0);
+      return { name: m.name, sub: m.sub, swatch: m.swatch, ink: m.ink, cells, total: this.fmt(total) };
+    });
+    const days = dayNums.map((d) => {
+      const i = this.info(d);
+      return { n: d, letter: i.letter, bg: colBg(d), ink: i.holiday ? '#8A4B00' : i.weekend ? '#646C82' : '#0D1222', title: i.holiday ? 'Noël, jour férié' : '' };
+    });
+    const sum = (k) => Object.values(vals[k]).reduce((s, x) => s + x, 0);
+    const checks = [];
+    over.forEach((d) => checks.push({ tag: 'Bloquant', bg: '#FDECEC', ink: '#A51E1E', text: 'Plus d\u2019une journée déclarée le ' + d + ' décembre. Corrige ce jour pour pouvoir soumettre.' }));
+    if (empty.length) checks.push({ tag: 'À vérifier', bg: '#FFF4E3', ink: '#8A4B00', text: empty.length + ' jour' + (empty.length > 1 ? 's' : '') + ' ouvré' + (empty.length > 1 ? 's' : '') + ' sans saisie : ' + empty.join(', ') + ' décembre. Tu peux soumettre quand même, Ortal le verra.' });
+    if (!checks.length) checks.push({ tag: 'OK', bg: '#E8F7EF', ink: '#0F6B41', text: 'Aucune alerte : chaque jour ouvré est renseigné et aucun jour ne dépasse 1.' });
+    const blocked = over.length > 0;
+    return {
+      days, rows, checks,
+      billable: this.fmt(sum('nordal')),
+      other: this.fmt(sum('internal') + sum('absence')),
+      emptyCount: String(empty.length),
+      emptyInk: empty.length ? '#B45309' : '#0F6B41',
+      editable: !submitted,
+      submitted,
+      blocked,
+      submitBg: blocked ? '#A7AEC6' : 'linear-gradient(180deg, #5868FF 0%, #4351F2 100%)',
+      statusLabel: submitted ? 'Soumis' : 'Brouillon',
+      statusBg: submitted ? '#EEEBFF' : '#EEF0F5',
+      statusInk: submitted ? '#4B2FC2' : '#4A5168',
+      prefill: () => {
+        const n = { ...vals.nordal };
+        working.forEach((d) => { if (tot(d) === 0) n[d] = 1; });
+        this.setState({ vals: { ...vals, nordal: n } });
+      },
+      submit: () => { if (!blocked) this.setState({ submitted: true }); },
+      reset: () => this.setState({ vals: this.initial(), submitted: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

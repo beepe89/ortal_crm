@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Activité, vue admin — Ortal CRM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5FA}
+a{color:#3A49E6;text-decoration:none}a:hover{color:#2733B8}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th,.t td{padding:12px 12px;border-bottom:1px solid #EEF0F6;text-align:left;vertical-align:middle;font-size:14px}
+.t thead th{font-size:12px;font-weight:500;color:#5B6478;background:#FAFBFD;border-bottom:1px solid #E6E9F2}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:none}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F4F5FA; font-family: Geist, system-ui, sans-serif; color: #0D1222">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="Sidebar" active="activity" role="admin" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 20px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 13px; color: #5B6478; font-weight: 500">Activité des consultants</span>
+<h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em">Décembre 2026</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #D9DDF0; background: #FFFFFF; color: #2A3042; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Exporter en XLSX</a>
+<a href="#" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: linear-gradient(180deg, #5868FF 0%, #4351F2 100%); color: #FFFFFF; font-size: 14px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 2px rgba(13,18,34,0.2), 0 6px 16px rgba(67,81,242,0.25)">Valider la sélection (2)</a>
+</div>
+</header>
+
+<div role="tablist" aria-label="Filtrer par statut" style="display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #E9EBF3; border-radius: 12px; align-self: flex-start">
+<button role="tab" aria-selected="true" style="border: none; border-radius: 9px; padding: 8px 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(13,18,34,0.1); font: inherit; font-size: 13px; font-weight: 600; color: #0D1222; cursor: pointer">Tous <span class="num" style="color: #5B6478">11</span></button>
+<button role="tab" aria-selected="false" style="border: none; border-radius: 9px; padding: 8px 14px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #3B4256; cursor: pointer">Non soumis <span class="num">8</span></button>
+<button role="tab" aria-selected="false" style="border: none; border-radius: 9px; padding: 8px 14px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #3B4256; cursor: pointer">Soumis <span class="num">2</span></button>
+<button role="tab" aria-selected="false" style="border: none; border-radius: 9px; padding: 8px 14px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #3B4256; cursor: pointer">Validés <span class="num">1</span></button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(13,18,34,0.04)">
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 720px">
+<thead>
+<tr>
+<th scope="col" style="width: 5%"><input type="checkbox" aria-label="Tout sélectionner" style="width: 16px; height: 16px"></th>
+<th scope="col" style="width: 25%">Consultant</th>
+<th scope="col" style="width: 14%">Statut</th>
+<th scope="col" style="width: 12%; text-align: right">Facturable</th>
+<th scope="col" style="width: 12%; text-align: right">Interne, abs.</th>
+<th scope="col" style="width: 22%">Contrôles</th>
+<th scope="col" style="width: 10%">Soumis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="background: #F6F7FF"><input type="checkbox" checked aria-label="Sélectionner Bob Leroy" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600; background: #F6F7FF"><div style="display: flex; flex-direction: column; gap: 2px"><span>Bob Leroy</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Pelletan · MM</span></div></th>
+<td style="background: #F6F7FF"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEEBFF; color: #4B2FC2">Soumis</span></td>
+<td class="num" style="text-align: right; background: #F6F7FF">20</td>
+<td class="num" style="text-align: right; background: #F6F7FF; color: #5B6478">2</td>
+<td style="background: #F6F7FF"><span style="font-size: 12px; color: #0F6B41; font-weight: 600">Aucune alerte</span></td>
+<td style="font-size: 13px; color: #5B6478; background: #F6F7FF">17 déc.</td>
+</tr>
+<tr>
+<td><input type="checkbox" checked aria-label="Sélectionner Chloé Dubois" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Chloé Dubois</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Vernay · SuccessFactors</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEEBFF; color: #4B2FC2">Soumis</span></td>
+<td class="num" style="text-align: right">18</td>
+<td class="num" style="text-align: right; color: #5B6478">4</td>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #FDECEC; color: #A51E1E">TJM consultant manquant</span></td>
+<td style="font-size: 13px; color: #5B6478">16 déc.</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Hugo Perrin" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Hugo Perrin</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Kerlan · SD</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E3F7EE; color: #0F6B41">Validé</span></td>
+<td class="num" style="text-align: right">21</td>
+<td class="num" style="text-align: right; color: #5B6478">1</td>
+<td><span style="font-size: 12px; color: #0F6B41; font-weight: 600">Aucune alerte</span></td>
+<td style="font-size: 13px; color: #5B6478">15 déc.</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Alice Martin" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Alice Martin</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Nordal · FI-CO</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF0F5; color: #4A5168">Brouillon</span></td>
+<td class="num" style="text-align: right">13,5</td>
+<td class="num" style="text-align: right; color: #5B6478">1,5</td>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #FFF4E3; color: #8A4B00">7 jours vides</span></td>
+<td style="font-size: 13px; color: #8A92A6">—</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Léa Fontaine" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Léa Fontaine</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Vernay · SD</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF0F5; color: #4A5168">Brouillon</span></td>
+<td class="num" style="text-align: right">16,5</td>
+<td class="num" style="text-align: right; color: #5B6478">0</td>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #FFF4E3; color: #8A4B00">Samedi 12 facturé</span></td>
+<td style="font-size: 13px; color: #8A92A6">—</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Karim Benali" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Karim Benali</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Nordal · PP · 50 %</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEF0F5; color: #4A5168">Brouillon</span></td>
+<td class="num" style="text-align: right">9</td>
+<td class="num" style="text-align: right; color: #5B6478">0</td>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #FFF4E3; color: #8A4B00">5 jours vides</span></td>
+<td style="font-size: 13px; color: #8A92A6">—</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Inès Garnier" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Inès Garnier</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Pelletan · EWM</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FFFFFF; border: 1px dashed #C4C9D8; color: #5B6478; white-space: nowrap">Pas commencé</span></td>
+<td class="num" style="text-align: right; color: #8A92A6">—</td>
+<td class="num" style="text-align: right; color: #8A92A6">—</td>
+<td><span style="font-size: 12px; color: #5B6478">Relancée le 23 déc.</span></td>
+<td style="font-size: 13px; color: #8A92A6">—</td>
+</tr>
+<tr>
+<td><input type="checkbox" aria-label="Sélectionner Marc Olivier" style="width: 16px; height: 16px"></td>
+<th scope="row" style="font-weight: 600"><div style="display: flex; flex-direction: column; gap: 2px"><span>Marc Olivier</span><span style="font-size: 12px; font-weight: 400; color: #5B6478">Kerlan · BTP · salarié</span></div></th>
+<td><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FFFFFF; border: 1px dashed #C4C9D8; color: #5B6478; white-space: nowrap">Pas commencé</span></td>
+<td class="num" style="text-align: right; color: #8A92A6">—</td>
+<td class="num" style="text-align: right; color: #8A92A6">—</td>
+<td><span style="font-size: 12px; color: #5B6478">Relancé le 23 déc.</span></td>
+<td style="font-size: 13px; color: #8A92A6">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 16px; border-top: 1px solid #EEF0F6; font-size: 13px; color: #5B6478; display: flex; justify-content: space-between"><span>8 sur 11 consultants</span><a href="#" style="font-weight: 600">Afficher les 3 autres</a></div>
+</section>
+
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section style="background: #FFFFFF; border: 1px solid #E2E5EE; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(13,18,34,0.06)">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Bob Leroy</h2><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #EEEBFF; color: #4B2FC2">Soumis le 17 déc.</span></div>
+<div aria-label="Aperçu du mois : 20 jours facturables, 2 jours d'absence" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<span style="font-size: 10px; color: #5B6478; text-align: center">L</span><span style="font-size: 10px; color: #5B6478; text-align: center">M</span><span style="font-size: 10px; color: #5B6478; text-align: center">M</span><span style="font-size: 10px; color: #5B6478; text-align: center">J</span><span style="font-size: 10px; color: #5B6478; text-align: center">V</span><span style="font-size: 10px; color: #5B6478; text-align: center">S</span><span style="font-size: 10px; color: #5B6478; text-align: center">D</span>
+<sc-for list="{{cal}}" as="c" hint-placeholder-count="35">
+<span class="num" style="height: 26px; border-radius: 6px; background: {{c.bg}}; color: {{c.ink}}; font-size: 11px; display: flex; align-items: center; justify-content: center">{{c.n}}</span>
+</sc-for>
+</div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #5B6478"><span><span class="num" style="color: #2F3CCB; font-weight: 600">20</span> facturables</span><span><span class="num" style="font-weight: 600; color: #5A4A86">2</span> absence</span><span><span class="num" style="font-weight: 600">0</span> vide</span></div>
+<label for="motif" style="font-size: 13px; font-weight: 600; color: #3B4256">Motif, si tu le renvoies</label>
+<textarea id="motif" placeholder="Ex. : le 22 décembre manque" style="min-height: 64px; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid #E2E5EE; font: inherit; font-size: 14px"></textarea>
+<div style="display: flex; gap: 10px">
+<button style="flex: 1; height: 40px; border-radius: 10px; border: none; background: linear-gradient(180deg, #23A86B 0%, #168A55 100%); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 12px rgba(22,138,85,0.25)">Valider</button>
+<button style="flex: 1; height: 40px; border-radius: 10px; border: 1px solid #F2C9C9; background: #FFFFFF; color: #A51E1E; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Renvoyer</button>
+</div>
+</section>
+
+<section style="background: #0D1222; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; color: #FFFFFF">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Relances automatiques</h2>
+<sc-for list="{{reminders}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; gap: 12px; align-items: flex-start">
+<span aria-hidden="true" style="width: 10px; height: 10px; margin-top: 5px; border-radius: 999px; flex: 0 0 10px; background: {{r.dot}}; box-shadow: 0 0 0 4px {{r.halo}}"></span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{r.when}}</span><span style="font-size: 13px; color: #B9C0D6">{{r.what}}</span></div>
+</div>
+</sc-for>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const cal = [];
+    for (let i = 0; i < 1; i++) cal.push({ n: '', bg: 'transparent', ink: '#5B6478' });
+    for (let d = 1; d <= 31; d++) {
+      const dow = new Date(2026, 11, d).getDay();
+      const we = dow === 0 || dow === 6;
+      const hol = d === 25;
+      const abs = d === 24 || d === 31;
+      cal.push({
+        n: String(d),
+        bg: hol ? '#FFF1DC' : we ? '#F3F4F8' : abs ? '#F1EEF9' : '#E8EBFF',
+        ink: hol ? '#8A4B00' : we ? '#646C82' : abs ? '#5A4A86' : '#2F3CCB'
+      });
+    }
+    return {
+      cal,
+      reminders: [
+        { when: 'Mer. 23 déc. · M−5', what: '8 consultants · mail avec leur pré-remplissage', dot: '#8FE3EC', halo: 'rgba(143,227,236,0.18)' },
+        { when: 'Mar. 29 déc. · M−2', what: 'Ceux qui n\u2019ont toujours pas soumis', dot: '#5B6478', halo: 'rgba(91,100,120,0.25)' },
+        { when: 'Lun. 4 janv. · M+1', what: 'Rappel de retard', dot: '#5B6478', halo: 'rgba(91,100,120,0.25)' },
+        { when: 'Mer. 6 janv. · M+3', what: 'Liste des manquants envoyée à l\u2019admin', dot: '#5B6478', halo: 'rgba(91,100,120,0.25)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
