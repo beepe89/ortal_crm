@@ -19,10 +19,59 @@ const ACCOUNTS = {
   consultant: { email: process.env.CONSULTANT_EMAIL ?? "alice@ortal.fr", password: process.env.CONSULTANT_PASSWORD ?? "alice1234" },
 };
 
-/** Pages à capturer : nom du fichier (= nom de l'écran de référence), compte, chemin. */
-const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string }[] = [
+function prevMonth(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+}
+
+/** Opens the seed consultant's profile (Alice Martin) from the profiles list. */
+async function aliceProfile(page: Page): Promise<string> {
+  await page.goto(`${BASE_URL}/profiles`);
+  const href = await page.locator('main a[href^="/profiles/"]', { hasText: "Alice Martin" }).first().getAttribute("href");
+  if (!href) throw new Error("Alice Martin introuvable dans la liste des profils (seed ?)");
+  return href;
+}
+
+/**
+ * Pages to capture: file name (= name of the reference screen in docs/design/screens), account, and
+ * either a fixed path or a function that finds it from the seed data.
+ */
+const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: string | ((page: Page) => Promise<string>); fullPage?: boolean }[] = [
+  { name: "dashboard", as: "admin", path: "/dashboard" },
+  { name: "dashboard-consultant", as: "consultant", path: "/dashboard" },
   { name: "activity", as: "consultant", path: `/activity/${MONTH}` },
   { name: "activity-admin", as: "admin", path: `/activity?month=${MONTH}` },
+  { name: "consultant-profile", as: "admin", path: aliceProfile },
+  {
+    name: "cv-import",
+    as: "admin",
+    path: async (page) => {
+      await page.goto(`${BASE_URL}${await aliceProfile(page)}`);
+      const href = await page.locator("a", { hasText: "Vérifier les changements" }).first().getAttribute("href");
+      if (!href) throw new Error("Aucun import de CV en attente pour Alice Martin (seed ?)");
+      return href;
+    },
+  },
+  { name: "signals", as: "admin", path: "/signals" },
+  // previous month: the current one has no validated days yet
+  { name: "finance", as: "admin", path: `/finance?month=${prevMonth(MONTH)}` },
+  {
+    name: "opportunity",
+    as: "admin",
+    path: async (page) => {
+      await page.goto(`${BASE_URL}/opportunities`);
+      const href = await page.locator('main a[href^="/opportunities/"]').filter({ hasNotText: /Nouvelle/ }).first().getAttribute("href");
+      if (!href) throw new Error("Aucune opportunité (seed ?)");
+      return href;
+    },
+  },
+  // pages restyled with tokens.css in WO-006 (no reference screen of their own)
+  { name: "list-accounts", as: "admin", path: "/accounts" },
+  { name: "list-opportunities", as: "admin", path: "/opportunities" },
+  { name: "list-missions", as: "admin", path: "/missions" },
+  { name: "list-profiles", as: "admin", path: "/profiles" },
+  { name: "admin-users", as: "admin", path: "/admin/users" },
+  { name: "login", as: "anonymous", path: "/login" },
 ];
 
 async function login(browser: Browser, who: keyof typeof ACCOUNTS): Promise<Page> {
@@ -43,14 +92,18 @@ async function main() {
   const browser = await chromium.launch();
   const sessions = new Map<string, Page>();
   try {
-    for (const p of PAGES) {
-      const page = sessions.get(p.as) ?? (await login(browser, p.as));
+    const only = process.argv.slice(2);
+    for (const p of PAGES.filter((x) => !only.length || only.includes(x.name))) {
+      const page =
+        sessions.get(p.as) ??
+        (p.as === "anonymous" ? await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }) : await login(browser, p.as));
       sessions.set(p.as, page);
-      await page.goto(`${BASE_URL}${p.path}`, { waitUntil: "networkidle" });
+      const path = typeof p.path === "string" ? p.path : await p.path(page);
+      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       const file = `screenshots/${p.name}.png`;
-      await page.screenshot({ path: file });
-      console.log(`${file}  ←  ${p.path} (${ACCOUNTS[p.as].email})`);
+      await page.screenshot({ fullPage: !!p.fullPage, path: file });
+      console.log(`${file}  ←  ${path} (${p.as === "anonymous" ? "sans session" : ACCOUNTS[p.as].email})`);
     }
   } finally {
     await browser.close();

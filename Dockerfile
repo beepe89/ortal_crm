@@ -11,6 +11,20 @@ RUN npm ci --no-audit --no-fund && npx prisma generate
 FROM deps AS seed
 COPY tsconfig.json ./
 COPY lib ./lib
+COPY tests/fixtures ./tests/fixtures
+# uploads volume shared with the app (written as uid 1001, like the app)
+RUN mkdir -p /app/var/uploads && chown -R 1001:1001 /app/var
+
+# Worker: scheduled jobs (reminders, compliance, cleanup) run with tsx, outside the Next.js process
+FROM deps AS worker
+ENV HOME=/tmp
+COPY tsconfig.json ./
+COPY lib ./lib
+COPY worker ./worker
+COPY tests/fixtures ./tests/fixtures
+RUN mkdir -p /app/var/uploads /app/var/mail && chown -R 1001:1001 /app/var
+USER 1001
+CMD ["npx", "tsx", "worker/index.ts"]
 
 FROM base AS builder
 RUN apk add --no-cache libc6-compat openssl
@@ -35,6 +49,11 @@ COPY --from=deps /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=deps /app/node_modules/@prisma ./node_modules/@prisma
 COPY --from=deps /app/prisma ./prisma
 COPY --chmod=755 docker-entrypoint.sh ./
+# fixtures of the fake providers (LLM, company directory), used when no API key is configured
+COPY --from=builder /app/tests/fixtures ./tests/fixtures
+# pdf-parse loads its bundled pdf.js with a computed path that output tracing cannot see
+COPY --from=deps /app/node_modules/pdf-parse ./node_modules/pdf-parse
+RUN mkdir -p /app/var/uploads /app/var/mail && chown -R nextjs:nodejs /app/var
 USER nextjs
 EXPOSE 3000
 CMD ["./docker-entrypoint.sh"]

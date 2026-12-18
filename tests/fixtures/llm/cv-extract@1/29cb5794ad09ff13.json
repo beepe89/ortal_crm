@@ -1,0 +1,19 @@
+{
+  "fullName": "Camille Rousseau",
+  "title": { "value": "Consultante SAP SD / MM confirmée", "evidence": "Consultante SAP SD / MM confirmée" },
+  "location": { "value": "Nantes", "evidence": "Nantes · camille.rousseau@example.test" },
+  "summary": null,
+  "experiences": [
+    { "title": "Consultante SD, déploiement S/4HANA", "client": "Distribution Océane", "startDate": "2023-06", "endDate": null, "description": "Paramétrage ventes et facturation, reprise des données clients.", "evidence": "Distribution Océane — Consultante SD, déploiement S/4HANA — 2023-06 à aujourd'hui" },
+    { "title": "Consultante MM", "client": "Industries du Ponant", "startDate": "2020-01", "endDate": "2023-05", "description": "Achats et gestion des stocks, migration des fiches articles.", "evidence": "Industries du Ponant — Consultante MM — 2020-01 à 2023-05" }
+  ],
+  "certifications": [
+    { "name": "SAP Certified Application Associate – Sales in SAP S/4HANA", "issuer": "SAP", "year": 2022, "evidence": "SAP Certified Application Associate – Sales in SAP S/4HANA (2022)" }
+  ],
+  "skills": [
+    { "name": "SAP SD", "years": 6, "evidence": "SAP SD (6 ans)" },
+    { "name": "SAP MM", "years": 4, "evidence": "SAP MM (4 ans)" },
+    { "name": "SAP Fiori", "years": null, "evidence": "SAP Fiori" },
+    { "name": "ABAP", "years": 1, "evidence": "ABAP (notions)" }
+  ]
+}

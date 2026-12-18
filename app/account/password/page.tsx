@@ -17,7 +17,7 @@ export default async function ChangePasswordPage({
 
   return (
     <div className="login-wrap">
-      <div className="panel">
+      <div className="card">
         <h1>Changer mon mot de passe</h1>
         {user.mustChangePassword ? (
           <p className="muted">

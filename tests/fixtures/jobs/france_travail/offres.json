@@ -1,0 +1,205 @@
+{
+ "resultats": [
+  {
+   "id": "203VRN1",
+   "intitule": "Consultant SAP FI-CO (H/F)",
+   "entreprise": {
+    "nom": "GROUPE VERNAY"
+   },
+   "lieuTravail": {
+    "libelle": "69 - LYON 03",
+    "commune": "69383"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-12T08:14:00.000Z",
+   "description": "Rejoignez la DSI du Groupe Vernay. Dans le cadre de notre migration vers S/4HANA, nous recrutons un consultant SAP FI-CO. Solide expérience FI-CO, notions SD appréciées. Prise de poste dès janvier 2027. Télétravail partiel possible (2 jours par semaine). Profil confirmé, 5 ans d'expérience minimum.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203VRN1"
+   },
+   "dateActualisation": "2026-12-12T08:14:00.000Z"
+  },
+  {
+   "id": "203VRN2",
+   "intitule": "Key user SAP SD (H/F)",
+   "entreprise": {
+    "nom": "GROUPE VERNAY"
+   },
+   "lieuTravail": {
+    "libelle": "69 - VILLEURBANNE",
+    "commune": "69266"
+   },
+   "typeContrat": "CDD",
+   "typeContratLibelle": "CDD - 12 Mois",
+   "dateCreation": "2026-12-17T09:02:00.000Z",
+   "description": "Au sein de la direction commerciale du Groupe Vernay, vous serez key user SAP SD pendant le projet de migration S/4HANA. Vous assurez les tests et la formation des utilisateurs. CDD de 12 mois, démarrage janvier 2027.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203VRN2"
+   },
+   "dateActualisation": "2026-12-17T09:02:00.000Z"
+  },
+  {
+   "id": "203PLT1",
+   "intitule": "Chef de projet SAP (H/F)",
+   "entreprise": {
+    "nom": "LABORATOIRES PELLETAN"
+   },
+   "lieuTravail": {
+    "libelle": "37 - TOURS",
+    "commune": "37261"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-17T07:40:00.000Z",
+   "description": "Les Laboratoires Pelletan renforcent leur DSI. Vous pilotez le rollout de notre template SAP S/4HANA sur deux nouveaux sites de production (modules PP et MM). Poste senior, 8 ans d'expérience en gestion de projet SAP. Démarrage février 2027.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203PLT1"
+   },
+   "dateActualisation": "2026-12-17T07:40:00.000Z"
+  },
+  {
+   "id": "203KRN1",
+   "intitule": "Consultant SAP CCM (H/F)",
+   "entreprise": {
+    "nom": "KERANIS CONSEIL"
+   },
+   "lieuTravail": {
+    "libelle": "75 - PARIS 09",
+    "commune": "75109"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-16T15:20:00.000Z",
+   "description": "Kéranis Conseil, ESN spécialisée SAP, recherche pour le compte de notre client Laboratoires Orsel un consultant SAP CCM (Customer Communication Management) pour un projet de refonte des éditiques. Confirmé, 4 ans d'expérience. Démarrage ASAP.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203KRN1"
+   },
+   "dateActualisation": "2026-12-16T15:20:00.000Z"
+  },
+  {
+   "id": "203VDO1",
+   "intitule": "Responsable applicatif SAP (H/F)",
+   "entreprise": {
+    "nom": "COOPERATIVE VAL D'OR"
+   },
+   "lieuTravail": {
+    "libelle": "51 - REIMS",
+    "commune": "51454"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-14T10:05:00.000Z",
+   "description": "La Coopérative Val d'Or recrute son responsable applicatif SAP. Vous assurez le run et la maintenance (TMA) de notre ERP SAP ECC (modules FI et MM) et préparez la future montée de version. Profil confirmé.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203VDO1"
+   },
+   "dateActualisation": "2026-12-14T10:05:00.000Z"
+  },
+  {
+   "id": "203RTC1",
+   "intitule": "Consultant SAP MM confirmé (H/F)",
+   "entreprise": {
+    "nom": "RETAILCO"
+   },
+   "lieuTravail": {
+    "libelle": "59 - LILLE",
+    "commune": "59350"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-15T11:30:00.000Z",
+   "description": "RetailCo recrute pour sa DSI un consultant SAP MM confirmé pour accompagner la migration S/4HANA des achats. 5 ans d'expérience sur MM, la connaissance de SD est un plus. Démarrage mars 2027, télétravail partiel.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203RTC1"
+   },
+   "dateActualisation": "2026-12-15T11:30:00.000Z"
+  },
+  {
+   "id": "203JAV1",
+   "intitule": "Développeur Java (H/F)",
+   "entreprise": {
+    "nom": "NUMERIA SOLUTIONS"
+   },
+   "lieuTravail": {
+    "libelle": "33 - BORDEAUX",
+    "commune": "33063"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-16T08:00:00.000Z",
+   "description": "Développement d'applications Java Spring Boot, microservices, Kubernetes. 3 ans d'expérience.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203JAV1"
+   },
+   "dateActualisation": "2026-12-16T08:00:00.000Z"
+  },
+  {
+   "id": "203CPT1",
+   "intitule": "Comptable fournisseurs (H/F)",
+   "entreprise": {
+    "nom": "TRANSPORTS MAREUIL"
+   },
+   "lieuTravail": {
+    "libelle": "44 - NANTES",
+    "commune": "44109"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-15T09:00:00.000Z",
+   "description": "Vous gérez la saisie et le règlement des factures fournisseurs. La connaissance de SAP est appréciée. BTS comptabilité.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203CPT1"
+   },
+   "dateActualisation": "2026-12-15T09:00:00.000Z"
+  },
+  {
+   "id": "203SFC1",
+   "intitule": "Administrateur Salesforce (H/F)",
+   "entreprise": {
+    "nom": "AGENCE HORIZON"
+   },
+   "lieuTravail": {
+    "libelle": "13 - MARSEILLE 02",
+    "commune": "13202"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-13T14:00:00.000Z",
+   "description": "Administration de Salesforce Sales Cloud, automatisations Flow, reporting. 2 ans d'expérience.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203SFC1"
+   },
+   "dateActualisation": "2026-12-13T14:00:00.000Z"
+  },
+  {
+   "id": "203TEC1",
+   "intitule": "Technicien de maintenance (H/F)",
+   "entreprise": {
+    "nom": "SDIS DU RHONE"
+   },
+   "lieuTravail": {
+    "libelle": "69 - LYON 07",
+    "commune": "69387"
+   },
+   "typeContrat": "CDI",
+   "typeContratLibelle": "Contrat à durée indéterminée",
+   "dateCreation": "2026-12-11T09:00:00.000Z",
+   "description": "Maintenance des véhicules et équipements des sapeurs-pompiers. CAP mécanique.",
+   "origineOffre": {
+    "origine": "1",
+    "urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/203TEC1"
+   },
+   "dateActualisation": "2026-12-11T09:00:00.000Z"
+  }
+ ],
+ "filtresPossibles": []
+}

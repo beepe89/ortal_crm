@@ -1,6 +1,12 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { prefill } from "../lib/activity";
 import { monthOf, shiftMonth } from "../lib/calendar";
+import { readFileSync } from "node:fs";
+import { saveFile } from "../lib/files";
+import { vigilanceExpiry } from "../lib/compliance";
+import { CV_MIMES, runImport } from "../lib/profile-import";
+import { runMarketWatch } from "../lib/market/pipeline";
+import { runJob } from "../lib/jobs/run";
 import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
@@ -90,7 +96,7 @@ async function main() {
         title,
         seniority,
         location,
-        dailyRate,
+        targetRate: dailyRate,
         skills: {
           create: Object.entries(skillLevels).map(([skillName, level]) => ({
             skillId: skillId(skillName),
@@ -176,6 +182,7 @@ async function main() {
   // Staffings démarrés le mois précédent : un compte rendu validé (mois passé) et un brouillon (mois courant).
   const currentMonth = monthOf(today());
   const previousMonth = shiftMonth(currentMonth, -1);
+  const twoMonthsAgo = shiftMonth(currentMonth, -2);
 
   const mission = await prisma.mission.create({
     data: {
@@ -184,14 +191,14 @@ async function main() {
       contacts: { create: [{ contactId: contact("Morel"), role: "CLIENT_PM" }] },
       description: "Phase de cadrage et chiffrage.",
       status: "ACTIVE",
-      startDate: previousMonth,
+      startDate: twoMonthsAgo,
       budget: 120000,
       managerId: admin.id,
       opportunityId: opp.id,
       staffings: {
         create: [
-          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: previousMonth, dailyRate: 900 },
-          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: previousMonth, dailyRate: 750 },
+          { consultantId: c1.id, role: "Cheffe de projet", allocation: 60, startDate: twoMonthsAgo, sellRate: 900, consultantRate: 720 },
+          { consultantId: c2.id, role: "Expert MM", allocation: 100, startDate: twoMonthsAgo, sellRate: 750, consultantRate: 600 },
         ],
       },
     },
@@ -200,12 +207,13 @@ async function main() {
   const staffings = await prisma.staffing.findMany({ where: { missionId: mission.id } });
   for (const c of [c1, c2]) {
     const own = staffings.filter((st) => st.consultantId === c.id);
-    // mois précédent : pré-rempli puis validé par l'admin
-    const past = prefill(previousMonth, own, []).entries;
+    // two previous months: pre-filled then validated by the admin (finance history, WO-005)
+    for (const m of [twoMonthsAgo, previousMonth]) {
+    const past = prefill(m, own, []).entries;
     await prisma.activityReport.create({
       data: {
         consultantId: c.id,
-        month: previousMonth,
+        month: m,
         status: "VALIDATED",
         submittedAt: new Date(),
         submittedById: c.userId,
@@ -214,6 +222,7 @@ async function main() {
         entries: { create: past.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
       },
     });
+    }
     // mois courant : brouillon avec la première semaine ouvrée remplie
     const firstWeek = prefill(currentMonth, own, []).entries.slice(0, 5);
     await prisma.activityReport.create({
@@ -224,6 +233,137 @@ async function main() {
         entries: { create: firstWeek.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
       },
     });
+  }
+
+  // ---------------------------------------------------------------- WO-002: contracts, suppliers, compliance, CV import
+  await prisma.consultant.update({ where: { id: c3.id }, data: { contractType: "EMPLOYEE", dailyCost: 380 } });
+
+  // ---------------------------------------------------------------- WO-005: a fixed-price mission with three milestones
+  if (!(await prisma.mission.findFirst({ where: { billingType: "FIXED_PRICE" } }))) {
+    const mutuelle = await ensureAccount("Mutuelle Horizon", { status: "CLIENT", sector: "Assurance", city: "Nantes", ownerId: commercial.id });
+    const fp = await prisma.mission.create({
+      data: {
+        title: "Déploiement SuccessFactors — forfait",
+        accountId: mutuelle.id,
+        status: "ACTIVE",
+        billingType: "FIXED_PRICE",
+        fixedAmount: 24000,
+        startDate: twoMonthsAgo,
+        endDate: new Date(shiftMonth(currentMonth, 0).getTime() - 86_400_000),
+        managerId: admin.id,
+        staffings: { create: [{ consultantId: c3.id, role: "Consultante SuccessFactors", allocation: 100, startDate: twoMonthsAgo, endDate: new Date(currentMonth.getTime() - 86_400_000) }] },
+        milestones: {
+          create: [
+            { label: "Cadrage validé", amount: 8000, dueDate: new Date(twoMonthsAgo.getTime() + 27 * 86_400_000), status: "INVOICED" },
+            { label: "Paramétrage livré", amount: 8000, dueDate: new Date(previousMonth.getTime() + 27 * 86_400_000), status: "INVOICED" },
+            { label: "Recette et bascule", amount: 8000, dueDate: new Date(currentMonth.getTime() + 20 * 86_400_000), status: "PLANNED" },
+          ],
+        },
+      },
+      include: { staffings: true },
+    });
+    for (const m of [twoMonthsAgo, previousMonth]) {
+      const days = prefill(m, fp.staffings, []).entries;
+      await prisma.activityReport.upsert({
+        where: { consultantId_month: { consultantId: c3.id, month: m } },
+        create: {
+          consultantId: c3.id, month: m, status: "VALIDATED", submittedAt: new Date(), submittedById: c3.userId, validatedAt: new Date(), validatedById: admin.id,
+          entries: { create: days.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
+        },
+        update: {},
+      });
+    }
+  }
+  const aliasOf: [string, string][] = [
+    ["sap sd", "S/4HANA SD (ventes)"],
+    ["s/4hana sales", "S/4HANA SD (ventes)"],
+    ["sap mm", "S/4HANA MM (achats)"],
+    ["sap pp", "S/4HANA PP (production)"],
+    ["sap fi", "S/4HANA Finance (FI)"],
+    ["sap fi-co", "S/4HANA Finance (FI)"],
+    ["sap fiori", "SAP Fiori / UX"],
+  ];
+  for (const [alias, name] of aliasOf) {
+    await prisma.skillAlias.upsert({ where: { alias }, create: { alias, skillId: skillId(name) }, update: {} });
+  }
+  const t = today();
+  const plusDays = (n: number) => new Date(t.getTime() + n * 86_400_000);
+  const plusMonths = (n: number) => new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + n, t.getUTCDate()));
+  // a tiny placeholder PDF stands for the scanned documents of the demo
+  const placeholderPdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+  const suppliers = [
+    {
+      consultantId: c1.id, companyName: "AM CONSEIL", legalForm: "SASU", siren: "912345674", siret: "91234567400017",
+      vatNumber: "FR00912345674", address: "12 rue des Canuts (fictive), 69004 Lyon", paymentTermsDays: 45,
+      contractStart: plusMonths(-9), contractEnd: plusMonths(3), sirenVerifiedAt: new Date(),
+      docs: [
+        { type: "URSSAF_VIGILANCE" as const, issuedAt: plusMonths(-3), verified: true },
+        { type: "REGISTRATION_PROOF" as const, issuedAt: plusMonths(-3), expiresAt: null },
+        { type: "RC_PRO_INSURANCE" as const, issuedAt: plusMonths(-11), expiresAt: plusDays(25) },
+        { type: "FRAMEWORK_CONTRACT" as const, issuedAt: plusMonths(-9), expiresAt: plusMonths(3) },
+      ],
+    },
+    {
+      consultantId: c2.id, companyName: "BD SAP SERVICES", legalForm: "EURL", siren: "923456781", siret: "92345678100012",
+      vatNumber: null, address: "8 place Imaginaire, 69003 Lyon", paymentTermsDays: 30,
+      contractStart: plusMonths(-14), contractEnd: null, sirenVerifiedAt: null,
+      docs: [
+        { type: "URSSAF_VIGILANCE" as const, issuedAt: plusMonths(-7), verified: false },
+        { type: "RC_PRO_INSURANCE" as const, issuedAt: plusMonths(-2), expiresAt: plusMonths(10) },
+      ],
+    },
+  ];
+  for (const { docs, ...sp } of suppliers) {
+    const supplier = await prisma.supplierProfile.upsert({ where: { consultantId: sp.consultantId }, create: sp, update: {} });
+    if ((await prisma.complianceDocument.count({ where: { supplierId: supplier.id } })) > 0) continue;
+    for (const d of docs) {
+      const file = await saveFile(placeholderPdf, { originalName: `${d.type.toLowerCase()}.pdf`, mime: "application/pdf", uploadedById: admin.id });
+      await prisma.complianceDocument.create({
+        data: {
+          supplierId: supplier.id, type: d.type, issuedAt: d.issuedAt, fileId: file.id,
+          expiresAt: d.type === "URSSAF_VIGILANCE" ? vigilanceExpiry(d.issuedAt) : (d as { expiresAt?: Date | null }).expiresAt ?? null,
+          verifiedById: (d as { verified?: boolean }).verified ? admin.id : null,
+          verifiedAt: (d as { verified?: boolean }).verified ? new Date() : null,
+        },
+      });
+    }
+  }
+  // Alice's LinkedIn export, read (fake LLM without a key) and waiting for review
+  if ((await prisma.profileImport.count({ where: { consultantId: c1.id } })) === 0) {
+    await runImport({
+      bytes: readFileSync("tests/fixtures/cv/alice-martin-linkedin.pdf"),
+      fileName: "Profile.pdf",
+      mime: CV_MIMES.pdf,
+      consultantId: c1.id,
+      userId: admin.id,
+    });
+  }
+
+  // ---------------------------------------------------------------- WO-004: market watch
+  if ((await prisma.watchQuery.count()) === 0) {
+    await prisma.watchQuery.createMany({
+      data: [
+        { label: "SAP S/4HANA", keywords: "SAP S/4HANA", contractTypes: [] },
+        { label: "SAP SD / MM / PP", keywords: "SAP SD MM PP", contractTypes: [] },
+        { label: "SAP FI CO", keywords: "SAP FI CO", contractTypes: [] },
+        { label: "SAP SuccessFactors", keywords: "SAP SuccessFactors", contractTypes: [] },
+        { label: "SAP CCM", keywords: "SAP CCM", contractTypes: ["CDI", "Mission / freelance"] },
+      ],
+    });
+  }
+  // one run over the job fixtures: demo data stays fictional and offline (fake sources, directory and LLM)
+  if ((await prisma.marketSignal.count()) === 0) {
+    const saved = { lookup: process.env.COMPANY_LOOKUP, llm: process.env.LLM_PROVIDER };
+    process.env.COMPANY_LOOKUP = "fake";
+    process.env.LLM_PROVIDER = "fake";
+    const sources = (await import("../lib/market/sources")).SOURCES.map((s) => ({ ...s, mode: () => "fake" as const }));
+    const run = await runJob("market_watch", (now) => runMarketWatch(now, { sources }), { trigger: "manual" });
+    const stats = run.stats;
+    for (const [k, v] of [["COMPANY_LOOKUP", saved.lookup], ["LLM_PROVIDER", saved.llm]] as const) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    console.log("Market watch:", stats);
   }
 
   console.log("Seed OK:", {

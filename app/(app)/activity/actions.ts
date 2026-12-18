@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { formatMonth } from "@/lib/calendar";
 import { canDo, NEXT_STATUS } from "@/lib/activity";
+import { notifyRejection } from "@/lib/jobs/reminders";
 
 const back = (month: string, error?: string): never =>
   redirect(`/activity?month=${month}${error ? `&error=${encodeURIComponent(error)}` : ""}`);
@@ -49,6 +50,8 @@ export async function rejectReportAction(fd: FormData) {
     });
     await audit(user.id, "activity.reject", { type: "ActivityReport", id: report.id }, { month, reason }, tx);
   });
+  // F2: the consultant receives the reason by email (same channel and Notification log as reminders)
+  await notifyRejection({ id: report.id, month: report.month, consultantId: report.consultantId, rejectionReason: reason });
   revalidatePath("/activity");
   back(month);
 }

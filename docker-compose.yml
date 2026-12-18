@@ -28,9 +28,75 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       # Incentives masqués par défaut (règles de calcul à définir) : true pour les réactiver
       FEATURE_INCENTIVES: ${FEATURE_INCENTIVES:-false}
+      # Uploaded files (CVs, compliance documents), on a private volume
+      UPLOAD_DIR: /app/var/uploads
+      # LLM (CV import): without a key the fake provider answers from fixtures
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      COMPANY_LOOKUP: ${COMPANY_LOOKUP:-}
+      # Notifications (F2): SMTP if set, else .eml files in MAIL_DIR
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Ortal CRM <no-reply@localhost>}
+      MAIL_DIR: /app/var/mail
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
+      REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
+      # Market watch (F5): job sources; without keys, fixtures are used (demo mode)
+      FRANCE_TRAVAIL_CLIENT_ID: ${FRANCE_TRAVAIL_CLIENT_ID:-}
+      FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
+    volumes:
+      - ortal-uploads:/app/var/uploads
+      - ortal-mail:/app/var/mail
     ports:
       # 127.0.0.1 par défaut : derrière un reverse proxy. APP_BIND=0.0.0.0 pour exposer directement.
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
+
+  # Scheduled jobs (07:00 reminders, 07:30 compliance, 02:00 cleanup, Europe/Paris)
+  worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://ortal:${POSTGRES_PASSWORD:-ortal}@db:5432/ortal_crm?schema=public
+      UPLOAD_DIR: /app/var/uploads
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      COMPANY_LOOKUP: ${COMPANY_LOOKUP:-}
+      # Notifications (F2): SMTP if set, else .eml files in MAIL_DIR
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Ortal CRM <no-reply@localhost>}
+      MAIL_DIR: /app/var/mail
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
+      REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
+      # Market watch (F5): job sources; without keys, fixtures are used (demo mode)
+      FRANCE_TRAVAIL_CLIENT_ID: ${FRANCE_TRAVAIL_CLIENT_ID:-}
+      FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
+    volumes:
+      - ortal-uploads:/app/var/uploads
+      - ortal-mail:/app/var/mail
 
   # Données de démo, à lancer une seule fois : docker compose --profile seed run --rm seed
   seed:
@@ -44,7 +110,14 @@ services:
     environment:
       DATABASE_URL: postgresql://ortal:${POSTGRES_PASSWORD:-ortal}@db:5432/ortal_crm?schema=public
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET requis dans .env}
+      UPLOAD_DIR: /app/var/uploads
+      HOME: /tmp
     command: sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
+    user: "1001:1001"
+    volumes:
+      - ortal-uploads:/app/var/uploads
 
 volumes:
   ortal-db-data:
+  ortal-uploads:
+  ortal-mail:

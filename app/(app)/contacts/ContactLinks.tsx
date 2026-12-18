@@ -31,9 +31,9 @@ export async function ContactLinks({
     : [];
 
   return (
-    <div className="panel">
+    <div className="card">
       <h2>Contacts chez {account.name}</h2>
-      <table>
+      <table className="table">
         <thead><tr><th>Contact</th><th>Rôle</th><th>Coordonnées</th>{canEdit && <th></th>}</tr></thead>
         <tbody>
           {links.map((l) => (

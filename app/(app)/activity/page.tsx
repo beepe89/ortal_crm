@@ -18,6 +18,9 @@ import {
 import { STATUS_LABELS, num } from "@/lib/activity";
 import { rejectReportAction, reopenReportAction, validateReportAction } from "./actions";
 import { AdminBoard, type BoardRow } from "./AdminBoard";
+import { checkReport } from "@/lib/activity-checks";
+import { incompleteRates } from "@/lib/activity";
+import { reminderPlan } from "@/lib/jobs/reminders";
 
 export const dynamic = "force-dynamic";
 
@@ -143,12 +146,12 @@ export default async function ActivityMonthViewPage({
       user: { select: { name: true } },
       staffings: {
         where: { startDate: { lt: nextMonth }, OR: [{ endDate: null }, { endDate: { gte: month } }] },
-        include: { mission: { select: { title: true, account: { select: { name: true } } } } },
+        include: { mission: { select: { title: true, status: true, account: { select: { name: true } } } } },
         orderBy: { allocation: "desc" },
       },
       activityReports: {
         where: { month },
-        include: { entries: { select: { date: true, kind: true, days: true } }, submittedBy: { select: { name: true } }, validatedBy: { select: { name: true } } },
+        include: { entries: { select: { date: true, kind: true, days: true, staffingId: true } }, submittedBy: { select: { name: true } }, validatedBy: { select: { name: true } } },
       },
     },
     orderBy: { user: { name: "asc" } },
@@ -156,6 +159,8 @@ export default async function ActivityMonthViewPage({
 
   const monthDays = daysOfMonth(month);
   const working = monthDays.filter(isWorkingDay);
+  // C7 (incomplete rates) only for an ADMIN
+  const incomplete = user.role === "ADMIN" ? await incompleteRates(consultants.flatMap((c) => c.staffings.map((s) => s.id))) : new Set<string>();
   const all = consultants.map((c) => {
     const r = c.activityReports[0] ?? null;
     const entries = r?.entries ?? [];
@@ -164,20 +169,33 @@ export default async function ActivityMonthViewPage({
     const other = sum("INTERNAL") + sum("ABSENCE");
     const filled = new Set(entries.map((e) => isoDate(e.date)));
     const empty = working.filter((d) => !filled.has(isoDate(d))).length;
-    // Contrôles affichés (information seulement, ne bloquent rien) : jour non ouvré facturé, jours vides
-    const offBillable = entries.find((e) => e.kind === "BILLABLE" && !isWorkingDay(e.date));
+    // F2 checks C1–C6 on the saved report: first finding as chip, count in the tooltip
+    const findings = r
+      ? checkReport(
+          { month, consultantId: c.id, entries: entries.map((e) => ({ ...e, days: num(e.days) })), comment: r.comment },
+          c.staffings.map((s) => ({ ...s, missionStatus: s.mission.status, missionTitle: s.mission.title, ratesIncomplete: incomplete.has(s.id) })),
+        ).filter((f) => !f.adminOnly || user.role === "ADMIN")
+      : [];
+    const first = findings.find((f) => f.severity === "block") ?? findings[0];
+    const short: Record<string, (f: typeof findings[number]) => string> = {
+      C1: () => "Plus d'1 jour sur une date",
+      C2: () => "Hors période du staffing",
+      C3: (f) => `${WEEKDAY[new Date(`${f.dates[0]}T00:00:00Z`).getUTCDay()]} ${Number(f.dates[0].slice(8))} facturé`,
+      C4: () => "Au-delà de l'allocation",
+      C5: (f) => `${f.dates.length} jour${f.dates.length > 1 ? "s" : ""} vide${f.dates.length > 1 ? "s" : ""}`,
+      C6: () => "Mission non active",
+      C7: () => "Taux incomplets",
+    };
     const check: BoardRow["check"] = !r
-      ? { text: "—", tone: "none" }
-      : offBillable
-        ? { text: `${WEEKDAY[offBillable.date.getUTCDay()]} ${offBillable.date.getUTCDate()} facturé`, tone: "warning" }
-        : empty > 0 && r.status !== "VALIDATED"
-          ? { text: `${empty} jour${empty > 1 ? "s" : ""} vide${empty > 1 ? "s" : ""}`, tone: "warning" }
-          : { text: "Aucune alerte", tone: "ok" };
+      ? { text: "—", tone: "none", count: 0, detail: "" }
+      : first
+        ? { text: short[first.code](first), tone: first.severity === "block" ? "block" : "warning", count: findings.length, detail: findings.map((f) => `${f.code} · ${f.message}`).join("\n") }
+        : { text: "Aucune alerte", tone: "ok", count: 0, detail: "" };
     const main = c.staffings[0];
     const sub = main
       ? `${main.mission.account.name} · ${main.mission.title}${main.allocation < 100 ? ` · ${main.allocation} %` : ""}${c.staffings.length > 1 ? ` (+${c.staffings.length - 1})` : ""}`
       : "Sans staffing ce mois-ci";
-    return { c, r, billable, other, empty, check, sub };
+    return { c, r, billable, other, empty, check, sub, clean: findings.length === 0 };
   });
 
   const counts: Record<FilterId, number> = {
@@ -193,13 +211,14 @@ export default async function ActivityMonthViewPage({
   const qs = (extra: Record<string, string>) =>
     `/activity?${new URLSearchParams({ month: m, ...(filter !== "all" ? { status: filter } : {}), ...extra })}`;
 
-  const rows: BoardRow[] = shown.map(({ c, r, billable, other, check, sub }) => ({
+  const rows: BoardRow[] = shown.map(({ c, r, billable, other, check, sub, clean }) => ({
     consultantId: c.id,
     reportId: r?.id ?? null,
     name: c.user.name,
     sub,
     status: r ? { label: STATUS_LABELS[r.status], chip: CHIP[r.status] } : { label: "Pas commencé", chip: "chip--outline" },
-    submitted: r?.status === "SUBMITTED",
+    // bulk validation only for submitted reports with no warning (F2)
+    submitted: r?.status === "SUBMITTED" && clean,
     billable: r ? fmtDays(billable) : null,
     other: r ? fmtDays(other) : null,
     check,
@@ -297,6 +316,32 @@ export default async function ActivityMonthViewPage({
     );
   }
 
+  const plan = await reminderPlan(month, new Date());
+  const codeLabel = (code: string) => code.replace("m-", "M−").replace("m+", "M+");
+  const remindersCard = (
+    <section className="card card--dark" style={{ padding: "18px 20px", gap: 12 }} aria-label="Relances automatiques">
+      <h2>Relances automatiques</h2>
+      {plan.map((p) => (
+        <div key={p.code} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+          <span aria-hidden="true" style={{ width: 10, height: 10, marginTop: 5, borderRadius: 999, flex: "0 0 10px", background: p.past ? "#5B6478" : "var(--cyan-glow)", boxShadow: p.past ? "0 0 0 4px rgba(91,100,120,0.25)" : "0 0 0 4px rgba(143,227,236,0.18)" }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            <span style={{ fontSize: 14, fontWeight: 600 }}>
+              {p.date.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })} · {codeLabel(p.code)}
+            </span>
+            <span style={{ fontSize: 13, color: "#B9C0D6" }}>
+              {p.escalation
+                ? p.past ? `Liste des manquants envoyée à l'admin (${p.sent} envoi${p.sent > 1 ? "s" : ""})` : "Liste des manquants envoyée à l'admin"
+                : p.past
+                  ? `${p.sent} relance${p.sent > 1 ? "s" : ""} envoyée${p.sent > 1 ? "s" : ""}`
+                  : `${p.recipients} consultant${p.recipients > 1 ? "s" : ""} à ce jour${p.code === "m-5" ? " · mail avec leur pré-remplissage" : ""}`}
+            </span>
+          </div>
+        </div>
+      ))}
+      <a href="/admin/jobs?job=reminders" style={{ color: "var(--cyan-glow)", fontSize: 13, fontWeight: 600 }}>Journal des exécutions</a>
+    </section>
+  );
+
   return (
     <>
       <AdminBoard
@@ -308,7 +353,7 @@ export default async function ActivityMonthViewPage({
         header={title("Activité des consultants")}
         extraAction={ownProfile ? <Link className="btn btn--secondary" href={`/activity/${m}`}>Mon compte rendu</Link> : null}
         filters={<>{errorBanner}{filters}</>}
-        aside={aside}
+        aside={<>{aside}{remindersCard}</>}
       />
     </>
   );

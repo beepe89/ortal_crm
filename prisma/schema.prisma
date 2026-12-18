@@ -60,6 +60,32 @@ enum SponsorshipType {
   AUTRE
 }
 
+enum ContractType {
+  EMPLOYEE
+  FREELANCE
+}
+
+enum ComplianceDocType {
+  URSSAF_VIGILANCE
+  REGISTRATION_PROOF
+  RC_PRO_INSURANCE
+  FRAMEWORK_CONTRACT
+  OTHER
+}
+
+enum ImportStatus {
+  PENDING_REVIEW
+  APPLIED
+  DISCARDED
+  FAILED
+}
+
+enum SkillProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 enum ActivityStatus {
   DRAFT
   SUBMITTED
@@ -90,31 +116,43 @@ model User {
   updatedAt          DateTime  @default(now()) @updatedAt
 
   consultant         Consultant?
-  ownedOpportunities Opportunity[]    @relation("OppOwner")
-  managedMissions    Mission[]        @relation("MissionManager")
-  auditActions       AuditLog[]       @relation("AuditActor")
-  ownedAccounts      Account[]        @relation("AccountOwner")
-  submittedReports   ActivityReport[] @relation("ReportSubmitter")
-  validatedReports   ActivityReport[] @relation("ReportValidator")
+  ownedOpportunities Opportunity[]        @relation("OppOwner")
+  managedMissions    Mission[]            @relation("MissionManager")
+  auditActions       AuditLog[]           @relation("AuditActor")
+  ownedAccounts      Account[]            @relation("AccountOwner")
+  submittedReports   ActivityReport[]     @relation("ReportSubmitter")
+  uploadedFiles      StoredFile[]         @relation("FileUploader")
+  verifiedDocuments  ComplianceDocument[] @relation("DocVerifier")
+  profileImports     ProfileImport[]      @relation("ImportCreator")
+  notifications      Notification[]
+  dismissedSignals   MarketSignal[]       @relation("SignalDismissedBy")
+  convertedSignals   MarketSignal[]       @relation("SignalConvertedBy")
+  validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
 model Consultant {
-  id        String    @id @default(cuid())
-  userId    String    @unique
-  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
-  title     String
-  seniority Seniority @default(CONFIRMED)
-  location  String?
-  phone     String?
-  dailyRate Decimal?  @db.Decimal(10, 2)
-  active    Boolean   @default(true)
-  createdAt DateTime  @default(now())
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title        String
+  seniority    Seniority    @default(CONFIRMED)
+  location     String?
+  phone        String?
+  targetRate   Decimal?     @db.Decimal(10, 2) // reference rate; pre-fills Staffing.consultantRate
+  dailyCost    Decimal?     @db.Decimal(10, 2) // employees: fully loaded daily cost (ADMIN only)
+  active       Boolean      @default(true)
+  // F4: existing rows become FREELANCE; ADMIN corrects the employees
+  contractType ContractType @default(FREELANCE)
+  createdAt    DateTime     @default(now())
 
   skills          ConsultantSkill[]
   certifications  Certification[]
   experiences     Experience[]
   staffings       Staffing[]
   activityReports ActivityReport[]
+  supplier        SupplierProfile?
+  imports         ProfileImport[]
+  skillProposals  SkillProposal[]
   // liens d'incentive : ceux dont ce consultant bénéficie (en tant que référent) / ceux qui le concernent
   sponsorOf       ConsultantSponsorship[] @relation("Sponsor")
   sponsoredBy     ConsultantSponsorship[] @relation("Sponsored")
@@ -128,6 +166,7 @@ model Skill {
 
   consultants   ConsultantSkill[]
   opportunities OpportunitySkill[]
+  aliases       SkillAlias[]
 
   @@unique([name, category])
 }
@@ -188,6 +227,7 @@ model Opportunity {
   requiredSkills OpportunitySkill[]
   missions       Mission[]
   contacts       OpportunityContact[]
+  signals        MarketSignal[]
 
   @@index([ownerId])
   @@index([accountId])
@@ -218,12 +258,15 @@ model Mission {
   startDate     DateTime
   endDate       DateTime?
   budget        Decimal?      @db.Decimal(12, 2)
+  billingType   BillingType   @default(TIME_AND_MATERIALS)
+  fixedAmount   Decimal?      @db.Decimal(12, 2) // required when FIXED_PRICE
   managerId     String
   manager       User          @relation("MissionManager", fields: [managerId], references: [id])
   createdAt     DateTime      @default(now())
 
-  staffings Staffing[]
-  contacts  MissionContact[]
+  staffings  Staffing[]
+  contacts   MissionContact[]
+  milestones BillingMilestone[]
 
   @@index([opportunityId])
   @@index([managerId])
@@ -231,16 +274,17 @@ model Mission {
 }
 
 model Staffing {
-  id           String     @id @default(cuid())
-  missionId    String
-  mission      Mission    @relation(fields: [missionId], references: [id], onDelete: Restrict)
-  consultantId String
-  consultant   Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
-  role         String
-  allocation   Int // % de temps alloué
-  startDate    DateTime
-  endDate      DateTime?
-  dailyRate    Decimal?   @db.Decimal(10, 2)
+  id             String     @id @default(cuid())
+  missionId      String
+  mission        Mission    @relation(fields: [missionId], references: [id], onDelete: Restrict)
+  consultantId   String
+  consultant     Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  role           String
+  allocation     Int // % de temps alloué
+  startDate      DateTime
+  endDate        DateTime?
+  sellRate       Decimal?   @db.Decimal(10, 2) // daily rate billed to the client, excl. VAT
+  consultantRate Decimal?   @db.Decimal(10, 2) // daily rate paid to a freelance, excl. VAT
 
   activityEntries ActivityEntry[]
 
@@ -282,6 +326,7 @@ model Account {
   contacts      Contact[]
   opportunities Opportunity[]
   missions      Mission[]
+  signals       MarketSignal[]
 
   @@index([name])
   @@index([status])
@@ -389,4 +434,299 @@ model ActivityEntry {
 
   @@index([reportId])
   @@index([staffingId])
+}
+
+// Alternative spelling of a catalogue skill (lower-cased, accent-free), used by CV import mapping.
+model SkillAlias {
+  id      String @id @default(cuid())
+  skillId String
+  skill   Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  alias   String @unique
+
+  @@index([skillId])
+}
+
+// Uploaded file kept on the private volume (UPLOAD_DIR), never under /public.
+model StoredFile {
+  id           String    @id @default(cuid())
+  path         String // relative to UPLOAD_DIR
+  originalName String
+  mime         String
+  size         Int
+  sha256       String
+  uploadedById String?
+  uploadedBy   User?     @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime  @default(now())
+  // set when the owning record no longer needs the file (e.g. 30 days after a CV import)
+  deleteAfter  DateTime?
+
+  complianceDocuments ComplianceDocument[]
+  profileImports      ProfileImport[]
+
+  @@index([deleteAfter])
+}
+
+// Supplier record of a freelance consultant's company. Bank details are not stored (D7).
+model SupplierProfile {
+  id               String     @id @default(cuid())
+  consultantId     String     @unique
+  consultant       Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  companyName      String
+  legalForm        String?
+  siren            String?    @unique
+  siret            String?
+  vatNumber        String?
+  address          String?
+  paymentTermsDays Int?
+  contractStart    DateTime?  @db.Date
+  contractEnd      DateTime?  @db.Date
+  notes            String?
+  // set when the SIREN was confirmed through the company directory lookup
+  sirenVerifiedAt  DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @default(now()) @updatedAt
+
+  documents ComplianceDocument[]
+}
+
+model ComplianceDocument {
+  id           String            @id @default(cuid())
+  supplierId   String
+  supplier     SupplierProfile   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  type         ComplianceDocType
+  label        String?
+  issuedAt     DateTime          @db.Date
+  expiresAt    DateTime?         @db.Date // vigilance: issuedAt + 6 months
+  fileId       String
+  file         StoredFile        @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  verifiedById String?
+  verifiedBy   User?             @relation("DocVerifier", fields: [verifiedById], references: [id], onDelete: Restrict)
+  verifiedAt   DateTime?
+  createdAt    DateTime          @default(now())
+
+  @@index([supplierId])
+  @@index([expiresAt])
+}
+
+// One CV or LinkedIn PDF import: what the model read, and whether a person applied it.
+model ProfileImport {
+  id            String       @id @default(cuid())
+  consultantId  String? // null when creating a new profile
+  consultant    Consultant?  @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  sourceType    String // LINKEDIN_PDF | CV
+  fileName      String
+  fileHash      String
+  fileId        String?
+  file          StoredFile?  @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  extracted     Json // raw model output, kept for audit after the file is deleted
+  model         String
+  promptVersion String
+  inputTokens   Int          @default(0)
+  outputTokens  Int          @default(0)
+  durationMs    Int          @default(0)
+  status        ImportStatus @default(PENDING_REVIEW)
+  error         String?
+  createdById   String
+  createdBy     User         @relation("ImportCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime     @default(now())
+  appliedAt     DateTime?
+
+  skillProposals SkillProposal[]
+
+  @@index([consultantId])
+}
+
+// Skill read in a CV but absent from the catalogue: waits for an ADMIN to create or map it.
+model SkillProposal {
+  id             String              @id @default(cuid())
+  consultantId   String
+  consultant     Consultant          @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  importId       String?
+  import         ProfileImport?      @relation(fields: [importId], references: [id], onDelete: SetNull)
+  name           String
+  suggestedLevel Int
+  evidence       String?
+  status         SkillProposalStatus @default(PENDING)
+  createdAt      DateTime            @default(now())
+  resolvedAt     DateTime?
+
+  @@index([consultantId, status])
+}
+
+// One execution of a scheduled job (worker or "Lancer maintenant").
+model JobRun {
+  id         String    @id @default(cuid())
+  job        String // reminders | compliance | cleanup | market_watch | digest
+  trigger    String    @default("schedule") // schedule | manual
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  status     String // RUNNING | OK | FAILED | SKIPPED (lock held by another run)
+  stats      Json?
+  error      String?
+
+  @@index([job, startedAt])
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+// Every message sent to a person; dedupKey makes a given reminder impossible to send twice.
+model Notification {
+  id        String             @id @default(cuid())
+  userId    String
+  user      User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  channel   String // email | dev-mail | memory
+  type      String // e.g. activity.reminder.m-5, activity.rejected, compliance.expiring.d-30
+  dedupKey  String             @unique
+  payload   Json
+  status    NotificationStatus @default(PENDING)
+  error     String?
+  createdAt DateTime           @default(now())
+  sentAt    DateTime?
+
+  @@index([userId])
+  @@index([type, createdAt])
+}
+
+// ---------------------------------------------------------------- F5: market watch (WO-004)
+
+// Saved search run every morning against each job source (editable by ADMIN).
+model WatchQuery {
+  id            String   @id @default(cuid())
+  label         String
+  keywords      String
+  location      String?
+  contractTypes String[]
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+enum PostingStatus {
+  NEW
+  FILTERED
+  ENRICHED
+  DUPLICATE
+  FAILED
+}
+
+enum PosterType {
+  END_CLIENT
+  IT_SERVICES
+  RECRUITMENT_AGENCY
+  UNKNOWN
+}
+
+// One job offer as collected from a source; deleted after 90 days unless its signal was converted.
+model JobPosting {
+  id            String        @id @default(cuid())
+  source        String // france_travail | adzuna
+  externalId    String
+  url           String
+  title         String
+  companyRaw    String?
+  location      String?
+  contractType  String?
+  publishedAt   DateTime?
+  description   String
+  contentHash   String
+  status        PostingStatus @default(NEW)
+  duplicateOfId String?
+  duplicateOf   JobPosting?   @relation("PostingDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates    JobPosting[]  @relation("PostingDuplicate")
+  posterType    PosterType?
+  enrichment    Json? // LLM output incl. evidence quotes
+  model         String?
+  promptVersion String?
+  signalId      String?
+  signal        MarketSignal? @relation(fields: [signalId], references: [id], onDelete: SetNull)
+  fetchedAt     DateTime      @default(now())
+  lastSeenAt    DateTime      @default(now())
+
+  @@unique([source, externalId])
+  @@index([contentHash])
+  @@index([signalId])
+  @@index([status, publishedAt])
+}
+
+enum SignalStatus {
+  OPEN
+  CONVERTED
+  DISMISSED
+  SNOOZED
+  WATCHED
+}
+
+enum SignalKind {
+  END_CLIENT
+  INTERMEDIARY
+}
+
+// One company with an SAP need (or an intermediary placing SAP people), over a rolling 60 days.
+model MarketSignal {
+  id              String       @id @default(cuid())
+  companyKey      String // normalised company name, with kind: the aggregation key
+  companyName     String
+  siren           String?
+  sirenConfidence String? // high | medium | low, when found in the company directory
+  accountId       String?
+  account         Account?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  kind            SignalKind
+  score           Int
+  scoreBreakdown  Json
+  summary         String
+  summaryEvidence String?
+  endClients      String[] // end clients named by an intermediary's offers
+  status          SignalStatus @default(OPEN)
+  dismissReason   String?
+  dismissedById   String?
+  dismissedBy     User?        @relation("SignalDismissedBy", fields: [dismissedById], references: [id], onDelete: SetNull)
+  dismissedAt     DateTime?
+  snoozedUntil    DateTime?
+  opportunityId   String?      @unique
+  opportunity     Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  convertedById   String?
+  convertedBy     User?        @relation("SignalConvertedBy", fields: [convertedById], references: [id], onDelete: SetNull)
+  convertedAt     DateTime?
+  model           String?
+  promptVersion   String?
+  firstSeenAt     DateTime
+  lastSeenAt      DateTime
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+  postings        JobPosting[]
+
+  @@unique([companyKey, kind])
+  @@index([status, score])
+}
+
+// ---------------------------------------------------------------- F3: billing (WO-005)
+
+enum BillingType {
+  TIME_AND_MATERIALS
+  FIXED_PRICE
+}
+
+enum MilestoneStatus {
+  PLANNED
+  INVOICED
+  CANCELLED
+}
+
+// Fixed-price mission: the price is paid on milestones; revenue of a month = milestones due that month.
+model BillingMilestone {
+  id        String          @id @default(cuid())
+  missionId String
+  mission   Mission         @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  label     String
+  amount    Decimal         @db.Decimal(12, 2)
+  dueDate   DateTime        @db.Date
+  status    MilestoneStatus @default(PLANNED)
+  createdAt DateTime        @default(now())
+
+  @@index([missionId, dueDate])
 }

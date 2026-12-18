@@ -22,8 +22,8 @@ export default async function NewAccountPage({
     <>
       <p className="small"><Link href="/accounts">← Comptes</Link></p>
       <h1>Nouveau compte</h1>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      <div className="panel">
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      <div className="card">
         <form action={createAccountAction}>
           {next && <input type="hidden" name="next" value={next} />}
           <AccountFields a={{ ownerId: me.role === "CONSULTANT" ? null : me.id }} owners={owners} />

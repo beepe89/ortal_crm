@@ -3,8 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import type { ActivityStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { daysOfMonth, formatMonth, holidayName, isWeekend, isoDate, monthLabel, parseMonth, shiftMonth } from "@/lib/calendar";
-import { STATUS_LABELS, canDo, loadMonthStaffings, loadReport, num, staffingCovers, toEntryInput } from "@/lib/activity";
+import { STATUS_LABELS, canDo, incompleteRates, loadMonthStaffings, loadReport, num, staffingCovers, toEntryInput } from "@/lib/activity";
 import { resolveTarget } from "../access";
+import { checkReport } from "@/lib/activity-checks";
 import { ActivityReportView, type Banner, type GridDay, type GridRow } from "./ActivityGrid";
 
 export const dynamic = "force-dynamic";
@@ -91,6 +92,13 @@ export default async function ActivityMonthPage({
     const x = toEntryInput(e);
     return { date: isoDate(x.date), kind: x.kind, staffingId: x.staffingId, days: x.days };
   });
+  const incomplete = user.role === "ADMIN" ? await incompleteRates(staffings.map((s) => s.id)) : new Set<string>();
+  const findings = report
+    ? checkReport(
+        { month, consultantId: consultant.id, entries: (report.entries ?? []).map(toEntryInput), comment: report.comment },
+        staffings.map((s) => ({ ...s, missionStatus: s.mission.status, missionTitle: s.mission.title, ratesIncomplete: incomplete.has(s.id) })),
+      ).filter((f) => !f.adminOnly || user.role === "ADMIN")
+    : [];
   const version = `${report?.id ?? "new"}:${report?.updatedAt.getTime() ?? 0}:${status}:${initial.length}`;
   const qs = onBehalf ? `?consultant=${consultant.id}` : "";
 
@@ -137,6 +145,7 @@ export default async function ActivityMonthPage({
       editable={editable}
       version={version}
       comment={report?.comment ?? ""}
+      findings={findings}
       previous={{
         title: capital(monthLabel(previousMonth)),
         status: previous ? STATUS_LABELS[previous.status] : "Pas commencé",

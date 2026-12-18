@@ -212,9 +212,25 @@ export async function loadMonthStaffings(consultantId: string, month: Date) {
       startDate: { lt: nextMonth },
       OR: [{ endDate: null }, { endDate: { gte: month } }],
     },
-    include: { mission: { include: { account: { select: { name: true } } } } },
+    // rates never travel with the activity data (spec F3): C7 reads them through incompleteRates(), for ADMIN only
+    omit: { sellRate: true, consultantRate: true },
+    include: { mission: { select: { id: true, title: true, status: true, managerId: true, account: { select: { name: true } } } } },
     orderBy: [{ startDate: "asc" }],
   });
+}
+
+/** Staffings among `ids` whose rates are incomplete for their billing type (check C7, ADMIN only). */
+export async function incompleteRates(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.staffing.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, sellRate: true, consultantRate: true, mission: { select: { billingType: true } }, consultant: { select: { contractType: true, dailyCost: true } } },
+  });
+  return new Set(
+    rows
+      .filter((s) => (s.mission.billingType === "TIME_AND_MATERIALS" && s.sellRate === null) || (s.consultant.contractType === "FREELANCE" ? s.consultantRate === null : s.consultant.dailyCost === null))
+      .map((s) => s.id),
+  );
 }
 
 /** Rapport (éventuellement inexistant) d'un consultant pour un mois, avec ses lignes. */

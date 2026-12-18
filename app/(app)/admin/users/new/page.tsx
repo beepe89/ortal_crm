@@ -9,7 +9,7 @@ export default async function NewUserPage() {
     <>
       <p className="small"><Link href="/admin/users">← Comptes utilisateurs</Link></p>
       <h1>Nouveau compte</h1>
-      <div className="panel">
+      <div className="card">
         <CreateUserForm
           roles={ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
           seniorities={SENIORITIES.map((s) => ({ value: s, label: SENIORITY_LABELS[s] }))}

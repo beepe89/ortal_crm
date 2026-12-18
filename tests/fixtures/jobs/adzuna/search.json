@@ -1,0 +1,180 @@
+{
+ "results": [
+  {
+   "id": "4917000101",
+   "title": "Consultant SAP FI-CO (H/F)",
+   "company": {
+    "display_name": "Groupe Vernay"
+   },
+   "location": {
+    "display_name": "Lyon, Rhône",
+    "area": [
+     "France",
+     "Auvergne-Rhône-Alpes",
+     "Rhône",
+     "Lyon"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-12T10:00:00Z",
+   "description": "Rejoignez la DSI du Groupe Vernay. Dans le cadre de notre migration vers S/4HANA, nous recrutons un consultant SAP FI-CO. Solide expérience FI-CO, notions SD appréciées. Prise de poste dès janvier 2027.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000101",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000102",
+   "title": "Chef de projet migration S/4HANA (H/F)",
+   "company": {
+    "display_name": "Groupe Vernay"
+   },
+   "location": {
+    "display_name": "Lyon, Rhône",
+    "area": [
+     "France",
+     "Auvergne-Rhône-Alpes",
+     "Rhône",
+     "Lyon"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-15T07:30:00Z",
+   "description": "Le Groupe Vernay lance la migration de son ERP vers SAP S/4HANA. Rattaché au DSI, vous pilotez le programme (finance, ventes, achats). Gestion de projet SAP, 10 ans d'expérience, senior. Démarrage janvier 2027.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000102",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000103",
+   "title": "Consultant SAP PP freelance (H/F)",
+   "company": {
+    "display_name": "Kéranis Conseil"
+   },
+   "location": {
+    "display_name": "Compiègne, Oise",
+    "area": [
+     "France",
+     "Hauts-de-France",
+     "Oise",
+     "Compiègne"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-16T16:45:00Z",
+   "description": "Kéranis Conseil, ESN, recherche pour le compte de notre client Laboratoires Orsel un consultant SAP PP freelance pour une mission de 6 mois sur l'usine de Compiègne. TJM 700 €. Démarrage janvier 2027.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000103",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000104",
+   "title": "Freelance consultant SAP MM (H/F)",
+   "company": {
+    "display_name": "Maison Arlequin"
+   },
+   "location": {
+    "display_name": "Paris, Île-de-France",
+    "area": [
+     "France",
+     "Île-de-France",
+     "Paris"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-16T08:10:00Z",
+   "description": "Maison Arlequin cherche un consultant SAP MM indépendant pour renforcer son équipe achats pendant le déploiement S/4HANA. Mission de 9 mois, TJM 650 €, démarrage février 2027, télétravail 3 jours par semaine.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000104",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000105",
+   "title": "Consultant SAP SD (H/F) - CDI",
+   "company": {
+    "display_name": "Talentis Recrutement"
+   },
+   "location": {
+    "display_name": "Lyon, Rhône",
+    "area": [
+     "France",
+     "Auvergne-Rhône-Alpes",
+     "Rhône",
+     "Lyon"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-15T12:00:00Z",
+   "description": "Talentis Recrutement, cabinet de recrutement, recrute pour l'un de ses clients industriels un consultant SAP SD confirmé (4 ans d'expérience). CDI, Lyon.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000105",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000106",
+   "title": "Consultant SAP SuccessFactors (H/F)",
+   "company": {
+    "display_name": "Énergies du Sud"
+   },
+   "location": {
+    "display_name": "Marseille, Bouches-du-Rhône",
+    "area": [
+     "France",
+     "Provence-Alpes-Côte d'Azur",
+     "Bouches-du-Rhône",
+     "Marseille"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-10T09:30:00Z",
+   "description": "Énergies du Sud recrute pour sa DRH un consultant SAP SuccessFactors (Employee Central). Projet de déploiement sur l'ensemble du groupe. Junior accepté, 2 ans d'expérience. Démarrage mars 2027.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000106",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000107",
+   "title": "Data analyst Power BI (H/F)",
+   "company": {
+    "display_name": "Numeria Solutions"
+   },
+   "location": {
+    "display_name": "Bordeaux, Gironde",
+    "area": [
+     "France",
+     "Nouvelle-Aquitaine",
+     "Gironde",
+     "Bordeaux"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-14T10:00:00Z",
+   "description": "Tableaux de bord Power BI, SQL, modélisation des données commerciales.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000107",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000108",
+   "title": "Chef de projet ERP Oracle (H/F)",
+   "company": {
+    "display_name": "Groupe Lavandière"
+   },
+   "location": {
+    "display_name": "Nantes, Loire-Atlantique",
+    "area": [
+     "France",
+     "Pays de la Loire",
+     "Loire-Atlantique",
+     "Nantes"
+    ]
+   },
+   "contract_type": "permanent",
+   "contract_time": "full_time",
+   "created": "2026-12-13T10:00:00Z",
+   "description": "Pilotage du déploiement d'Oracle Fusion ERP. 7 ans d'expérience en gestion de projet ERP.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000108",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  }
+ ],
+ "count": 8
+}

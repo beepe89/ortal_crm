@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { createConsultantAction } from "./actions";
@@ -15,7 +16,10 @@ export default async function NewProfilePage({
 
   return (
     <>
-      <h1>Nouveau profil consultant</h1>
+      <header className="page-head">
+        <h1>Nouveau profil consultant</h1>
+        {me.role === "ADMIN" && <Link className="btn btn--secondary" href="/profiles/import">Créer depuis un CV</Link>}
+      </header>
       {error && <div className="error-box" role="alert">{error}</div>}
       <div className="panel">
         <form action={createConsultantAction}>
@@ -68,8 +72,8 @@ export default async function NewProfilePage({
               <input id="phone" name="phone" />
             </div>
             <div>
-              <label htmlFor="dailyRate">TJM (€)</label>
-              <input id="dailyRate" name="dailyRate" type="number" step="0.01" min="0" />
+              <label htmlFor="targetRate">TJM de référence (€)</label>
+              <input id="targetRate" name="targetRate" type="number" step="0.01" min="0.01" />
             </div>
             <div className="full">
               <label>Compétences (niveaux 1 à 5)</label>

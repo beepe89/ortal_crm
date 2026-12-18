@@ -112,17 +112,21 @@ export async function updateProfileAction(fd: FormData) {
 
   const title = String(fd.get("title") ?? "").trim();
   const seniority = String(fd.get("seniority") ?? "");
-  const dailyRate = numField(fd, "dailyRate", 0);
+  const targetRate = numField(fd, "targetRate", 0.01);
+  // dailyCost: employees only, entered by ADMIN (spec F3); other roles keep the stored value
+  const dailyCost = user.role === "ADMIN" ? numField(fd, "dailyCost", 0.01) : before.dailyCost;
   if (!title) return fail("Le poste est obligatoire.");
   if (!isSeniority(seniority)) return fail("Séniorité inconnue.");
-  if (dailyRate === undefined) return fail("Le TJM doit être un montant positif.");
+  if (targetRate === undefined) return fail("Le TJM de référence doit être un montant positif.");
+  if (dailyCost === undefined) return fail("Le coût journalier doit être un montant positif.");
 
   const data = {
     title,
     seniority,
     location: String(fd.get("location") ?? "").trim() || null,
     phone: String(fd.get("phone") ?? "").trim() || null,
-    dailyRate,
+    targetRate,
+    dailyCost: before.contractType === "EMPLOYEE" ? dailyCost : before.dailyCost,
   };
   const skills = await prisma.skill.findMany({ select: { id: true } });
   const levels = skills
@@ -130,7 +134,7 @@ export async function updateProfileAction(fd: FormData) {
     .map((s) => ({ skillId: s.id, level: Math.min(5, Math.max(1, Math.round(Number(fd.get(`level-${s.id}`))) || 3)) }));
 
   const changes: Record<string, { from: string | null; to: string | null }> = {};
-  for (const k of ["title", "seniority", "location", "phone", "dailyRate"] as const) {
+  for (const k of ["title", "seniority", "location", "phone", "targetRate", "dailyCost"] as const) {
     const a = asText(before[k]), b = asText(data[k]);
     if (a !== b) changes[k] = { from: a, to: b };
   }

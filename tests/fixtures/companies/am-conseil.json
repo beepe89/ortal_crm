@@ -1,0 +1,11 @@
+{
+  "results": [
+    {
+      "siren": "912345674",
+      "nom_complet": "AM CONSEIL",
+      "nom_raison_sociale": "AM CONSEIL",
+      "nature_juridique": "5720",
+      "siege": { "siret": "91234567400017", "adresse": "12 RUE DES CANUTS FICTIVE 69004 LYON", "libelle_commune": "LYON" }
+    }
+  ]
+}

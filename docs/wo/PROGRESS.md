@@ -1,0 +1,115 @@
+# Unattended run — progress log
+
+Run started 2026-12-18 (night). Rules: `docs/wo/README.md`. This file is committed on every WO branch; the latest branch has the full log.
+
+## Branch chain
+
+| Order | Branch | PR base | PR |
+| --- | --- | --- | --- |
+| 0 | `feat/edition-profils-missions-tutoiement` (profile and mission editing, "tu" everywhere; requested before the run) | `main` | #11 |
+| 1 | `feat/wo-002-profiles-cv-import` | `feat/edition-profils-missions-tutoiement` | #12 |
+| 2 | `feat/wo-003-worker-reminders` | `feat/wo-002-profiles-cv-import` | #13 |
+| 3 | `feat/wo-004-market-watch` | `feat/wo-003-worker-reminders` | #14 |
+| 4 | `feat/wo-005-rates-margin` | `feat/wo-004-market-watch` | #15 |
+| 5 | `feat/wo-006-dashboard-ui` | `feat/wo-005-rates-margin` | #16 |
+
+## Run-level decisions
+
+- **WO-002 starts from PR #11's branch instead of `main`.** PR #11 (profile and mission editing, informal "tu" in the UI) was finished right before the run; WO-002 rebuilds the same profile page, so branching from `main` would create conflicts at merge time. PR #11 merged `main` (WO docs), so each PR still shows only its own changes. Merge order: #11, then WO-002 … WO-006.
+
+## Log
+
+### WO-002 — done (PR opened, not merged)
+
+Done: migration `3_20261218_profiles_suppliers`; `lib/llm` (Anthropic SDK structured outputs + fake from fixtures); `lib/files` + `/files/[id]`; `lib/companies` (live keyless API, fake in tests); `lib/profile-import` pipeline; `lib/compliance`, `lib/availability`, `lib/profile-access`; profile page rebuilt after `consultant-profile`; supplier form with SIREN lookup; compliance upload/verify; CV import upload + review after `cv-import`; "Créer depuis un CV"; profiles list (contract chip, compliance dot, filter); seed + fixtures (synthetic PDF/DOCX CVs, fake LLM answers, two companies); captures `consultant-profile`, `cv-import`.
+Tests: vitest 79; e2e 37/37 (acceptance criteria and rights); regression suites re-run.
+Key decisions (details in the PR): `SkillProposal` model for pending off-catalogue skills; new profile from a CV creates the account with a temporary password; supplier and compliance details visible to ADMIN and the consultant only; `server-only` removed from shared libs so the seed and the worker can import them; fixtures shipped in the image so demo mode works without a key.
+Not done: no live smoke test of the Anthropic API or the company directory (no key, network calls forbidden in tests).
+
+### WO-003 — done (PR opened, not merged)
+
+Done: migration `3_20261218_worker_notifications` (`JobRun`, `Notification`); worker service (node-cron, Europe/Paris, advisory lock, `JobRun`); `npm run job -- <name> --now <date>`; notification channels email / dev-mail (.eml) / memory with `dedupKey`; reminder job M−5/M−2/M+1 + M+3 escalation (incl. freelancers without a valid vigilance certificate); rejection email; `lib/activity-checks.ts` C1–C6 wired into save/submit, the "Contrôles" block, the admin warnings column and bulk validation; compliance job (D−30, D−7, lapse); cleanup job; `/admin/jobs`; "Relances automatiques" card; captures `activity`, `activity-admin`.
+Tests: vitest 98; e2e 28/28 (jobs replayed at fixed dates in the worker container); regression suites re-run.
+Key decisions (details in the PR): weekend/holiday cells clickable on billable rows only, so C3 can happen (departs from the design README rule — to validate); missed reminders are not sent late; worker built from a dedicated Dockerfile target; Paris calendar day for jobs.
+Not done: no real SMTP test; C7 with WO-005.
+
+### WO-004 — done (PR opened, not merged)
+
+Done: migration `3_20261218_market_watch`; sources France Travail and Adzuna (live with keys, fixtures otherwise; mapping isolated); pipeline (pre-filter, cross-source de-dup, LLM enrichment `job-enrich@1` cached by content hash, company resolution, aggregation per company and kind, one-line summary `signal-summary@1`, scored breakdown); jobs `market_watch` 06:00, `digest` Monday 08:00, posting purge in cleanup; `/signals` after `signals.*` with convert / ignore / snooze / watch; `/signals/queries`; sidebar badge; precision line; availability column in the opportunity pre-matching; seed runs the pipeline on fixtures (8 signals); captures `signals`, `opportunity`.
+Tests: vitest 112; e2e 36/36 (incl. 0 LLM call on re-run, one entry for a cross-source duplicate, double conversion refused, one PROSPECT account); regression suites re-run.
+Key decisions (details in the PR): `companyKey` + unique (companyKey, kind); intermediary keeps the named end clients on its own signal (no second signal); dismissed stays dismissed; conversion claims the signal with a conditional update.
+Not done: no live call to France Travail / Adzuna / the LLM (no keys) — mapping functions to check with real keys; contract-type filters not sent to the APIs.
+
+### WO-005 — done (PR opened, not merged)
+
+Done: migration `3_20261218_rates_margin` (RENAME COLUMN dailyRate → sellRate / targetRate, consultantRate, dailyCost, BillingType, fixedAmount, BillingMilestone, CHECKs > 0; 0 → NULL) and `scripts/check-rates-migration.sh` (pre-migration snapshot); `lib/margin.ts` (cost rate, activation rules, actuals, forecast, idle cost, periods); `lib/rates-access.ts` (who sees what + redaction) applied in loaders and actions; consultants confined to dashboard, activity and own profile; `/finance` after `finance.*` with XLSX export; mission page billing, milestones, rates editor (negative-margin confirmation, `staffing.rate_change` audit), margin to date and 80 % warning; staffing form pre-fill; employee daily cost on the profile; F1 export columns; C7 (ADMIN only); seed (rates, employee cost, fixed-price mission with milestones, two validated months); capture `finance`.
+Tests: vitest 129; migration snapshot script OK; e2e 35/35 (incl. no sell rate / cost / margin in any consultant page, RSC payload or action response; finance total = SQL recomputation); regression suites re-run (test expectations updated for the renamed field and the consultant redirects).
+Key decisions (details in the PR): consultants can no longer open missions / opportunities / accounts / other profiles by URL; fixed-price mission = one finance row; margin recomputed from current rates (no snapshot).
+Not done: margin snapshot per month; invoicing (D9).
+
+### WO-006 — done (PR opened, not merged)
+
+Done: `/dashboard` after `dashboard.*` (`lib/dashboard.ts`: KPIs, "À traiter", pipeline, best signals, availability; global search `/api/search`; "Relancer maintenant" with same-day skip); consultant dashboard; opportunity page after `opportunity.*` (AI origin chip, stepper with next-stage button, key figures, pre-matching with availability and "Proposer", needs, contacts, history); restyle of accounts, contacts, missions, opportunities (stage filter), admin users, login; e2e scripts committed under `tests/e2e/`; captures `dashboard`, `dashboard-consultant`, `opportunity` and one per restyled page.
+Tests: vitest 131; e2e 25/25 (KPI values and "À traiter" items checked against SQL; commercial sees no amount; no second reminder the same day); every regression suite green.
+
+---
+
+## Wake-up summary (2026-12-18)
+
+All five work orders are done. Each has its own PR, stacked and not merged. Nothing was deployed, `main` was not touched, and the production database and `.env` were not touched.
+
+### PRs, in merge order
+
+1. **#11**: profile and mission editing, "tu" everywhere. Requested before the run.
+2. **#12**: WO-002, contract type, supplier record, compliance, CV import (F4).
+3. **#13**: WO-003, worker, reminders, notifications, checks C1–C6 (F2).
+4. **#14**: WO-004, market watch and AI signals (F5).
+5. **#15**: WO-005, dual rates, margin, fixed-price missions (F3).
+6. **#16**: WO-006, dashboard, opportunity page, restyle.
+
+Each PR targets the previous branch, so merge them in this order. GitHub retargets the next PR when its base branch is merged and deleted.
+
+Before deploying, check these on the server:
+- new `.env` variables (all optional):
+  - SMTP: `SMTP_*`, `MAIL_FROM`, `APP_BASE_URL`;
+  - `ANTHROPIC_API_KEY`, `LLM_MODEL`;
+  - `FRANCE_TRAVAIL_*`, `ADZUNA_*`;
+  - `REMINDER_*`, `LLM_PRICE_*`;
+- the new `worker` service;
+- the `ortal-uploads` and `ortal-mail` volumes.
+
+Without keys, the AI, the job sources and the company directory run in demo mode on fixtures, and emails become `.eml` files.
+
+### What could not be done
+
+- **No live call to the external APIs**: Anthropic, France Travail, Adzuna, recherche-entreprises. There are no keys here, and tests must not use the network. Each mapping is isolated in one function, listed in its PR (`mapFranceTravail`, `mapAdzuna`, `mapCompany`). The prompts `cv-extract@1`, `job-enrich@1` and `signal-summary@1` were never run against the real model.
+- **No real SMTP test**: the `dev-mail` channel (`.eml`) is the one exercised.
+- **Not built because the spec does not cover them**:
+  - margin snapshots: past months are recomputed from current rates;
+  - document request by email ("Demander" on the dashboard);
+  - invoicing (D9).
+
+### Decisions to validate (details in each PR)
+
+1. **WO-005: consultants can no longer open missions, opportunities, accounts, contacts or other consultants' profiles by URL.** They keep their dashboard, their activity and their own profile. Before, those pages only required a login, so the client rate was visible to a consultant who knew a mission URL.
+2. **WO-003: weekend and public-holiday cells are clickable on billable rows** (still greyed), so C3 can happen. This departs from the design README rule "not clickable".
+3. **WO-004: an intermediary's signal carries the end clients it names**; no second signal is created for those clients. A dismissed company stays dismissed when new offers arrive.
+4. **WO-005**:
+   - a fixed-price mission is one row in `/finance`;
+   - the migration turns rates of 0 into NULL;
+   - the `/finance` subtitle says "jours validés" (spec), not "validés et soumis" (reference picture).
+5. **WO-002**:
+   - a `SkillProposal` model holds off-catalogue skills until an ADMIN decides;
+   - a profile created from a CV gets an account with a temporary password, reset from Administration;
+   - supplier and compliance details are visible to ADMIN and the consultant only.
+6. **WO-006**:
+   - MANAGER gets the staff dashboard without margin and signals;
+   - COMMERCIAL sees the margin in % and, under "À traiter", only staffing ends;
+   - the LEAD stage keeps the label "Prospect".
+
+### Test kit
+
+- `npm test`: 131 unit tests.
+- `npm run build` OK on every branch.
+- `scripts/check-rates-migration.sh`: rename on a pre-migration snapshot.
+- `tests/e2e/*.mjs`: Playwright scenarios, one per WO plus the earlier features. How to run them is in `tests/e2e/README.md`. Every scenario is green on the last branch: 42, 25, 33, 16, 36, 37, 28, 36, 35 and 25 checks.

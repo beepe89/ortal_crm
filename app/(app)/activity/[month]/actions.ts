@@ -9,16 +9,18 @@ import { formatMonth, isoDate, parseMonth } from "@/lib/calendar";
 import {
   canDo,
   loadMonthStaffings,
+  incompleteRates,
   prefill,
   validateEntries,
   type EntryInput,
 } from "@/lib/activity";
 import { resolveTarget } from "../access";
+import { checkReport, hasBlocking, type Finding } from "@/lib/activity-checks";
 
 export type GridState =
   | null
-  | { ok: false; errors: string[] }
-  | { ok: true; message: string; manualDates?: string[] };
+  | { ok: false; errors: string[]; findings?: Finding[] }
+  | { ok: true; message: string; manualDates?: string[]; findings: Finding[] };
 
 const KINDS: ActivityKind[] = ["BILLABLE", "INTERNAL", "ABSENCE"];
 
@@ -73,7 +75,18 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
   if (errors.length) return { ok: false, errors };
   if (intent === "submit" && entries.length === 0) return { ok: false, errors: ["Rien à soumettre : le compte rendu est vide."] };
 
+  // F2 consistency checks (C1–C6): a blocking finding prevents submission, warnings never do
   const comment = String(fd.get("comment") ?? "").trim() || null;
+  // C7 (rates) is computed for an ADMIN only; findings never carry it to anyone else
+  const incomplete = user.role === "ADMIN" ? await incompleteRates(staffings.map((s) => s.id)) : new Set<string>();
+  const findings = checkReport(
+    { month, consultantId: consultant.id, entries, comment },
+    staffings.map((s) => ({ ...s, missionStatus: s.mission.status, missionTitle: s.mission.title, ratesIncomplete: incomplete.has(s.id) })),
+  ).filter((f) => !f.adminOnly || user.role === "ADMIN");
+  if (intent === "submit" && hasBlocking(findings)) {
+    return { ok: false, errors: findings.filter((f) => f.severity === "block").map((f) => f.message), findings };
+  }
+
   await prisma.$transaction(async (tx) => {
     const r = await tx.activityReport.upsert({
       where: { consultantId_month: { consultantId: consultant.id, month } },
@@ -101,7 +114,7 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
   revalidatePath(base);
   revalidatePath("/activity");
   if (intent === "submit") {
-    return { ok: true, message: onBehalf ? `Compte rendu soumis pour ${consultant.user.name}.` : "Compte rendu soumis à validation." };
+    return { ok: true, findings, message: onBehalf ? `Compte rendu soumis pour ${consultant.user.name}.` : "Compte rendu soumis à validation." };
   }
   if (intent === "prefill") {
     return {
@@ -110,7 +123,8 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
         ? "Jours ouvrés remplis, sauf les jours ci-dessous."
         : "Jours ouvrés remplis d'après tes staffings.",
       manualDates: manualDates.map(isoDate),
+      findings,
     };
   }
-  return { ok: true, message: "Compte rendu enregistré." };
+  return { ok: true, findings, message: "Compte rendu enregistré." };
 }

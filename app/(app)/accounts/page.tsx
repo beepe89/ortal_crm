@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { ACCOUNT_STATUSES, ACCOUNT_STATUS_LABELS, isIn } from "@/lib/crm";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export default async function AccountsPage({
 }: {
   searchParams: Promise<{ q?: string; status?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireStaff();
   const { q = "", status = "" } = await searchParams;
   const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
 
@@ -31,11 +31,11 @@ export default async function AccountsPage({
 
   return (
     <>
-      <div className="row space-between mb">
+      <div className="page-head">
         <h1 style={{ margin: 0 }}>Comptes</h1>
         {canEdit && <Link className="btn" href="/accounts/new">Nouveau compte</Link>}
       </div>
-      <div className="panel">
+      <div className="card">
         <form className="filters" method="get" style={{ gridTemplateColumns: "2fr 1fr auto" }}>
           <div>
             <label htmlFor="q">Recherche</label>
@@ -51,8 +51,8 @@ export default async function AccountsPage({
           <button type="submit" className="secondary">Filtrer</button>
         </form>
       </div>
-      <div className="panel">
-        <table>
+      <div className="card">
+        <table className="table">
           <thead>
             <tr><th>Compte</th><th>Statut</th><th>Responsable</th><th>Contacts</th><th>Opp. en cours</th><th>Missions</th></tr>
           </thead>

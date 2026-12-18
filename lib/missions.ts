@@ -1,4 +1,3 @@
-import "server-only";
 import type { MissionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dateField, numField } from "@/lib/forms";

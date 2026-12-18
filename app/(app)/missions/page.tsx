@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireUser } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export default async function MissionsPage() {
-  await requireUser();
+  await requireStaff();
   const missions = await prisma.mission.findMany({
     include: {
       manager: true,
@@ -26,12 +26,12 @@ export default async function MissionsPage() {
 
   return (
     <>
-      <div className="row space-between mb">
+      <div className="page-head">
         <h1>Missions</h1>
         <Link className="btn" href="/missions/new">+ Nouvelle mission</Link>
       </div>
-      <div className="panel">
-        <table>
+      <div className="card">
+        <table className="table">
           <thead>
             <tr>
               <th>Mission</th>

@@ -9,7 +9,7 @@ export default async function LoginPage({
   const { error } = await searchParams;
   return (
     <div className="login-wrap">
-      <div className="panel">
+      <div className="card">
         <h1>Ortal CRM</h1>
         <p className="muted">Cabinet de conseil SAP — connexion</p>
         {error && <div className="error-box">{error}</div>}
