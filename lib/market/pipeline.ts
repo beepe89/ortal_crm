@@ -7,7 +7,7 @@ import { JobEnrichment, JOB_PROMPT, PROMPT_VERSION as JOB_PROMPT_VERSION, fakeJo
 import { SignalSummary, SUMMARY_PROMPT, PROMPT_VERSION as SUMMARY_PROMPT_VERSION, fakeSummaryDefault, type SummaryInput } from "@/lib/llm/prompts/signal-summary";
 import { lookupCompany } from "@/lib/companies";
 import { mapSkill } from "@/lib/profile-import";
-import { SOURCES, type JobSource, type RawPosting } from "@/lib/market/sources";
+import { SOURCE_LABELS, activeSources, selectedSources, type JobSource, type RawPosting } from "@/lib/market/sources";
 import { companyKey, contentHash, displayName, duplicateKey, enrichmentInput, mentionsSap } from "@/lib/market/normalize";
 import { scoreSignal, type BenchConsultant } from "@/lib/market/scoring";
 import type { Requirement } from "@/lib/matching";
@@ -75,7 +75,11 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
   let llmCalls = 0;
 
   // 1. fetch and upsert by (source, externalId)
-  for (const p of await fetchAll(opts.sources ?? SOURCES, now, stats)) {
+  const sources = opts.sources ?? activeSources();
+  if (!opts.sources) {
+    for (const s of selectedSources()) if (!sources.includes(s)) stats.errors.push(`${SOURCE_LABELS[s.name]} : pas de clé d'API, source ignorée.`);
+  }
+  for (const p of await fetchAll(sources, now, stats)) {
     const existing = await prisma.jobPosting.findUnique({ where: { source_externalId: { source: p.source, externalId: p.externalId } } });
     if (existing) {
       await prisma.jobPosting.update({ where: { id: existing.id }, data: { lastSeenAt: now } });
