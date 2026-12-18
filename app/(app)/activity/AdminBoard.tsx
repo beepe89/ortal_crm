@@ -118,8 +118,8 @@ export function AdminBoard({
                       </Link>
                     </th>
                     <td><span className={`chip ${r.status.chip}`}>{r.status.label}</span></td>
-                    <td className="r num" style={r.billable === null ? { color: "#8A92A6" } : undefined}>{r.billable ?? "—"}</td>
-                    <td className="r num" style={{ color: r.other === null ? "#8A92A6" : "var(--muted)" }}>{r.other ?? "—"}</td>
+                    <td className="r num" style={r.billable === null ? { color: "var(--muted-faint)" } : undefined}>{r.billable ?? "—"}</td>
+                    <td className="r num" style={{ color: r.other === null ? "var(--muted-faint)" : "var(--muted)" }}>{r.other ?? "—"}</td>
                     <td>
                       {r.check.tone === "ok" && <span style={{ fontSize: 12, color: "var(--success-ink)", fontWeight: 600 }}>{r.check.text}</span>}
                       {(r.check.tone === "warning" || r.check.tone === "block") && (
@@ -129,7 +129,7 @@ export function AdminBoard({
                       )}
                       {r.check.tone === "none" && <span style={{ fontSize: 12, color: "var(--muted)" }}>{r.check.text}</span>}
                     </td>
-                    <td style={{ fontSize: 13, color: r.submittedAt ? "var(--muted)" : "#8A92A6" }}>{r.submittedAt ?? "—"}</td>
+                    <td style={{ fontSize: 13, color: r.submittedAt ? "var(--muted)" : "var(--muted-faint)" }}>{r.submittedAt ?? "—"}</td>
                   </tr>
                 ))}
                 {rows.length === 0 && (

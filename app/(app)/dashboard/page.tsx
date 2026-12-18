@@ -12,13 +12,13 @@ import { remindNowAction } from "./actions";
 export const dynamic = "force-dynamic";
 
 const ICONS: Record<Todo["kind"], { d: string; bg: string; ink: string }> = {
-  reports: { d: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", bg: "#EEF0FF", ink: "#3A49E6" },
-  compliance: { d: "M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", bg: "#FFF1DC", ink: "#8A4B00" },
-  ending: { d: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z", bg: "#E6FAFB", ink: "#0B6A74" },
-  rates: { d: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", bg: "#FDECEC", ink: "#A51E1E" },
+  reports: { d: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4", bg: "var(--todo-reports-bg)", ink: "var(--todo-reports-ink)" },
+  compliance: { d: "M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z", bg: "var(--todo-compliance-bg)", ink: "var(--todo-compliance-ink)" },
+  ending: { d: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z", bg: "var(--todo-ending-bg)", ink: "var(--todo-ending-ink)" },
+  rates: { d: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", bg: "var(--todo-rates-bg)", ink: "var(--todo-rates-ink)" },
 };
-const STAGE_COLORS = ["#C7CDFE", "#8F9BFF", "#5868FF", "#2F3CCB"];
-const ring = (score: number) => ({ "--deg": `${Math.round(score * 3.6)}deg`, "--ring": score >= 80 ? "#4351F2" : score >= 65 ? "#8F9BFF" : "#B8BED0" }) as React.CSSProperties;
+const STAGE_COLORS = ["var(--stage-1)", "var(--stage-2)", "var(--stage-3)", "var(--stage-4)"];
+const ring = (score: number) => ({ "--deg": `${Math.round(score * 3.6)}deg`, "--ring": score >= 80 ? "var(--score-high)" : score >= 65 ? "var(--score-mid)" : "var(--score-low)" }) as React.CSSProperties;
 const kEur = (x: number) => `${Math.round(x / 1000).toLocaleString("fr-FR")} k€`;
 const pct = (x: number | null) => (x === null ? "—" : `${(Math.round(x * 1000) / 10).toLocaleString("fr-FR")} %`);
 const dayShort = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "short" });
@@ -103,13 +103,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         )}
         {signals && (
-          <Link className="card card--dark kpi" href="/signals" style={{ color: "#FFFFFF" }} data-kpi="signals">
+          <Link className="card card--dark kpi" href="/signals" style={{ color: "var(--on-dark)" }} data-kpi="signals">
             <span className="kpi-label" style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-glow)" strokeWidth="1.8"><path d={ICONS.ending.d} /></svg>
               Nouveaux signaux IA
             </span>
             <span className="kpi-value" data-value>{signals.open}</span>
-            <span className="kpi-foot" style={{ color: "#B9C0D6" }}>dont {signals.strong} avec un score au-dessus de 80</span>
+            <span className="kpi-foot" style={{ color: "var(--on-dark-muted)" }}>dont {signals.strong} avec un score au-dessus de 80</span>
           </Link>
         )}
       </section>
@@ -160,7 +160,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <section className="card" aria-label="Meilleurs signaux IA">
               <div className="card-head"><h2>Meilleurs signaux IA</h2><Link href="/signals" style={{ fontSize: 13, fontWeight: 600 }}>Tout voir</Link></div>
               {best.map((s) => (
-                <Link key={s.id} className="signal-card" href={`/signals?id=${s.id}`} style={{ marginBottom: 8, background: "#FFFFFF" }}>
+                <Link key={s.id} className="signal-card" href={`/signals?id=${s.id}`} style={{ marginBottom: 8, background: "var(--surface)" }}>
                   <div className="score-ring" style={ring(s.score)}><span>{s.score}</span></div>
                   <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 2 }}>
                     <span style={{ fontSize: 14, fontWeight: 600 }}>{s.companyName}</span>

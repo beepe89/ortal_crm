@@ -79,7 +79,7 @@ export default async function RadarSourcesPage({ searchParams }: { searchParams:
                     </td>
                     <td className="small">
                       {fmt(src.lastRunAt)}{src.lastCount !== null && ` · ${src.lastCount} nouveau${(src.lastCount ?? 0) > 1 ? "x" : ""}`}
-                      {src.lastError && <div style={{ color: "var(--danger, #B42318)" }}>{src.lastError}</div>}
+                      {src.lastError && <div style={{ color: "var(--danger-ink)" }}>{src.lastError}</div>}
                       {sp.tested === src.id && (
                         <div className="banner banner--violet" style={{ marginTop: 6 }}>
                           <span>{sp.testError ? `Échec : ${sp.testError}` : `Test sur 7 jours : ${sp.count} élément${Number(sp.count) > 1 ? "s" : ""} (rien n'est enregistré).${sp.sample ? ` ${sp.sample}` : ""}`}</span>

@@ -11,7 +11,7 @@ import { confirmEndClientAction, convertEndClientAction, convertSignalAction, di
 export const dynamic = "force-dynamic";
 
 const SPARKLE = "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z";
-const ringColor = (score: number) => (score >= 80 ? "#4351F2" : score >= 65 ? "#8F9BFF" : "#B8BED0");
+const ringColor = (score: number) => (score >= 80 ? "var(--score-high)" : score >= 65 ? "var(--score-mid)" : "var(--score-low)");
 const ring = (score: number) => ({ "--deg": `${Math.round(score * 3.6)}deg`, "--ring": ringColor(score) }) as React.CSSProperties;
 const initials = (n: string) => n.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 const ago = (d: Date, now: Date) => {
@@ -71,7 +71,7 @@ export default async function SignalsPage({
       <header className="page-head" style={{ alignItems: "flex-end" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           <h1 style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4351F2" strokeWidth="1.8" strokeLinejoin="round"><path d={SPARKLE} /></svg>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: "var(--accent)" }} strokeWidth="1.8" strokeLinejoin="round"><path d={SPARKLE} /></svg>
             Signaux IA
           </h1>
           <p className="page-sub" style={{ margin: 0 }}>
@@ -271,7 +271,7 @@ function Detail({ d, now, missions }: { d: NonNullable<Awaited<ReturnType<typeof
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Ce que l&apos;IA a lu, avec ses preuves</h3>
-        <div className="table-wrap" style={{ border: "1px solid var(--border-soft)", borderRadius: 12 }}>
+        <div className="table-wrap" style={{ border: "var(--border-soft-w) solid var(--border-soft)", borderRadius: "var(--r-12)" }}>
           <table className="table">
             <thead><tr><th scope="col" style={{ width: "18%" }}>Champ</th><th scope="col" style={{ width: "26%" }}>Valeur extraite</th><th scope="col">Passage de l&apos;offre</th></tr></thead>
             <tbody>
@@ -311,7 +311,7 @@ function Detail({ d, now, missions }: { d: NonNullable<Awaited<ReturnType<typeof
 
 function EndClientBlock({ signalId, missions }: { signalId: string; missions: MissionView[] }) {
   return (
-    <section className="end-client" aria-label="Client final probable" style={{ display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-soft)", borderRadius: 14, padding: 16 }}>
+    <section className="end-client" aria-label="Client final probable" style={{ display: "flex", flexDirection: "column", gap: 12, border: "1px solid var(--border-soft)", borderRadius: "var(--r-14)", padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Client final probable</h3>
         <span className="muted small">Propositions de l&apos;IA, avec leurs preuves : rien n&apos;est retenu sans ta confirmation.</span>

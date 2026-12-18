@@ -3,6 +3,10 @@
  * (docs/design/README.md, « Definition of done for UI work »).
  *
  *   npm run screenshots                      # app sur http://localhost:3000, mois courant
+ *   THEME=both npm run screenshots           # les deux thèmes : screenshots/<page>.png et screenshots/nc-<page>.png
+ *
+ * Chaque capture passe le contrôle de contraste d'axe (règle color-contrast) ; une violation fait échouer le script
+ * (AXE=0 pour l'ignorer).
  *   BASE_URL=http://localhost:3999 MONTH=2026-12 npm run screenshots
  *
  * Comptes : ceux du seed (admin@ortal.fr / admin1234, alice@ortal.fr / alice1234), modifiables par
@@ -10,6 +14,7 @@
  */
 import { mkdirSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const now = new Date();
@@ -86,6 +91,7 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
     path: async (page) => {
       await page.goto(`${BASE_URL}/leads`);
       const rows = page.locator("main tbody tr");
+      if (!(await rows.count())) throw new Error("aucun dossier");
       for (let i = 0; i < (await rows.count()); i++) {
         const href = await rows.nth(i).locator("a").first().getAttribute("href");
         await page.goto(`${BASE_URL}${href}`);
@@ -125,8 +131,25 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
   { name: "login", as: "anonymous", path: "/login" },
 ];
 
+type ThemeId = "claude" | "not_claude";
+const THEMES: ThemeId[] = process.env.THEME === "both" ? ["claude", "not_claude"] : process.env.THEME === "not_claude" ? ["not_claude"] : ["claude"];
+
+/** Signed-in pages: the user's choice, switched with the sidebar button; signed-out pages: the « theme » cookie. */
+async function ensureTheme(page: Page, theme: ThemeId) {
+  const current = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (current === theme) return;
+  const btn = page.locator(".nav-theme-btn");
+  if (await btn.count()) {
+    await btn.first().click();
+    await page.waitForFunction((t) => document.documentElement.dataset.theme === t, theme, { timeout: 15_000 });
+  } else {
+    await page.context().addCookies([{ name: "theme", value: theme, url: BASE_URL }]);
+    await page.reload();
+  }
+}
+
 async function login(browser: Browser, who: keyof typeof ACCOUNTS): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage();
   await page.goto(`${BASE_URL}/login`);
   await page.fill("#email", ACCOUNTS[who].email);
   await page.fill("#password", ACCOUNTS[who].password);
@@ -144,17 +167,43 @@ async function main() {
   const sessions = new Map<string, Page>();
   try {
     const only = process.argv.slice(2);
-    for (const p of PAGES.filter((x) => !only.length || only.includes(x.name))) {
-      const page =
-        sessions.get(p.as) ??
-        (p.as === "anonymous" ? await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }) : await login(browser, p.as));
-      sessions.set(p.as, page);
-      const path = typeof p.path === "string" ? p.path : await p.path(page);
-      await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
-      await page.evaluate(() => document.fonts.ready);
-      const file = `screenshots/${p.name}.png`;
-      await page.screenshot({ fullPage: !!p.fullPage, path: file });
-      console.log(`${file}  ←  ${path} (${p.as === "anonymous" ? "sans session" : ACCOUNTS[p.as].email})`);
+    const violations: string[] = [];
+    for (const theme of THEMES) {
+      for (const p of PAGES.filter((x) => !only.length || only.includes(x.name))) {
+        const page =
+          sessions.get(p.as) ??
+          (p.as === "anonymous" ? await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage() : await login(browser, p.as));
+        sessions.set(p.as, page);
+        if (p.as === "anonymous") {
+          await page.context().addCookies([{ name: "theme", value: theme, url: BASE_URL }]);
+        } else {
+          await ensureTheme(page, theme);
+        }
+        let path: string;
+        try {
+          path = typeof p.path === "string" ? p.path : await p.path(page);
+        } catch (e) {
+          console.log(`(${p.name} ignorée : ${e instanceof Error ? e.message.split("\n")[0] : e})`);
+          continue;
+        }
+        await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
+        await page.evaluate(() => document.fonts.ready);
+        const file = `screenshots/${theme === "not_claude" ? "nc-" : ""}${p.name}.png`;
+        await page.screenshot({ fullPage: !!p.fullPage, path: file });
+        console.log(`${file}  ←  ${path} (${p.as === "anonymous" ? "sans session" : ACCOUNTS[p.as].email})`);
+        if (process.env.AXE !== "0") {
+          const r = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+          for (const v of r.violations) for (const n of v.nodes) violations.push(`${theme} ${p.name}: ${n.target.join(" ")} — ${n.any[0]?.message ?? v.help}`);
+        }
+      }
+    }
+    // signed-in users go back to the default theme
+    for (const [as, page] of sessions) if (as !== "anonymous") await ensureTheme(page, "claude").catch(() => {});
+    if (violations.length) {
+      console.error(`\n${violations.length} contraste(s) insuffisant(s) :\n${violations.slice(0, 60).join("\n")}`);
+      process.exitCode = 1;
+    } else if (process.env.AXE !== "0") {
+      console.log("\nContraste : aucune violation (axe, color-contrast).");
     }
   } finally {
     await browser.close();

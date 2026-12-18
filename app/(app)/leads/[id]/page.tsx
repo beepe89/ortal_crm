@@ -146,7 +146,7 @@ export default async function LeadFilePage({ params, searchParams }: { params: P
                 {f.run.steps.map((s) => (
                   <li key={s.id} className="small">
                     {TOOL_LABELS[s.tool] ?? s.tool}{s.tool === "write_section" ? ` : ${SECTIONS.find((x) => x.key === (s.input as { key?: string }).key)?.title ?? ""}` : ""}
-                    {s.isError && <span style={{ color: "var(--danger, #B42318)" }}> — {String((s.output as { error?: string }).error ?? "erreur").slice(0, 140)}</span>}
+                    {s.isError && <span style={{ color: "var(--danger-ink)" }}> — {String((s.output as { error?: string }).error ?? "erreur").slice(0, 140)}</span>}
                     <span className="muted"> · {s.durationMs} ms</span>
                   </li>
                 ))}

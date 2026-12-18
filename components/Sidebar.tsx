@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/(app)/actions";
+import { setThemeAction } from "@/app/theme-actions";
+import type { ThemeId } from "@/lib/theme";
 
 export type NavItem = {
   href: string;
@@ -19,9 +21,11 @@ export type NavItem = {
 export function Sidebar({
   items,
   user,
+  theme,
 }: {
   items: NavItem[];
   user: { name: string; initials: string; roleLabel: string };
+  theme: ThemeId;
 }) {
   const pathname = usePathname();
   const current = items
@@ -60,6 +64,13 @@ export function Sidebar({
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
           <Link className="nav-user-name" href="/account/password" title="Changer mon mot de passe">{user.name}</Link>
           <span className="nav-user-role">{user.roleLabel}</span>
+          <form action={setThemeAction}>
+            <input type="hidden" name="back" value={pathname} />
+            <input type="hidden" name="theme" value={theme === "claude" ? "not_claude" : "claude"} />
+            <button type="submit" className="nav-theme-btn" title={`Passer au thème ${theme === "claude" ? "not_claude" : "Claude"}`}>
+              Thème : {theme === "claude" ? "Claude" : "not_claude"} <span aria-hidden="true">⇄</span>
+            </button>
+          </form>
         </div>
         <form action={logoutAction}>
           <button type="submit" className="nav-icon-btn" aria-label="Se déconnecter" title="Se déconnecter">

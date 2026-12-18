@@ -82,8 +82,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         <div className="card-head" style={{ alignItems: "center" }}>
           <h2>Marge brute par mois <span className="muted small">(k€)</span></h2>
           <span className="small muted">
-            <span className="legend-swatch" style={{ background: "#4351F2" }} />Réalisé
-            <span className="legend-swatch" style={{ marginLeft: 14, background: "repeating-linear-gradient(135deg, #C7CDFE 0 3px, #E8EBFF 3px 6px)" }} />Prévision
+            <span className="legend-swatch" style={{ background: "var(--chart-actual)" }} />Réalisé
+            <span className="legend-swatch" style={{ marginLeft: 14, background: "var(--chart-forecast-legend)" }} />Prévision
           </span>
         </div>
         <div className="margin-chart" role="img" aria-label={`Marge brute par mois : ${series.map((s) => `${MONTH_SHORT[s.month.getUTCMonth()]} ${k(s.margin)} k€${s.forecast ? " (prévision)" : ""}`).join(", ")}`}>
