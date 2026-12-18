@@ -1,37 +1,65 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { incentivesEnabled } from "@/lib/features";
-import { logoutAction } from "./actions";
+import { formatMonth, monthOf } from "@/lib/calendar";
+import { Sidebar, type NavItem } from "@/components/Sidebar";
+import type { Role } from "@prisma/client";
+
+// Icônes de screens/_sidebar.dc.html (tracés 24×24, trait 1,8)
+const ICON = {
+  dashboard: "M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 9h8V3h-8z",
+  accounts: "M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6",
+  opportunities: "M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+  missions: "M3 7h18v13H3zM8 7V4h8v3",
+  profiles: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  activity: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
+  incentives: "M3 3v18h18M7 15l4-4 3 3 6-7",
+  admin:
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+};
+
+const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: "Administrateur",
+  MANAGER: "Manager",
+  COMMERCIAL: "Commercial",
+  CONSULTANT: "Consultant",
+};
+
+/** Liens visibles selon le rôle : un lien n'apparaît que si le rôle peut ouvrir la page. */
+function navFor(role: Role): NavItem[] {
+  const month = formatMonth(monthOf(new Date()));
+  const dashboard: NavItem = { href: "/dashboard", match: "/dashboard", label: "Tableau de bord", icon: ICON.dashboard };
+  if (role === "CONSULTANT") {
+    return [dashboard, { href: `/activity/${month}`, match: "/activity", label: "Mon activité", icon: ICON.activity }];
+  }
+  const items: NavItem[] = [
+    dashboard,
+    { href: "/accounts", match: "/accounts", label: "Comptes", icon: ICON.accounts, section: "Commercial" },
+    { href: "/opportunities", match: "/opportunities", label: "Opportunités", icon: ICON.opportunities },
+    { href: "/missions", match: "/missions", label: "Missions", icon: ICON.missions, section: "Delivery" },
+    { href: "/profiles", match: "/profiles", label: "Profils", icon: ICON.profiles },
+  ];
+  // Activité : vue mensuelle pour ADMIN et MANAGER ; un commercial n'a pas de compte rendu
+  if (role === "ADMIN" || role === "MANAGER") {
+    items.push({ href: `/activity?month=${month}`, match: "/activity", label: "Activité", icon: ICON.activity });
+  }
+  const pilotage: NavItem[] = [];
+  if (incentivesEnabled() && (role === "ADMIN" || role === "MANAGER")) {
+    pilotage.push({ href: "/incentives", match: "/incentives", label: "Incentives", icon: ICON.incentives });
+  }
+  if (role === "ADMIN") pilotage.push({ href: "/admin/users", match: "/admin", label: "Administration", icon: ICON.admin });
+  if (pilotage.length) pilotage[0].section = "Pilotage";
+  return [...items, ...pilotage];
+}
+
+const initialsOf = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-
-
   return (
-    <>
-      <nav className="topnav">
-        <span className="brand-name">Ortal CRM</span>
-        <Link href="/dashboard">Tableau de bord</Link>
-        <Link href="/accounts">Comptes</Link>
-        <Link href="/opportunities">Opportunités</Link>
-        <Link href="/missions">Missions</Link>
-        <Link href="/profiles">Profils</Link>
-        <Link href="/activity">Activité</Link>
-        {incentivesEnabled() && ["ADMIN", "MANAGER"].includes(user.role) && <Link href="/incentives">Incentives</Link>}
-        {user.role === "ADMIN" && <Link href="/admin/users">Administration</Link>}
-        <span className="spacer" />
-        <span className="user-chip">
-          <Link href="/account/password" title="Changer mon mot de passe">
-            {user.name} · {user.role}
-          </Link>
-          <form action={logoutAction}>
-            <button className="secondary small" type="submit">
-              Déconnexion
-            </button>
-          </form>
-        </span>
-      </nav>
-      <div className="container">{children}</div>
-    </>
+    <div className="shell">
+      <Sidebar items={navFor(user.role)} user={{ name: user.name, initials: initialsOf(user.name), roleLabel: ROLE_LABELS[user.role] }} />
+      <main className="shell-main">{children}</main>
+    </div>
   );
 }

@@ -1,0 +1,71 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { logoutAction } from "@/app/(app)/actions";
+
+export type NavItem = {
+  href: string;
+  /** Préfixe d'URL qui rend le lien courant (ex. "/activity" pour /activity/2026-12). */
+  match: string;
+  label: string;
+  icon: string; // tracé SVG (icônes de screens/_sidebar.dc.html)
+  section?: string;
+};
+
+/** Barre latérale sombre de screens/_sidebar.dc.html. Les liens arrivent déjà filtrés par rôle. */
+export function Sidebar({
+  items,
+  user,
+}: {
+  items: NavItem[];
+  user: { name: string; initials: string; roleLabel: string };
+}) {
+  const pathname = usePathname();
+  const current = items
+    .filter((i) => pathname === i.match || pathname.startsWith(`${i.match}/`))
+    .sort((a, b) => b.match.length - a.match.length)[0];
+
+  return (
+    <nav className="shell-nav" aria-label="Navigation principale">
+      <div className="nav-brand">
+        <div className="nav-logo" aria-hidden="true">O</div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <span className="nav-brand-name">Ortal CRM</span>
+          <span className="nav-brand-sub">Ortal Consulting</span>
+        </div>
+      </div>
+
+      <div className="nav-links">
+        {items.map((i) => (
+          <div key={i.href}>
+            {i.section && <div className="nav-section">{i.section}</div>}
+            <Link className="nav-link" href={i.href} aria-current={current === i ? "page" : undefined}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={i.icon} />
+              </svg>
+              <span style={{ flex: 1 }}>{i.label}</span>
+            </Link>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      <div className="nav-user">
+        <div className="nav-avatar" aria-hidden="true">{user.initials}</div>
+        <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+          <Link className="nav-user-name" href="/account/password" title="Changer mon mot de passe">{user.name}</Link>
+          <span className="nav-user-role">{user.roleLabel}</span>
+        </div>
+        <form action={logoutAction}>
+          <button type="submit" className="nav-icon-btn" aria-label="Se déconnecter" title="Se déconnecter">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </nav>
+  );
+}

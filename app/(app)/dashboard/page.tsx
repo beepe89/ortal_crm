@@ -30,31 +30,36 @@ export default async function DashboardPage({
 
   return (
     <>
-      <h1>Tableau de bord</h1>
+      <header className="page-head">
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <span className="eyebrow">Bonjour {user.name.split(" ")[0]}</span>
+          <h1>Tableau de bord</h1>
+        </div>
+      </header>
       {notice === "password" && <div className="notice-box">Mot de passe mis à jour.</div>}
-      <div className="kpi-grid mb">
-        <div className="kpi">
-          <div className="value">{openOpps}</div>
-          <div className="label">Opportunités en cours</div>
+      <div className="kpi-grid">
+        <div className="card kpi">
+          <div className="kpi-label">Opportunités en cours</div>
+          <div className="kpi-value">{openOpps}</div>
         </div>
-        <div className="kpi">
-          <div className="value">{activeMissions}</div>
-          <div className="label">Missions actives</div>
+        <div className="card kpi">
+          <div className="kpi-label">Missions actives</div>
+          <div className="kpi-value">{activeMissions}</div>
         </div>
-        <div className="kpi">
-          <div className="value">{profiles}</div>
-          <div className="label">Consultants actifs</div>
+        <div className="card kpi">
+          <div className="kpi-label">Consultants actifs</div>
+          <div className="kpi-value">{profiles}</div>
         </div>
         {user.role === "ADMIN" && (
-          <Link className="kpi" href={`/activity?month=${formatMonth(month)}`} style={{ color: "inherit", textDecoration: "none" }}>
-            <div className="value">{toValidate}</div>
-            <div className="label">Rapports à valider</div>
+          <Link className="card kpi" href={`/activity?month=${formatMonth(month)}`} style={{ color: "inherit" }}>
+            <div className="kpi-label">Rapports à valider</div>
+            <div className="kpi-value">{toValidate}</div>
           </Link>
         )}
         {consultant && user.role !== "COMMERCIAL" && (
-          <Link className="kpi" href={`/activity/${formatMonth(month)}`} style={{ color: "inherit", textDecoration: "none" }}>
-            <div className="value" style={{ fontSize: 20 }}>{myReport ? STATUS_LABELS[myReport.status] : "À saisir"}</div>
-            <div className="label">Mon rapport de {monthLabel(month)}</div>
+          <Link className="card kpi" href={`/activity/${formatMonth(month)}`} style={{ color: "inherit" }}>
+            <div className="kpi-label">Mon rapport de {monthLabel(month)}</div>
+            <div className="kpi-value" style={{ fontSize: 22 }}>{myReport ? STATUS_LABELS[myReport.status] : "À saisir"}</div>
           </Link>
         )}
       </div>
