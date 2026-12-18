@@ -2,12 +2,13 @@
 import { z } from "zod";
 import { levelFromYears } from "@/lib/skill-levels";
 
-export const PROMPT_VERSION = "job-enrich@2";
+export const PROMPT_VERSION = "job-enrich@3";
 
 const evidence = z.string().nullable().describe("Exact passage copied from the offer that supports the value (max 160 characters), or null when the value is null.");
 const field = <T extends z.ZodTypeAny>(value: T) => z.object({ value: value.nullable(), evidence });
 
-export const POSTER_TYPES = ["END_CLIENT", "IT_SERVICES", "RECRUITMENT_AGENCY", "UNKNOWN"] as const;
+export const POSTER_TYPES = ["END_CLIENT", "IT_SERVICES", "RECRUITMENT_AGENCY", "PLATFORM", "UMBRELLA", "UNKNOWN"] as const;
+export const COMPANY_SIZES = ["TPE", "PME", "ETI", "GE"] as const;
 export const PROJECT_TYPES = ["S4_MIGRATION", "ROLLOUT", "UPGRADE", "RUN_AMS", "GREENFIELD", "OTHER"] as const;
 export const CONTRACT_TYPES = ["CDI", "CDD", "FREELANCE", "OTHER"] as const;
 export const REMOTE = ["NONE", "PARTIAL", "FULL"] as const;
@@ -31,6 +32,26 @@ export const JobEnrichment = z.object({
   dailyRate: field(z.number()).describe("Daily rate in euros, only if stated"),
   remote: field(z.enum(REMOTE)),
   confidence: z.number().min(0).max(1).describe("Your confidence in the whole reading, 0–1"),
+  // WO-007: what the text says about the client behind the offer (optional: readings before job-enrich@3 have none)
+  clues: z
+    .object({
+      sector: z.object({
+        value: z.string().nullable().describe("Business sector of the client as stated, e.g. 'cosmétique', 'industrie automobile', 'grande distribution'"),
+        nafSection: z.string().nullable().describe("NAF rev.2 section letter A–U matching that sector when clear (C manufacturing, G trade, K finance, D energy, H transport…), else null"),
+        evidence,
+      }),
+      companySize: z.object({ value: z.enum(COMPANY_SIZES).nullable().describe("TPE <10, PME <250, ETI <5000, GE ≥5000 employees, only from the text"), evidence }),
+      site: z.object({
+        city: z.string().nullable(),
+        department: z.string().nullable().describe("French department number, e.g. '69', '92', '2A'"),
+        name: z.string().nullable().describe("A named site: 'usine de Saint-Priest', 'siège à La Défense'"),
+        evidence,
+      }),
+      descriptors: z.array(z.object({ value: z.string(), evidence: z.string() })).describe("Up to 5 phrases that identify the client: 'leader européen de la cosmétique', 'acteur majeur du rail'"),
+      program: z.object({ value: z.string().nullable().describe("Programme or project name, e.g. 'programme Phoenix'"), evidence }),
+      stack: z.array(z.string()).describe("Up to 15 named SAP modules, versions and other tools (Salesforce, Kyriba…)"),
+    })
+    .optional(),
 });
 export type JobEnrichment = z.infer<typeof JobEnrichment>;
 
@@ -41,7 +62,9 @@ Rules:
 - Every non-null value comes with "evidence": a short passage copied verbatim from the offer (max 160 characters).
 - relevant is false when SAP is only a nice-to-have tool for a non-SAP job (e.g. an accountant "who knows SAP").
 - posterType: END_CLIENT when the company recruits for itself; IT_SERVICES for an ESN / consulting firm placing people at a client; RECRUITMENT_AGENCY for a recruitment firm; UNKNOWN otherwise.
+- posterType: PLATFORM for a freelance marketplace (Malt, Collective.work, Freelance.com…); UMBRELLA for a portage salarial company.
 - endClient: only when the offer names the final client.
+- clues: what the text says about the client behind the offer (sector, size, site, identifying phrases, programme name, tools). Copy what the text says; never guess or name a company that the text does not name.
 - Never extract the names, emails or phone numbers of recruiters or contacts.`;
 
 const MONTHS: Record<string, string> = {
@@ -138,5 +161,46 @@ export function fakeJobDefault(input: string): JobEnrichment {
       [/télétravail/i, "PARTIAL"],
     ]),
     confidence: company ? 0.7 : 0.5,
+    clues: fakeClues(text, skills.map((s) => s.name)),
+  };
+}
+
+const SECTORS: [RegExp, string, string][] = [
+  [/cosm[ée]tique|beaut[ée]/i, "cosmétique", "C"],
+  [/pharma|laboratoire|sant[ée]/i, "pharmacie", "C"],
+  [/industri|usine|manufactur|a[ée]ronautique|automobile/i, "industrie", "C"],
+  [/[ée]nergie|[ée]lectricit|gaz\b/i, "énergie", "D"],
+  [/distribution|retail|commerce|enseigne/i, "distribution", "G"],
+  [/agro|alimentaire|coop[ée]rative agricole/i, "agroalimentaire", "C"],
+  [/banque|assurance|financ/i, "finance", "K"],
+  [/transport|logistique|ferroviaire|rail/i, "transport", "H"],
+];
+const SIZES: [RegExp, (typeof COMPANY_SIZES)[number]][] = [
+  [/grand groupe|grand compte|groupe international|leader (?:européen|mondial|français)|\d{2}\s?\d{3} (?:collaborateurs|salariés)/i, "GE"],
+  [/\bETI\b|entreprise de taille intermédiaire/i, "ETI"],
+  [/\bPME\b/i, "PME"],
+];
+const CITY_DEPARTMENTS: [RegExp, string, string][] = [
+  [/\blyon(?:nais|naise)?\b|villeurbanne|saint-priest/i, "Lyon", "69"], [/\bparis(?:ien|ienne)?\b|la défense/i, "Paris", "75"],
+  [/\bmarseille\b|sud-est|provence/i, "Marseille", "13"], [/\btoulouse\b/i, "Toulouse", "31"], [/\bbordeaux\b/i, "Bordeaux", "33"],
+  [/\bnantes\b/i, "Nantes", "44"], [/\blille\b/i, "Lille", "59"], [/\breims\b/i, "Reims", "51"], [/\btours\b/i, "Tours", "37"],
+];
+
+/** Clues read by keyword rules (fake provider only). */
+function fakeClues(text: string, stack: string[]): NonNullable<JobEnrichment["clues"]> {
+  const sector = SECTORS.find(([re]) => re.test(text));
+  const size = SIZES.find(([re]) => re.test(text));
+  const city = CITY_DEPARTMENTS.find(([re]) => re.test(text));
+  const descriptors = [...text.matchAll(/(?:leader|acteur (?:majeur|incontournable)|grand groupe|groupe international|enseigne)[^.,;]{3,60}/gi)]
+    .slice(0, 5)
+    .map((m) => ({ value: m[0].trim(), evidence: quote(text, new RegExp(m[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))! }));
+  const program = /programme\s+[«"]?([A-Z][\w-]+)/.exec(text);
+  return {
+    sector: sector ? { value: sector[1], nafSection: sector[2], evidence: quote(text, sector[0]) } : { value: null, nafSection: null, evidence: null },
+    companySize: size ? { value: size[1], evidence: quote(text, size[0]) } : { value: null, evidence: null },
+    site: city ? { city: city[1], department: city[2], name: null, evidence: quote(text, city[0]) } : { city: null, department: null, name: null, evidence: null },
+    descriptors,
+    program: program ? { value: `programme ${program[1]}`, evidence: quote(text, /programme\s+/) } : { value: null, evidence: null },
+    stack,
   };
 }

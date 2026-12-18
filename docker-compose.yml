@@ -53,6 +53,9 @@ services:
       # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
       MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
       MARKET_DEMO: ${MARKET_DEMO:-false}
+      # WO-007: web search for the end client (billed), off by default
+      END_CLIENT_WEB_SEARCH: ${END_CLIENT_WEB_SEARCH:-false}
+      END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
@@ -98,6 +101,9 @@ services:
       # job sources queried (comma-separated); MARKET_DEMO=true reads demo fixtures when a key is missing
       MARKET_SOURCES: ${MARKET_SOURCES:-adzuna}
       MARKET_DEMO: ${MARKET_DEMO:-false}
+      # WO-007: web search for the end client (billed), off by default
+      END_CLIENT_WEB_SEARCH: ${END_CLIENT_WEB_SEARCH:-false}
+      END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:

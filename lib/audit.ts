@@ -70,6 +70,9 @@ export const AUDIT_LABELS: Record<string, string> = {
   "sponsorship.create": "Lien d'incentive créé",
   "sponsorship.close": "Lien d'incentive clos",
   "sponsorship.delete": "Lien d'incentive supprimé",
+  "signal.end_client_confirm": "Client final confirmé",
+  "signal.end_client_reject": "Client final écarté",
+  "signal.end_client_convert": "Opportunité créée chez le client final",
 };
 
 /** Libellés des champs dans l'historique. */

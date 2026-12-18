@@ -10,7 +10,7 @@ Work orders (WO) turn the spec (`docs/specs/next-features.md`) into units of wor
 | [WO-004](WO-004-market-watch-signals.md) | F5 — Market watch and AI signals | WO-002, WO-003 | Done (PR #14, landed via #17) |
 | [WO-005](WO-005-rates-margin-fixed-price.md) | F3 — Dual rates, margin, fixed-price missions | WO-003 | Done (PR #15, landed via #17) |
 | [WO-006](WO-006-dashboard-opportunity-ui.md) | Dashboard and opportunity page from the reference | WO-002 to WO-005 | Done (PR #16, landed via #17) |
-| [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | To do |
+| [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | In review |
 
 ## Running several WOs in one unattended session
 

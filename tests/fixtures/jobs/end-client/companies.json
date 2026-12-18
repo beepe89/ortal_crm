@@ -1,0 +1,74 @@
+{
+ "results": [
+  {
+   "siren": "900000001",
+   "nom_complet": "COSMETIQUES ALPINA",
+   "nom_raison_sociale": "COSMETIQUES ALPINA",
+   "nature_juridique": "5599",
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE",
+   "siege": {
+    "siret": "90000000100011",
+    "adresse": "GRENOBLE",
+    "libelle_commune": "GRENOBLE",
+    "departement": "38"
+   }
+  },
+  {
+   "siren": "900000002",
+   "nom_complet": "FONDERIES RIVIERE",
+   "nom_raison_sociale": "FONDERIES RIVIERE",
+   "nature_juridique": "5599",
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE",
+   "siege": {
+    "siret": "90000000200011",
+    "adresse": "LYON",
+    "libelle_commune": "LYON",
+    "departement": "69"
+   }
+  },
+  {
+   "siren": "900000003",
+   "nom_complet": "MECANIQUE RHODANIENNE",
+   "nom_raison_sociale": "MECANIQUE RHODANIENNE",
+   "nature_juridique": "5599",
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE",
+   "siege": {
+    "siret": "90000000300011",
+    "adresse": "VENISSIEUX",
+    "libelle_commune": "VENISSIEUX",
+    "departement": "69"
+   }
+  },
+  {
+   "siren": "900000004",
+   "nom_complet": "PLASTURGIE LYONNAISE",
+   "nom_raison_sociale": "PLASTURGIE LYONNAISE",
+   "nature_juridique": "5599",
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE",
+   "siege": {
+    "siret": "90000000400011",
+    "adresse": "LYON",
+    "libelle_commune": "LYON",
+    "departement": "69"
+   }
+  },
+  {
+   "siren": "900000005",
+   "nom_complet": "GROUPE VERNAY",
+   "nom_raison_sociale": "GROUPE VERNAY",
+   "nature_juridique": "5599",
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE",
+   "siege": {
+    "siret": "90000000500011",
+    "adresse": "LYON",
+    "libelle_commune": "LYON",
+    "departement": "69"
+   }
+  }
+ ]
+}

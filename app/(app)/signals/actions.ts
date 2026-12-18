@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { convertSignal, ConvertError } from "@/lib/market/convert";
+import { convertEndClient, convertSignal, ConvertError } from "@/lib/market/convert";
+import { confirmGuess, rejectGuess, EndClientError } from "@/lib/market/end-client";
 import { DISMISS_REASONS } from "@/lib/market/view";
 
 const back = (id: string, params: Record<string, string> = {}) => {
@@ -75,4 +76,44 @@ export async function reopenSignalAction(fd: FormData) {
   await audit(user.id, "signal.reopen", { type: "MarketSignal", id: s.id }, {});
   revalidatePath("/signals");
   back(s.id);
+}
+
+// ---------------------------------------------------------------- WO-007: end client
+const guessBack = (fd: FormData, params: Record<string, string> = {}) => back(String(fd.get("signalId") ?? ""), params);
+
+export async function confirmEndClientAction(fd: FormData) {
+  const user = await requireRole("ADMIN", "COMMERCIAL");
+  try {
+    await confirmGuess(String(fd.get("guessId") ?? ""), user.id);
+  } catch (e) {
+    if (e instanceof EndClientError) return guessBack(fd, { error: e.message });
+    throw e;
+  }
+  revalidatePath("/signals");
+  guessBack(fd, { done: "end_client_confirmed" });
+}
+
+export async function rejectEndClientAction(fd: FormData) {
+  const user = await requireRole("ADMIN", "COMMERCIAL");
+  try {
+    await rejectGuess(String(fd.get("guessId") ?? ""), user.id);
+  } catch (e) {
+    if (e instanceof EndClientError) return guessBack(fd, { error: e.message });
+    throw e;
+  }
+  revalidatePath("/signals");
+  guessBack(fd);
+}
+
+export async function convertEndClientAction(fd: FormData) {
+  const user = await requireRole("ADMIN", "COMMERCIAL");
+  let opportunityId: string;
+  try {
+    opportunityId = (await convertEndClient(String(fd.get("guessId") ?? ""), user.id, { useSiren: fd.get("useSiren") === "on" })).opportunityId;
+  } catch (e) {
+    if (e instanceof ConvertError) return guessBack(fd, { error: e.message });
+    throw e;
+  }
+  revalidatePath("/signals");
+  redirect(`/opportunities/${opportunityId}?fromSignal=1`);
 }
