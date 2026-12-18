@@ -21,7 +21,8 @@ export function relevantText(text: string, extraTerms: string[] = []): boolean {
   return extraTerms.filter((x) => !/^sap$/i.test(x)).some((x) => new RegExp(`(^|[^a-z])${fold(x).replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}([^a-z]|$)`).test(t));
 }
 
-export const sirenOf = (id: string | null | undefined): string | null => {
-  const d = (id ?? "").replace(/\s/g, "");
+export const sirenOf = (id: string | number | null | undefined): string | null => {
+  // real DECP rows sometimes carry the SIRET as a number
+  const d = String(id ?? "").replace(/\s/g, "");
   return /^\d{14}$/.test(d) || /^\d{9}$/.test(d) ? d.slice(0, 9) : null;
 };

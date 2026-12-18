@@ -12,7 +12,7 @@ const BASE = "https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets";
 const DATASETS = ["decp-2022-marches-valides", "decp-v3-marches-valides"];
 
 export type DecpRecord = {
-  id: string; objet: string; acheteur_id: string | null; acheteur_nom?: string | null; titulaire_id_1: string | null; titulaire_typeidentifiant_1?: string | null;
+  id: string; objet: string; acheteur_id: string | number | null; acheteur_nom?: string | null; titulaire_id_1: string | number | null; titulaire_typeidentifiant_1?: string | null;
   montant: string | number | null; datenotification: string | null; dureemois: string | number | null; datepublicationdonnees?: string | null;
   codecpv?: string | null; lieuexecution_code?: string | null; dureemoismodification?: string | number | null; objetmodification?: string | null;
 };
@@ -21,7 +21,7 @@ const num = (v: unknown) => (v === null || v === undefined || v === "CDL" || v =
 const addMonths = (d: Date, m: number) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, d.getUTCDate()));
 
 export function mapDecp(r: DecpRecord, dataset = "decp"): RawEvidence | null {
-  if (!r.datenotification || !relevantText(r.objet)) return null;
+  if (!r.datenotification || !r.objet || !relevantText(String(r.objet))) return null;
   const start = new Date(`${r.datenotification.slice(0, 10)}T00:00:00Z`);
   // a renewal or extension (« reconduction ») replaces the initial duration
   const months = num(r.dureemoismodification) ?? num(r.dureemois);
@@ -69,10 +69,13 @@ export const decp: Collector = {
     }
     const sinceDay = since.toISOString().slice(0, 10);
     for (const ds of DATASETS) {
+      // decp-v3 stores the date as text and refuses any comparison on it (HTTP 400, checked live): both datasets hold
+      // only a few hundred SAP contracts, so the date is filtered here
       for (let offset = 0; offset < 2000; offset += 100) {
-        const where = `objet like "%SAP%" and datepublicationdonnees >= date'${sinceDay}'`;
+        const where = `objet like "%SAP%"`;
         const page = await getJson<{ results: DecpRecord[] }>(`${BASE}/${ds}/records?where=${encodeURIComponent(where)}&order_by=datepublicationdonnees%20desc&limit=100&offset=${offset}`);
         for (const r of page.results) {
+          if (String(r.datepublicationdonnees ?? r.datenotification ?? "") < sinceDay) continue;
           const e = mapDecp(r, ds);
           if (e) out.push(e);
         }
