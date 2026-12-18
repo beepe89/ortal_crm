@@ -15,10 +15,10 @@ const STAT_LABEL: Record<string, string> = {
   due: "relances prévues", sent: "envoyés", duplicates: "déjà envoyés", failed: "échecs", escalations: "escalades",
   checked: "documents vérifiés", deleted: "fichiers supprimés", postingsPurged: "offres purgées",
   fetched: "offres lues", created: "nouvelles", filtered: "sans SAP", enriched: "lues par l'IA", cached: "en cache",
-  irrelevant: "hors sujet", signalsCreated: "signaux créés", signalsUpdated: "signaux enrichis", signalsRemoved: "signaux vides retirés", reread: "offres relues", endClientPostings: "offres d'intermédiaires", endClientGuesses: "clients finaux proposés", webCalls: "recherches web", llmCalls: "appels IA",
+  irrelevant: "hors sujet", signalsCreated: "signaux créés", signalsUpdated: "signaux enrichis", signalsRemoved: "signaux vides retirés", reread: "offres relues", endClientPostings: "offres d'intermédiaires", endClientGuesses: "clients finaux proposés", webCalls: "recherches web", new: "nouveaux éléments", resolved: "rattachés", pending: "en attente", facts: "faits", dropped: "faits écartés", accountsRefreshed: "comptes recalculés", watches: "suivis", accounts: "comptes avec du nouveau", evidenceTextPurged: "textes purgés (24 mois)", llmCalls: "appels IA",
   tokensIn: "jetons en entrée", tokensOut: "jetons en sortie", signals: "signaux",
 };
-const HIDDEN = new Set(["providerCalls"]);
+const HIDDEN = new Set(["providerCalls", "bySource"]);
 // Estimated LLM cost, only when prices are configured (USD per million tokens), never hard-coded
 const PRICE_IN = Number(process.env.LLM_PRICE_INPUT_PER_MTOK || NaN);
 const PRICE_OUT = Number(process.env.LLM_PRICE_OUTPUT_PER_MTOK || NaN);

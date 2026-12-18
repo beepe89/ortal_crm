@@ -41,8 +41,8 @@ function navFor(role: Role, openSignals: number): NavItem[] {
     { href: "/opportunities", match: "/opportunities", label: "Opportunités", icon: ICON.opportunities },
     ...(role === "ADMIN" || role === "COMMERCIAL"
       ? [
-          { href: "/signals", match: "/signals", label: "Signaux IA", icon: ICON.signals, badge: openSignals },
-          { href: "/radar/resolve", match: "/radar", label: "Radar SAP", icon: ICON.radar },
+          // the radar replaces the job-offer signals in the sidebar; /signals stays reachable from /radar (WO-009)
+          { href: "/radar", match: "/radar", label: "Radar", icon: ICON.radar, badge: openSignals },
         ]
       : []),
     { href: "/missions", match: "/missions", label: "Missions", icon: ICON.missions, section: "Delivery" },

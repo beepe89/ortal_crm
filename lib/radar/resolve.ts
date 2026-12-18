@@ -4,7 +4,7 @@ import type { ResolutionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { lookupCompany } from "@/lib/companies";
-import { companyKey } from "@/lib/market/normalize";
+import { companyKey, displayName } from "@/lib/market/normalize";
 
 export type Resolution = {
   resolution: ResolutionStatus;
@@ -72,7 +72,9 @@ export async function confirmResolution(evidenceId: string, userId: string, targ
     if (!(await prisma.account.findUnique({ where: { id: target.accountId } }))) throw new ResolveError("Compte introuvable.");
     accountId = target.accountId;
   } else {
-    const name = e.candidateName ?? e.companyName;
+    // the name as written in the source (mixed case) rather than the register's capitals
+    const names = [e.companyName, e.candidateName].filter((x): x is string => !!x);
+    const name = names.length ? displayName(names) : null;
     if (!name) throw new ResolveError("Aucune entreprise à créer : choisis un compte existant.");
     const siren = e.candidateSiren ?? e.siren;
     const existing = siren ? await prisma.account.findUnique({ where: { siren } }) : null;
@@ -81,6 +83,8 @@ export async function confirmResolution(evidenceId: string, userId: string, targ
   }
   const ids = await sameCompany(e);
   await link(ids, accountId, userId);
+  const { refreshAccount } = await import("@/lib/radar/account");
+  await refreshAccount(accountId, new Date());
   await audit(userId, "radar.resolve", { type: "Evidence", id: e.id }, { accountId, evidences: ids.length });
   return { accountId, linked: ids.length };
 }

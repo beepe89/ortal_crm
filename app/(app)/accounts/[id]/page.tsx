@@ -5,6 +5,8 @@ import { requireStaff } from "@/lib/auth";
 import { ACCOUNT_STATUS_LABELS, CONTACT_ROLE_LABELS, STAGE_LABELS, contactName, fmtDate } from "@/lib/crm";
 import { addContactAction, updateAccountAction } from "../actions";
 import { AccountFields } from "../AccountFields";
+import { loadAccountRadar } from "@/lib/radar/view";
+import { RadarTab } from "./RadarTab";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +19,12 @@ export default async function AccountPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; tab?: string }>;
 }) {
   const user = await requireStaff();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, tab } = await searchParams;
+  const canRadar = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
   const canEdit = ["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role);
 
   const account = await prisma.account.findUnique({
@@ -57,6 +60,13 @@ export default async function AccountPage({
         <span className={`badge ACC_${account.status}`}>{ACCOUNT_STATUS_LABELS[account.status]}</span>
       </div>
       {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      {canRadar && (
+        <nav className="segmented mb" aria-label="Vues du compte" style={{ alignSelf: "flex-start" }}>
+          <Link href={`/accounts/${account.id}`} aria-current={tab !== "radar" ? "true" : undefined}>Fiche</Link>
+          <Link href={`/accounts/${account.id}?tab=radar`} aria-current={tab === "radar" ? "true" : undefined}>Radar SAP{account.heat !== null ? ` · ${account.heat}` : ""}</Link>
+        </nav>
+      )}
+      {canRadar && tab === "radar" ? <RadarTab accountId={account.id} d={(await loadAccountRadar(account.id, user.id))!} /> : <>
 
       <div className="card">
         <div className="form-grid">
@@ -158,6 +168,7 @@ export default async function AccountPage({
           </tbody>
         </table>
       </div>
+      </>}
     </>
   );
 }

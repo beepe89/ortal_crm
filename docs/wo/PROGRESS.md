@@ -125,7 +125,8 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | Order | Branch | PR base | PR |
 | --- | --- | --- | --- |
 | 0 | `fix/job-enrich-grammar` (production bug found by the market watch run of 10:40) | `main` | #27 |
-| 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | — |
+| 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | #28 |
+| 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | — |
 
 ## Run-level decisions (run 2)
 
@@ -149,3 +150,9 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 Done: migration `7_20261218_radar_evidence` (Evidence, Fact, RadarSource, DoNotContact); collectors in `lib/radar/sources/` for job postings, BOAMP, TED, DECP, BODACC and press RSS, each with a pure mapping tested on recorded responses (`tests/fixtures/radar/`); uploads (PDF, DOCX, public URL with robots.txt); resolution (SIREN → account, name → account, else candidate from the register, never auto-created); fact extraction `radar-facts@1` (flat schema, quotes checked, cached by text hash); job `radar_collect` 05:30; 24-month text purge in cleanup; `/radar/sources` (ADMIN, « Tester », add feed, add document) and `/radar/resolve` (ADMIN, COMMERCIAL); "Radar SAP" in the sidebar.
 Tests: vitest 193; e2e `wo8` 22/22; wo2, wo3, wo4, wo6, wo7 and crm2 green. Live check of `radar-facts@1` with the production key on one fictional tender: schema accepted, ECC 6.0 and the migration project found, 1 fact dropped for an inexact quote.
 Decisions: DECP through data.economie.gouv.fr instead of the Parquet; structured facts for DECP and job postings (no LLM call); intermediaries' offers become evidence only once their end client is confirmed (WO-007); BODACC « modification » notices kept only for restructurings; press articles read from the feed summary unless a source allows the page.
+
+### WO-009 — done (PR opened, not merged)
+
+Done: migration `8_20261218_radar_accounts` (Account picture, heat, history, register size; `RadarWeights` v1 active with the spec's weights; `AccountWatch`); `lib/radar/picture.ts` and `lib/radar/heat.ts` (pure, tested: ECC without S/4HANA scores a higher need than after an S/4HANA go-live; renewals; contradictions shown); `lib/radar/account.ts` recomputes after each radar run and each resolution; `/radar` (filters region, sector, size, product, phase, relation, watched; sparkline), `/radar/renewals`, the account « Radar SAP » tab (heat breakdown, picture lines numbered to their evidence, timeline, watch); job `radar_watch` 07:15 with a « ce qui a changé » paragraph (`radar-changes@1`); « Radar » replaces « Signaux IA » in the sidebar.
+Tests: vitest 201; e2e `wo9` 17/17, `wo8` 22/22.
+Decisions: captures in the `claude` theme only, since `not_claude` arrives with WO-012 (whose PR captures every page in both themes); new accounts take the name as written in the source rather than the register's capitals; the sidebar badge of « Radar » keeps the open job-offer signals count.

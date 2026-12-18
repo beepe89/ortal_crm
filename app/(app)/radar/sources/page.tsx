@@ -22,7 +22,7 @@ export default async function RadarSourcesPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <nav className="breadcrumb" aria-label="Fil d'Ariane"><Link href="/radar/resolve">Radar SAP</Link> / Sources</nav>
+      <nav className="breadcrumb" aria-label="Fil d'Ariane"><Link href="/radar">Radar SAP</Link> / Sources</nav>
       <header className="page-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <h1>Sources du radar</h1>

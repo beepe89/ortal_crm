@@ -108,3 +108,16 @@ export async function ignoreResolutionAction(fd: FormData) {
   revalidatePath("/radar/resolve");
   redirect("/radar/resolve?ignored=1");
 }
+
+// ---------------------------------------------------------------- watch (WO-009)
+export async function toggleWatchAction(fd: FormData) {
+  const user = await requireRole("ADMIN", "COMMERCIAL", "MANAGER");
+  const accountId = s(fd, "accountId");
+  const key = { userId_accountId: { userId: user.id, accountId } };
+  const existing = await prisma.accountWatch.findUnique({ where: key });
+  if (existing) await prisma.accountWatch.delete({ where: key });
+  else await prisma.accountWatch.create({ data: { userId: user.id, accountId } });
+  await audit(user.id, existing ? "radar.unwatch" : "radar.watch", { type: "Account", id: accountId }, {});
+  revalidatePath(`/accounts/${accountId}`);
+  redirect(`/accounts/${accountId}?tab=radar`);
+}

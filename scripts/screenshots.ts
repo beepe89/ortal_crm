@@ -77,6 +77,20 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
   // WO-008: radar sources and resolution queue
   { name: "radar-sources", as: "admin", path: "/radar/sources", fullPage: true },
   { name: "radar-resolve", as: "admin", path: "/radar/resolve", fullPage: true },
+  // WO-009: radar list, renewals, account radar tab
+  { name: "radar", as: "admin", path: "/radar" },
+  { name: "radar-renewals", as: "admin", path: "/radar/renewals" },
+  {
+    name: "account-radar",
+    as: "admin",
+    fullPage: true,
+    path: async (page) => {
+      await page.goto(`${BASE_URL}/radar`);
+      const href = await page.locator('main tbody a[href*="tab=radar"]', { hasText: "Énergies du Sud" }).first().getAttribute("href");
+      if (!href) throw new Error("Énergies du Sud absent du radar (seed ?)");
+      return href;
+    },
+  },
   { name: "login", as: "anonymous", path: "/login" },
 ];
 

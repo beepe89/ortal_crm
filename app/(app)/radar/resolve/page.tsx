@@ -29,7 +29,7 @@ export default async function RadarResolvePage({ searchParams }: { searchParams:
 
   return (
     <>
-      <nav className="breadcrumb" aria-label="Fil d'Ariane">Radar SAP / Entreprises à rattacher</nav>
+      <nav className="breadcrumb" aria-label="Fil d'Ariane"><Link href="/radar">Radar SAP</Link> / Entreprises à rattacher</nav>
       <header className="page-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <h1>Entreprises à rattacher</h1>

@@ -59,5 +59,6 @@ export async function addDocument(input: { file?: { bytes: Buffer; name: string;
   const usage = { llmCalls: 0, tokensIn: 0, tokensOut: 0 };
   const stats = await storeEvidence([raw], usage, { accountId: input.accountId ?? undefined, userId: input.userId });
   if (stats.new === 0) throw new RadarUploadError("Ce document est déjà dans le radar.");
+  if (input.accountId) await (await import("@/lib/radar/account")).refreshAccount(input.accountId, now);
   return { ...stats, ...usage };
 }
