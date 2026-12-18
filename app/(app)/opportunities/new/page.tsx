@@ -27,8 +27,8 @@ export default async function NewOpportunityPage({
     <>
       <p className="small"><Link href="/opportunities">← Opportunités</Link></p>
       <h1>Nouvelle opportunité</h1>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      <div className="panel">
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      <div className="card">
         <form action={createOpportunityAction}>
           <OpportunityFields
             o={{ accountId: account, ownerId: me.id }}

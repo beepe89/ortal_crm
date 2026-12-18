@@ -13,21 +13,36 @@ const STAGE_LABELS: Record<string, string> = {
   LOST: "Perdue",
 };
 
-export default async function OpportunitiesPage() {
+const FILTERS = ["LEAD", "QUALIFIED", "PROPOSAL", "NEGOTIATION", "WON", "LOST"] as const;
+
+export default async function OpportunitiesPage({ searchParams }: { searchParams: Promise<{ stage?: string }> }) {
   await requireStaff();
+  const { stage } = await searchParams;
+  const filter = (FILTERS as readonly string[]).includes(stage ?? "") ? (stage as (typeof FILTERS)[number]) : null;
+  const counts = await prisma.opportunity.groupBy({ by: ["stage"], _count: true });
   const opportunities = await prisma.opportunity.findMany({
+    where: filter ? { stage: filter } : {},
     include: { owner: true, account: { select: { id: true, name: true } }, requiredSkills: { include: { skill: true } } },
     orderBy: { createdAt: "desc" },
   });
 
   return (
     <>
-      <div className="row space-between mb">
+      <div className="page-head">
         <h1>Opportunités</h1>
         <Link className="btn" href="/opportunities/new">+ Nouvelle opportunité</Link>
       </div>
-      <div className="panel">
-        <table>
+      <nav className="segmented" aria-label="Filtrer par étape" style={{ alignSelf: "flex-start" }}>
+        <Link href="/opportunities" aria-current={!filter ? "true" : undefined}>Toutes <span className="num">{counts.reduce((t, c) => t + c._count, 0)}</span></Link>
+        {FILTERS.map((f) => (
+          <Link key={f} href={`/opportunities?stage=${f}`} aria-current={filter === f ? "true" : undefined}>
+            {STAGE_LABELS[f]} <span className="num">{counts.find((c) => c.stage === f)?._count ?? 0}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="card card--flush">
+        <div className="table-wrap">
+        <table className="table">
           <thead>
             <tr>
               <th>Opportunité</th>
@@ -68,6 +83,7 @@ export default async function OpportunitiesPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </>
   );

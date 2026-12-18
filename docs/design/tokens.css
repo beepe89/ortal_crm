@@ -342,3 +342,30 @@ span.ag-cell:hover { filter: none; }
 .rate-bar--high > span { background: #22A06B; }
 .chip--confidential { display: inline-flex; align-items: center; gap: 5px; background: var(--ink); color: #FFFFFF; }
 .table td.num, .table th.num { white-space: nowrap; }
+
+/* ---------------------------------------------------------------- Added with WO-006 (dashboard, opportunity) */
+.search-box { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; min-width: 300px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+.search-box input { border: none; outline: none; background: transparent; font: inherit; font-size: 14px; color: var(--ink); flex: 1; padding: 0; min-width: 0; box-shadow: none; }
+.search-box:focus-within { border-color: #C7CDFE; box-shadow: 0 0 0 3px rgba(88, 104, 255, 0.15); }
+.search-results { position: absolute; top: 46px; left: 0; right: 0; z-index: 30; margin: 0; padding: 6px; list-style: none; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(13, 18, 34, 0.12); max-height: 360px; overflow: auto; }
+.search-results a { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; color: var(--ink); font-size: 14px; }
+.search-results [aria-selected='true'] a { background: var(--surface-accent); }
+.todo-row { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
+.todo-row:last-child { border-bottom: none; }
+.todo-icon { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.btn--soft { background: #EEF0FF; color: #3A49E6; border: none; box-shadow: none; }
+.btn--soft:hover { background: #E3E6FF; color: #2733B8; }
+.stage-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: #F7F8FC; }
+.avail-cell { display: inline-block; min-width: 56px; text-align: center; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.avail-cell--busy { background: #F0F2F8; color: var(--muted); }
+.avail-cell--partial { background: var(--success-bg); color: var(--success-ink); }
+.avail-cell--idle { background: #FFE9D6; color: #8A3B00; }
+.stepper { display: flex; gap: 6px; padding: 6px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.stepper .step { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 10px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.stepper .step-num { width: 20px; height: 20px; border-radius: var(--r-pill); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; background: #EEF0F6; color: var(--muted); }
+.stepper .step--done { background: #EEF0FF; color: #3A49E6; }
+.stepper .step--done .step-num { background: #C7CDFE; color: #2F3CCB; }
+.stepper .step--current { background: linear-gradient(180deg, #5868FF 0%, #4351F2 100%); color: #FFFFFF; font-weight: 600; box-shadow: 0 6px 16px rgba(67, 81, 242, 0.28); }
+.stepper .step--current .step-num { background: rgba(255, 255, 255, 0.25); color: #FFFFFF; }
+.score-bar-h { display: inline-block; width: 76px; height: 6px; border-radius: var(--r-pill); background: var(--border-soft); vertical-align: middle; overflow: hidden; margin-right: 10px; }
+.score-bar-h > span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--progress-gradient); }

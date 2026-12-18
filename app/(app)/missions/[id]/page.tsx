@@ -27,11 +27,11 @@ export default async function MissionDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; consultant?: string }>;
 }) {
   const user = await requireStaff();
   const { id } = await params;
-  const { error, saved } = await searchParams;
+  const { error, saved, consultant: proposed } = await searchParams;
 
   const mission = await prisma.mission.findUnique({
     where: { id },
@@ -71,9 +71,9 @@ export default async function MissionDetailPage({
 
   return (
     <>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      {saved && <div className="notice-box" role="status">Mission enregistrée.</div>}
-      <div className="row space-between mb">
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      {saved && <div className="banner banner--success" role="status">Mission enregistrée.</div>}
+      <div className="page-head">
         <h1>{mission.title}</h1>
         <div className="row">
           <span className={`badge ${mission.status}`}>{STATUS_LABELS[mission.status]}</span>
@@ -81,7 +81,7 @@ export default async function MissionDetailPage({
         </div>
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Détails</h2>
         <div className="form-grid">
           <div><span className="muted small">Compte</span><br /><Link href={`/accounts/${mission.account.id}`}>{mission.account.name}</Link></div>
@@ -126,7 +126,7 @@ export default async function MissionDetailPage({
       />
 
       {seeMoney && (
-        <div className="panel" id="facturation">
+        <div className="card" id="facturation">
           <div className="row space-between">
             <h2>Facturation</h2>
             <span className="chip">{mission.billingType === "FIXED_PRICE" ? "Forfait" : "Régie (au jour)"}</span>
@@ -138,7 +138,7 @@ export default async function MissionDetailPage({
                 {" · "}jalons <strong className="num">{fmtEur(milestoneSum)}</strong>
                 {mission.fixedAmount && Math.abs(milestoneSum - Number(mission.fixedAmount)) > 0.005 && <span className="chip chip--warning" style={{ marginLeft: 8 }}>La somme des jalons doit égaler le forfait</span>}
               </p>
-              <table>
+              <table className="table">
                 <thead><tr><th>Jalon</th><th>Échéance</th><th className="r">Montant</th><th>Statut</th>{isAdmin && <th />}</tr></thead>
                 <tbody>
                   {mission.milestones.map((m) => (
@@ -204,9 +204,9 @@ export default async function MissionDetailPage({
         </div>
       )}
 
-      <div className="panel">
+      <div className="card">
         <h2>Staffing</h2>
-        <table>
+        <table className="table">
           <thead>
             <tr>
               <th>Consultant</th><th>Rôle</th><th>Allocation</th><th>Période</th>
@@ -285,6 +285,7 @@ export default async function MissionDetailPage({
             consultants={consultants.map((c) => ({ id: c.id, label: `${c.user.name} — ${c.title}`, freelance: c.contractType === "FREELANCE", targetRate: isAdmin && c.targetRate != null ? Number(c.targetRate) : null }))}
             showSellRate={seeSell}
             showConsultantRate={isAdmin}
+            initialConsultantId={proposed}
           />
         )}
       </div>

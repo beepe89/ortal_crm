@@ -33,6 +33,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "consultant.contract": "Type de contrat changé",
   "skill.proposal": "Compétence hors catalogue traitée",
   "job.run": "Tâche lancée à la main",
+  "activity.remind_now": "Relance des comptes rendus lancée à la main",
   "staffing.rate_change": "Taux d'un staffing modifiés",
   "mission.billing": "Facturation de la mission modifiée",
   "milestone.add": "Jalon ajouté",

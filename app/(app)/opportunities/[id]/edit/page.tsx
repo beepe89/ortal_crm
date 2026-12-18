@@ -42,8 +42,8 @@ export default async function EditOpportunityPage({
     <>
       <p className="small"><Link href={`/opportunities/${o.id}`}>← {o.title}</Link></p>
       <h1>Modifier l&apos;opportunité</h1>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      <div className="panel">
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      <div className="card">
         <form action={updateOpportunityAction}>
           <input type="hidden" name="opportunityId" value={o.id} />
           <OpportunityFields

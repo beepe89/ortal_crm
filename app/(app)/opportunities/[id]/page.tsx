@@ -30,6 +30,7 @@ export default async function OpportunityDetailPage({
       contacts: { include: { contact: true }, orderBy: { contact: { lastName: "asc" } } },
       requiredSkills: { include: { skill: true } },
       missions: true,
+      signals: { select: { id: true, score: true, companyName: true, _count: { select: { postings: true } } } },
     },
   });
   if (!opportunity) notFound();
@@ -77,163 +78,163 @@ export default async function OpportunityDetailPage({
     return "";
   };
 
+  const STEPS = ["LEAD", "QUALIFIED", "PROPOSAL", "NEGOTIATION", "WON"] as const;
+  const idx = STEPS.indexOf(opportunity.stage as (typeof STEPS)[number]);
+  const next = idx >= 0 && idx < STEPS.length - 1 ? STEPS[idx + 1] : null;
+  const signal = opportunity.signals[0] ?? null;
+  const mission = opportunity.missions[0] ?? null;
+  const canPropose = ["ADMIN", "MANAGER"].includes(user.role);
+  const proposeHref = (consultantId: string) => (mission ? `/missions/${mission.id}?consultant=${consultantId}#staffing` : `/missions/new?opportunityId=${opportunity.id}`);
+  const short = (n: string) => n.replace(/^S\/4HANA |^SAP /, "").replace(/ \(.*\)$/, "");
+  const fmtStart = opportunity.expectedStart ? opportunity.expectedStart.toLocaleDateString("fr-FR", { timeZone: "UTC", month: "short", year: "numeric" }) : "—";
+
   return (
     <>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      {saved && <div className="notice-box" role="status">Opportunité enregistrée.</div>}
-      <div className="row space-between mb">
-        <h1>{opportunity.title}</h1>
-        <span className={`badge ${opportunity.stage}`}>{STAGE_LABELS[opportunity.stage]}</span>
+      <nav className="breadcrumb" aria-label="Fil d'Ariane"><Link href="/opportunities">Opportunités</Link> / {opportunity.account.name}</nav>
+      {error && <div className="banner banner--danger" role="alert"><span>{error}</span></div>}
+      {saved && <div className="banner banner--success" role="status"><span>Opportunité enregistrée.</span></div>}
+      <header className="page-head" style={{ alignItems: "flex-start" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <h1>{opportunity.title}</h1>
+          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 13, color: "var(--muted)" }}>
+            {signal && (
+              <Link className="chip chip--ai" href={`/signals?id=${signal.id}`} title="Voir le signal d'origine">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-glow)" strokeWidth="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /></svg>
+                Créée depuis un signal IA · score {signal.score}
+              </Link>
+            )}
+            <span>
+              <Link href={`/accounts/${opportunity.account.id}`}>{opportunity.account.name}</Link> · {ACCOUNT_STATUS_LABELS[opportunity.account.status].toLowerCase()} · suivie par {opportunity.owner.name}
+            </span>
+            {opportunity.stage === "LOST" && <span className="chip chip--danger">Perdue</span>}
+          </div>
+        </div>
+        {canEdit && (
+          <div style={{ display: "flex", gap: 8 }}>
+            <Link className="btn btn--secondary" href={`/opportunities/${opportunity.id}/edit`}>Modifier</Link>
+            {next && (
+              <form action={updateStageAction}>
+                <input type="hidden" name="opportunityId" value={opportunity.id} />
+                <input type="hidden" name="stage" value={next} />
+                <button className="btn" type="submit">Passer en {STAGE_LABELS[next].toLowerCase()} →</button>
+              </form>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="stepper" aria-label="Étapes">
+        {STEPS.map((st, i) => (
+          <div key={st} className={`step ${opportunity.stage === st ? "step--current" : idx > i ? "step--done" : ""}`} aria-current={opportunity.stage === st ? "step" : undefined}>
+            <span className="step-num">{idx > i ? "✓" : i + 1}</span>{STAGE_LABELS[st]}
+          </div>
+        ))}
       </div>
       {canEdit && (
-        <form action={updateStageAction} className="row mb">
+        <form action={updateStageAction} className="row" style={{ justifyContent: "flex-end", gap: 8, marginTop: -8 }}>
           <input type="hidden" name="opportunityId" value={opportunity.id} />
           <select key={opportunity.stage} name="stage" aria-label="Étape" defaultValue={opportunity.stage} style={{ width: "auto" }}>
-            {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABELS[s]}</option>)}
+            {STAGES.map((st) => <option key={st} value={st}>{STAGE_LABELS[st]}</option>)}
           </select>
-          <button className="secondary" type="submit">Changer l&apos;étape</button>
-          <Link className="btn" href={`/opportunities/${opportunity.id}/edit`}>Modifier l&apos;opportunité</Link>
+          <button className="btn btn--secondary btn--sm" type="submit">Changer l&apos;étape</button>
         </form>
       )}
 
-      <div className="panel">
-        <h2>Détails</h2>
-        <div className="form-grid">
-          <div>
-            <span className="muted small">Compte</span><br />
-            <Link href={`/accounts/${opportunity.account.id}`}>{opportunity.account.name}</Link>{" "}
-            <span className={`badge ACC_${opportunity.account.status}`}>{ACCOUNT_STATUS_LABELS[opportunity.account.status]}</span>
-          </div>
-          <div><span className="muted small">Commercial</span><br />{opportunity.owner.name}</div>
-          <div>
-            <span className="muted small">Montant estimé</span><br />
-            {opportunity.estimatedAmount ? `${Number(opportunity.estimatedAmount).toLocaleString("fr-FR")} €` : "—"}
-          </div>
-          <div><span className="muted small">Probabilité</span><br />{opportunity.probability != null ? `${opportunity.probability} %` : "—"}</div>
-          <div>
-            <span className="muted small">Début prévu</span><br />
-            {opportunity.expectedStart ? new Date(opportunity.expectedStart).toLocaleDateString("fr-FR") : "—"}
-          </div>
-          <div><span className="muted small">Durée</span><br />{opportunity.durationMonths ? `${opportunity.durationMonths} mois` : "—"}</div>
-          <div><span className="muted small">Source</span><br />{opportunity.source ?? "—"}</div>
-          <div className="full"><span className="muted small">Description</span><br />{opportunity.description ?? "—"}</div>
+      <section className="kpi-grid" aria-label="Chiffres clés">
+        <div className="card kpi"><span className="kpi-label">Montant estimé</span><span className="kpi-value">{opportunity.estimatedAmount ? `${Number(opportunity.estimatedAmount).toLocaleString("fr-FR")} €` : "—"}</span></div>
+        <div className="card kpi"><span className="kpi-label">Probabilité</span><span className="kpi-value">{opportunity.probability != null ? `${opportunity.probability} %` : "—"}</span></div>
+        <div className="card kpi"><span className="kpi-label">Démarrage</span><span className="kpi-value">{fmtStart.charAt(0).toUpperCase() + fmtStart.slice(1)}</span></div>
+        <div className="card kpi"><span className="kpi-label">Durée</span><span className="kpi-value">{opportunity.durationMonths ? `${opportunity.durationMonths} mois` : "—"}</span></div>
+      </section>
+
+      <div style={{ display: "flex", gap: 20, alignItems: "flex-start", flexWrap: "wrap" }}>
+        <div style={{ flex: "999 1 560px", minWidth: 0, display: "flex", flexDirection: "column", gap: 20 }}>
+          <section className="card card--flush" aria-label="Pré-matching des profils">
+            <div className="card-head"><h2>Pré-matching des profils</h2><span className="muted small">Compétences et disponibilité au démarrage</span></div>
+            {matches.length === 0 ? (
+              <p className="muted" style={{ padding: "0 20px 16px", margin: 0 }}>Renseigne des compétences requises pour voir les profils pré-matching.</p>
+            ) : (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead><tr><th>Profil</th><th>Score</th><th>Compétences</th><th>Disponibilité</th><th /></tr></thead>
+                  <tbody>
+                    {matches.map((m) => (
+                      <tr key={m.consultantId}>
+                        <th scope="row">
+                          <Link href={`/profiles/${m.consultantId}`} style={{ fontWeight: 600, color: "var(--ink)" }}>{m.name}</Link>
+                          <div className="muted small" style={{ fontWeight: 400 }}>{[m.title, m.location].filter(Boolean).join(" · ")}</div>
+                        </th>
+                        <td className="num" style={{ whiteSpace: "nowrap" }}><span className="score-bar-h"><span style={{ width: `${m.score}%` }} /></span><strong>{m.score}</strong></td>
+                        <td className="small">
+                          {m.matchedSkills.map((x) => `${short(x.skill)} ${x.actual}`).join(" · ") || <span className="muted">—</span>}
+                          {m.missingSkills.length > 0 && <div style={{ color: "var(--danger-ink)" }}>Manque : {m.missingSkills.map((x) => short(x.skill)).join(", ")}</div>}
+                        </td>
+                        <td><Availability m={m} start={opportunity.expectedStart} /></td>
+                        <td style={{ textAlign: "right" }}>{canPropose && m.score > 0 && <Link href={proposeHref(m.consultantId)} style={{ fontWeight: 600, fontSize: 13 }}>Proposer</Link>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <ContactLinks
+            kind="opportunity"
+            entityId={opportunity.id}
+            account={opportunity.account}
+            links={opportunity.contacts}
+            canEdit={["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role)}
+          />
+
+          {opportunity.description && (
+            <section className="card" aria-label="Description">
+              <h2>Description</h2>
+              <p style={{ margin: 0, whiteSpace: "pre-wrap", fontSize: 14 }}>{opportunity.description}</p>
+              {opportunity.source && <span className="muted small">Source : {opportunity.source}</span>}
+            </section>
+          )}
         </div>
-      </div>
 
-      <ContactLinks
-        kind="opportunity"
-        entityId={opportunity.id}
-        account={opportunity.account}
-        links={opportunity.contacts}
-        canEdit={["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role)}
-      />
-
-      <div className="panel">
-        <h2>Compétences requises</h2>
-        {opportunity.requiredSkills.length === 0 ? (
-          <p className="muted">Aucune compétence requise renseignée.</p>
-        ) : (
-          <table>
-            <thead>
-              <tr><th>Compétence</th><th>Catégorie</th><th>Niveau requis</th><th>Effectif</th></tr>
-            </thead>
-            <tbody>
+        <aside style={{ flex: "1 1 280px", maxWidth: 380, display: "flex", flexDirection: "column", gap: 20 }}>
+          <section className="card" aria-label="Compétences requises">
+            <h2>Besoins</h2>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {opportunity.requiredSkills.map((r) => (
-                <tr key={r.skillId}>
-                  <td>{r.skill.name}</td>
-                  <td>{r.skill.category}</td>
-                  <td>{r.levelRequired} / 5</td>
-                  <td>{r.headcount}</td>
-                </tr>
+                <span key={r.skillId} className="chip chip--accent" title={`${r.skill.name} · ${r.skill.category}`}>{short(r.skill.name)} · niv. {r.levelRequired} · ×{r.headcount}</span>
               ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+              {opportunity.requiredSkills.length === 0 && <span className="muted small">Aucune compétence requise renseignée.</span>}
+            </div>
+            {signal && <span className="muted small">Pré-remplis depuis {signal._count.postings} offre{signal._count.postings > 1 ? "s" : ""} d&apos;emploi · modifiables</span>}
+          </section>
 
-      <div className="panel">
-        <h2>Pré-matching : profils correspondants</h2>
-        {matches.length === 0 ? (
-          <p className="muted">Renseigne des compétences requises pour voir les profils pré-matching.</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Consultant</th>
-                <th>Poste / Seniority</th>
-                <th>Score</th>
-                <th>Disponibilité</th>
-                <th>Compétences couvertes</th>
-                <th>Manquantes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {matches.map((m) => (
-                <tr key={m.consultantId}>
-                  <td>
-                    <Link href={`/profiles/${m.consultantId}`}>{m.name}</Link>
-                    {m.location && <div className="muted small">{m.location}</div>}
-                  </td>
-                  <td>{m.title}<br /><span className="muted small">{m.seniority}</span></td>
-                  <td>
-                    <div className="row">
-                      <div className="score-bar"><div style={{ width: `${m.score}%` }} /></div>
-                      <strong>{m.score} %</strong>
-                    </div>
-                  </td>
-                  <td><Availability m={m} start={opportunity.expectedStart} /></td>
-                  <td className="small">
-                    {m.matchedSkills.map((s) => (
-                      <div key={s.skill}>{s.skill} <span className="muted">(niv. {s.actual}/{s.required})</span></div>
-                    ))}
-                    {m.matchedSkills.length === 0 && <span className="muted">—</span>}
-                  </td>
-                  <td className="small">
-                    {m.missingSkills.map((s) => (
-                      <div key={s.skill} style={{ color: "var(--bad)" }}>{s.skill} (niv. {s.required} requis)</div>
-                    ))}
-                    {m.missingSkills.length === 0 && <span className="muted">—</span>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+          <section className="card" aria-label="Missions liées">
+            <h2>Missions liées</h2>
+            {opportunity.missions.length === 0 ? (
+              <p className="muted small" style={{ margin: 0 }}>Aucune mission liée.</p>
+            ) : (
+              opportunity.missions.map((m) => <Link key={m.id} href={`/missions/${m.id}`} style={{ fontSize: 14 }}>{m.title}</Link>)
+            )}
+          </section>
 
-      <div className="panel">
-        <h2>Missions liées</h2>
-        {opportunity.missions.length === 0 ? (
-          <p className="muted">Aucune mission liée.</p>
-        ) : (
-          <ul>
-            {opportunity.missions.map((m) => (
-              <li key={m.id}>
-                <Link href={`/missions/${m.id}`}>{m.title}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <div className="panel">
-        <h2>Historique</h2>
-        {history.length === 0 ? (
-          <p className="muted small">Aucune modification enregistrée.</p>
-        ) : (
-          <table>
-            <thead><tr><th>Date</th><th>Action</th><th>Détail</th><th>Par</th></tr></thead>
-            <tbody>
-              {history.map((h) => (
-                <tr key={h.id}>
-                  <td className="small">{h.createdAt.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" })}</td>
-                  <td>{AUDIT_LABELS[h.action] ?? h.action}</td>
-                  <td className="small">{describe(h.action, h.details)}</td>
-                  <td className="small">{h.actor?.name ?? "Système"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+          <section className="card" aria-label="Historique">
+            <h2>Historique</h2>
+            {history.length === 0 ? (
+              <p className="muted small" style={{ margin: 0 }}>Aucune modification enregistrée.</p>
+            ) : (
+              history.map((h) => (
+                <div key={h.id} style={{ display: "flex", gap: 12, fontSize: 13 }}>
+                  <span className="muted num" style={{ flex: "0 0 52px" }}>{h.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" })}</span>
+                  <span>
+                    {AUDIT_LABELS[h.action] ?? h.action}
+                    {describe(h.action, h.details) && <span className="muted"> · {describe(h.action, h.details)}</span>}
+                    <span className="muted"> · {h.actor?.name ?? "Système"}</span>
+                  </span>
+                </div>
+              ))
+            )}
+          </section>
+        </aside>
       </div>
     </>
   );

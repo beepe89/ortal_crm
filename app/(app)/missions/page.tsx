@@ -26,12 +26,12 @@ export default async function MissionsPage() {
 
   return (
     <>
-      <div className="row space-between mb">
+      <div className="page-head">
         <h1>Missions</h1>
         <Link className="btn" href="/missions/new">+ Nouvelle mission</Link>
       </div>
-      <div className="panel">
-        <table>
+      <div className="card">
+        <table className="table">
           <thead>
             <tr>
               <th>Mission</th>
