@@ -364,6 +364,9 @@ async function main() {
       else process.env[k] = v;
     }
     console.log("Market watch:", stats);
+    // WO-007: one end client confirmed (Altimea names Énergies du Sud; the Freelance.com offer of the same mission follows)
+    const named = await prisma.endClientGuess.findFirst({ where: { posting: { companyRaw: "Altimea Conseil" }, method: "NAMED" } });
+    if (named) await (await import("../lib/market/end-client")).confirmGuess(named.id, commercial.id);
   }
 
   console.log("Seed OK:", {

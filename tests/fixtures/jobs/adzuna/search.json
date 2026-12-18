@@ -174,7 +174,94 @@
    "description": "Pilotage du déploiement d'Oracle Fusion ERP. 7 ans d'expérience en gestion de projet ERP.",
    "redirect_url": "https://www.adzuna.fr/details/4917000108",
    "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000109",
+   "title": "Expert SAP FI-CO - migration S/4HANA (H/F)",
+   "company": {
+    "display_name": "Nexalis Consulting"
+   },
+   "location": {
+    "display_name": "Lyon, Rhône",
+    "area": [
+     "France",
+     "Auvergne-Rhône-Alpes",
+     "Rhône",
+     "Lyon"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-14T09:00:00Z",
+   "description": "Nexalis Consulting, ESN spécialisée SAP, recherche pour un grand groupe industriel lyonnais un consultant SAP FI-CO pour accompagner sa migration vers S/4HANA. Notions SD appréciées. Démarrage janvier 2027, mission de 12 mois, TJM 750.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000109",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000110",
+   "title": "Consultant SAP SuccessFactors Employee Central (H/F)",
+   "company": {
+    "display_name": "Altimea Conseil"
+   },
+   "location": {
+    "display_name": "Marseille, Bouches-du-Rhône",
+    "area": [
+     "France",
+     "Provence-Alpes-Côte d'Azur",
+     "Bouches-du-Rhône",
+     "Marseille"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-11T10:00:00Z",
+   "description": "Nous intervenons pour le compte de notre client Énergies du Sud, Mission SAP SuccessFactors Employee Central : déploiement sur l'ensemble du groupe, reprise des données RH, paramétrage des processus d'embauche et de mobilité, accompagnement des équipes RH régionales. Démarrage mars 2027, mission de 9 mois, basée à Marseille avec télétravail partiel.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000110",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000111",
+   "title": "Freelance SAP SuccessFactors EC (H/F)",
+   "company": {
+    "display_name": "Freelance.com"
+   },
+   "location": {
+    "display_name": "Marseille, Bouches-du-Rhône",
+    "area": [
+     "France",
+     "Provence-Alpes-Côte d'Azur",
+     "Bouches-du-Rhône",
+     "Marseille"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-12T10:00:00Z",
+   "description": "Pour un acteur de l'énergie du Sud-Est, Mission SAP SuccessFactors Employee Central : déploiement sur l'ensemble du groupe, reprise des données RH, paramétrage des processus d'embauche et de mobilité, accompagnement des équipes RH régionales. Démarrage mars 2027, mission de 9 mois, basée à Marseille avec télétravail partiel.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000111",
+   "__CLASS__": "Adzuna::API::Response::Job"
+  },
+  {
+   "id": "4917000112",
+   "title": "Consultant SAP MM confirmé (H/F)",
+   "company": {
+    "display_name": "Hexa Portage"
+   },
+   "location": {
+    "display_name": "Paris, Île-de-France",
+    "area": [
+     "France",
+     "Île-de-France",
+     "Paris"
+    ]
+   },
+   "contract_type": "contract",
+   "contract_time": "full_time",
+   "created": "2026-12-13T10:00:00Z",
+   "description": "Société de portage salarial, nous recherchons pour un grand compte un consultant SAP MM confirmé. Démarrage ASAP, mission longue. Portage salarial avec frais de gestion réduits.",
+   "redirect_url": "https://www.adzuna.fr/details/4917000112",
+   "__CLASS__": "Adzuna::API::Response::Job"
   }
  ],
- "count": 8
+ "count": 12
 }

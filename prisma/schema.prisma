@@ -128,6 +128,7 @@ model User {
   notifications      Notification[]
   dismissedSignals   MarketSignal[]       @relation("SignalDismissedBy")
   convertedSignals   MarketSignal[]       @relation("SignalConvertedBy")
+  endClientDecisions EndClientGuess[]     @relation("EndClientDecidedBy")
   validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
@@ -234,6 +235,7 @@ model Opportunity {
   missions       Mission[]
   contacts       OpportunityContact[]
   signals        MarketSignal[]
+  endClientGuesses EndClientGuess[]
 
   @@index([ownerId])
   @@index([accountId])
@@ -331,6 +333,7 @@ model Account {
 
   contacts      Contact[]
   opportunities Opportunity[]
+  endClientGuesses EndClientGuess[]
   missions      Mission[]
   signals       MarketSignal[]
 
@@ -624,7 +627,23 @@ enum PosterType {
   END_CLIENT
   IT_SERVICES
   RECRUITMENT_AGENCY
+  PLATFORM // freelance marketplace (WO-007)
+  UMBRELLA // portage salarial (WO-007)
   UNKNOWN
+}
+
+enum EndClientMethod {
+  NAMED
+  SIBLING
+  DIRECT_MATCH
+  DIRECTORY
+  WEB
+}
+
+enum EndClientGuessStatus {
+  PROPOSED
+  CONFIRMED
+  REJECTED
 }
 
 // One job offer as collected from a source; deleted after 90 days unless its signal was converted.
@@ -649,6 +668,9 @@ model JobPosting {
   model         String?
   promptVersion String?
   signalId      String?
+  // WO-007: postings of the same mission (across intermediaries and the end client itself)
+  missionKey    String?
+  endClientGuesses EndClientGuess[]
   signal        MarketSignal? @relation(fields: [signalId], references: [id], onDelete: SetNull)
   fetchedAt     DateTime      @default(now())
   lastSeenAt    DateTime      @default(now())
@@ -657,6 +679,7 @@ model JobPosting {
   @@index([contentHash])
   @@index([signalId])
   @@index([status, publishedAt])
+  @@index([missionKey])
 }
 
 enum SignalStatus {
@@ -735,4 +758,34 @@ model BillingMilestone {
   createdAt DateTime        @default(now())
 
   @@index([missionId, dueDate])
+}
+
+// WO-007: probable end client behind an intermediary's offer, with its evidence. A person confirms or rejects it.
+model EndClientGuess {
+  id            String               @id @default(cuid())
+  postingId     String
+  posting       JobPosting           @relation(fields: [postingId], references: [id], onDelete: Cascade)
+  missionKey    String?
+  companyName   String
+  nameKey       String // companyKey(companyName): merge and decision key
+  siren         String?
+  accountId     String?
+  account       Account?             @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  score         Int
+  method        EndClientMethod // best method; the others are listed in evidence
+  evidence      Json // [{ kind, text, postingId?, url? }]
+  status        EndClientGuessStatus @default(PROPOSED)
+  propagated    Boolean              @default(false) // decided on another posting of the same mission
+  decidedById   String?
+  decidedBy     User?                @relation("EndClientDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt     DateTime?
+  convertedAt   DateTime?
+  opportunityId String?
+  opportunity   Opportunity?         @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@unique([postingId, nameKey])
+  @@index([missionKey])
+  @@index([status, decidedAt])
 }

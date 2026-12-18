@@ -53,6 +53,8 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
     },
   },
   { name: "signals", as: "admin", path: "/signals" },
+  // WO-007: intermediary signals with an end client (chip, filter, « Client final probable » block)
+  { name: "signals-end-client", as: "admin", path: "/signals?client=1", fullPage: true },
   // previous month: the current one has no validated days yet
   { name: "finance", as: "admin", path: `/finance?month=${prevMonth(MONTH)}` },
   {

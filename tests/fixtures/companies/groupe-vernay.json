@@ -8,8 +8,11 @@
    "siege": {
     "siret": "41256789300011",
     "adresse": "12 QUAI PERRACHE 69002 LYON",
-    "libelle_commune": "LYON"
-   }
+    "libelle_commune": "LYON",
+    "departement": "69"
+   },
+   "section_activite_principale": "C",
+   "categorie_entreprise": "GE"
   }
  ],
  "total_results": 1

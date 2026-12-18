@@ -5,6 +5,9 @@ import path from "node:path";
 
 export type Company = {
   siren: string;
+  section?: string | null; // NAF section letter (WO-007 directory search)
+  category?: string | null; // PME | ETI | GE
+  department?: string | null;
   siret: string | null; // head office
   name: string;
   legalForm: string | null;
@@ -33,10 +36,15 @@ export function mapCompany(r: {
   nom_complet?: string;
   nom_raison_sociale?: string;
   nature_juridique?: string;
-  siege?: { siret?: string; adresse?: string; libelle_commune?: string };
+  siege?: { siret?: string; adresse?: string; libelle_commune?: string; departement?: string };
+  section_activite_principale?: string;
+  categorie_entreprise?: string | null;
 }): Company {
   return {
     siren: r.siren,
+    section: r.section_activite_principale ?? null,
+    category: r.categorie_entreprise ?? null,
+    department: r.siege?.departement ?? null,
     siret: r.siege?.siret ?? null,
     name: r.nom_raison_sociale || r.nom_complet || r.siren,
     legalForm: r.nature_juridique ? LEGAL_FORMS[r.nature_juridique] ?? r.nature_juridique : null,
@@ -62,4 +70,27 @@ export async function lookupCompany(q: { siren: string } | { query: string }): P
   if (!res.ok) throw new Error(`Annuaire des entreprises indisponible (${res.status}).`);
   const body = (await res.json()) as { results?: Parameters<typeof mapCompany>[0][] };
   return (body.results ?? []).map(mapCompany);
+}
+
+export type CompanySearch = { q: string; section: string; department: string; category: "PME" | "ETI" | "GE" };
+
+/**
+ * Directory search by sector (NAF section), head-office department and size (WO-007). Returns the total
+ * number of matches with the first results: the caller keeps them only when the total is small.
+ */
+export async function searchCompanies(f: CompanySearch): Promise<{ total: number; results: Company[] }> {
+  if (companyLookupMode() === "fake") {
+    if (!existsSync(fixtureDir())) return { total: 0, results: [] };
+    const all = readdirSync(fixtureDir())
+      .filter((x) => x.endsWith(".json"))
+      .flatMap((x) => (JSON.parse(readFileSync(path.join(fixtureDir(), x), "utf8")).results ?? []) as Parameters<typeof mapCompany>[0][]);
+    const hits = all.filter((r) => r.section_activite_principale === f.section && r.siege?.departement === f.department && r.categorie_entreprise === f.category);
+    return { total: hits.length, results: hits.slice(0, 5).map(mapCompany) };
+  }
+  const params = new URLSearchParams({ section_activite_principale: f.section, departement: f.department, categorie_entreprise: f.category, per_page: "5" });
+  if (f.q.trim()) params.set("q", f.q.trim());
+  const res = await fetch(`https://recherche-entreprises.api.gouv.fr/search?${params}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`Annuaire des entreprises indisponible (${res.status}).`);
+  const body = (await res.json()) as { total_results?: number; results?: Parameters<typeof mapCompany>[0][] };
+  return { total: body.total_results ?? 0, results: (body.results ?? []).map(mapCompany) };
 }

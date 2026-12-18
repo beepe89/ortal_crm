@@ -5,6 +5,8 @@ import { JobEnrichment } from "@/lib/llm/prompts/job-enrich";
 import { requirementsOf, loadBench } from "@/lib/market/pipeline";
 import { compatibleConsultants, type ScorePart } from "@/lib/market/scoring";
 import { skillLevelLabel } from "@/lib/skill-levels";
+import { METHOD_LABELS, SHOW_SCORE, type Evidence } from "@/lib/market/end-client";
+import type { EndClientGuessStatus, EndClientMethod } from "@prisma/client";
 
 export const DISMISS_REASONS: Record<string, string> = {
   NOT_SAP: "Pas SAP",
@@ -17,14 +19,14 @@ export const PROJECT_LABELS: Record<string, string> = {
   S4_MIGRATION: "Migration S/4HANA", ROLLOUT: "Rollout", UPGRADE: "Montée de version", RUN_AMS: "Run / TMA", GREENFIELD: "Nouvelle implémentation", OTHER: "Autre projet SAP",
 };
 export const CONTRACT_LABELS: Record<string, string> = { CDI: "CDI", CDD: "CDD", FREELANCE: "Freelance", OTHER: "Autre" };
-export const POSTER_LABELS: Record<string, string> = { END_CLIENT: "Client final", IT_SERVICES: "ESN", RECRUITMENT_AGENCY: "Cabinet de recrutement", UNKNOWN: "Non identifié" };
+export const POSTER_LABELS: Record<string, string> = { END_CLIENT: "Client final", IT_SERVICES: "ESN", RECRUITMENT_AGENCY: "Cabinet de recrutement", PLATFORM: "Plateforme freelance", UMBRELLA: "Société de portage", UNKNOWN: "Non identifié" };
 export const REMOTE_LABELS: Record<string, string> = { NONE: "Sur site", PARTIAL: "Télétravail partiel", FULL: "Télétravail complet" };
 export const STATUS_LABELS: Record<SignalStatus, string> = { OPEN: "À traiter", CONVERTED: "Converti", DISMISSED: "Ignoré", SNOOZED: "Reporté", WATCHED: "Suivi" };
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 export const monthLabel = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`.replace(/^./, (c) => c.toUpperCase());
 const shortModule = (n: string) => n.replace(/^SAP /, "");
 
-export type ListFilter = { kind?: SignalKind; view: "inbox" | "done" };
+export type ListFilter = { kind?: SignalKind; view: "inbox" | "done"; endClient?: boolean };
 
 /** Signals to handle: OPEN, WATCHED and snoozes that ended. "done": converted, dismissed, still snoozed. */
 export function listWhere(f: ListFilter, now: Date): Prisma.MarketSignalWhereInput {
@@ -48,13 +50,97 @@ export function shortLine(postings: { title: string; enrichment: Prisma.JsonValu
   return [head, modules.join(", "), endClients.length ? `pour ${endClients.join(", ")}` : ""].filter(Boolean).join(" · ");
 }
 
+/** End client shown on an intermediary signal: the confirmed one, else the best proposal at 70 or above. */
+export function topEndClient(guesses: { companyName: string; score: number; status: EndClientGuessStatus }[]) {
+  const confirmed = guesses.find((g) => g.status === "CONFIRMED");
+  if (confirmed) return { name: confirmed.companyName, score: confirmed.score, confirmed: true };
+  const best = guesses.filter((g) => g.status === "PROPOSED").sort((a, b) => b.score - a.score)[0];
+  return best && best.score >= SHOW_SCORE ? { name: best.companyName, score: best.score, confirmed: false } : null;
+}
+
 export async function loadSignalList(f: ListFilter, now: Date) {
   const rows = await prisma.marketSignal.findMany({
-    where: listWhere(f, now),
+    where: { ...listWhere(f, now), ...(f.endClient ? { kind: "INTERMEDIARY" as const } : {}) },
     orderBy: [{ score: "desc" }, { lastSeenAt: "desc" }],
-    include: { postings: { where: { status: "ENRICHED" }, select: { title: true, enrichment: true, posterType: true } } },
+    include: {
+      postings: {
+        where: { status: "ENRICHED" },
+        select: { title: true, enrichment: true, posterType: true, endClientGuesses: { where: { status: { in: ["PROPOSED", "CONFIRMED"] } }, select: { companyName: true, score: true, status: true } } },
+      },
+    },
   });
-  return rows.map((s) => ({ ...s, line: shortLine(s.postings, s.endClients), offers: s.postings.length }));
+  const list = rows.map((s) => ({
+    ...s,
+    line: shortLine(s.postings, s.endClients),
+    offers: s.postings.length,
+    endClient: s.kind === "INTERMEDIARY" ? topEndClient(s.postings.flatMap((p) => p.endClientGuesses)) : null,
+  }));
+  return f.endClient ? list.filter((s) => s.endClient) : list;
+}
+
+export type GuessView = {
+  id: string; // the posting-level guess the buttons act on
+  companyName: string;
+  score: number;
+  method: EndClientMethod;
+  methodLabel: string;
+  status: EndClientGuessStatus;
+  siren: string | null;
+  accountId: string | null;
+  evidence: Evidence[];
+  decidedBy: string | null;
+  decidedAt: Date | null;
+  convertedAt: Date | null;
+  opportunityId: string | null;
+};
+export type MissionView = { key: string; postings: { id: string; title: string; url: string }[]; guesses: GuessView[]; rejected: number; clues: string[] };
+
+/** « Client final probable »: one block per mission of the signal, the guesses merged across its postings. */
+export async function loadEndClientMissions(postingIds: string[]): Promise<MissionView[]> {
+  const postings = await prisma.jobPosting.findMany({
+    where: { id: { in: postingIds } },
+    select: {
+      id: true, title: true, url: true, missionKey: true, enrichment: true,
+      endClientGuesses: { include: { decidedBy: { select: { name: true } } }, orderBy: { score: "desc" } },
+    },
+    orderBy: { publishedAt: "asc" },
+  });
+  const byMission = new Map<string, typeof postings>();
+  for (const p of postings) byMission.set(p.missionKey ?? p.id, [...(byMission.get(p.missionKey ?? p.id) ?? []), p]);
+  return [...byMission.entries()].map(([key, ps]) => {
+    const merged = new Map<string, GuessView>();
+    let rejected = 0;
+    for (const g of ps.flatMap((p) => p.endClientGuesses)) {
+      if (g.status === "REJECTED") { if (!g.propagated) rejected += 1; continue; }
+      const cur = merged.get(g.nameKey);
+      const ev = (g.evidence as unknown as Evidence[]) ?? [];
+      if (!cur) {
+        merged.set(g.nameKey, { id: g.id, companyName: g.companyName, score: g.score, method: g.method, methodLabel: METHOD_LABELS[g.method], status: g.status, siren: g.siren, accountId: g.accountId, evidence: ev, decidedBy: g.decidedBy?.name ?? null, decidedAt: g.decidedAt, convertedAt: g.convertedAt, opportunityId: g.opportunityId });
+      } else {
+        // the best-scored, non-propagated guess leads; evidence is the union
+        if (g.score > cur.score || (cur.status !== "CONFIRMED" && g.status === "CONFIRMED")) Object.assign(cur, { id: g.id, score: Math.max(cur.score, g.score), method: g.method, methodLabel: METHOD_LABELS[g.method], status: g.status === "CONFIRMED" ? "CONFIRMED" : cur.status });
+        if (g.status === "CONFIRMED" && !g.propagated) Object.assign(cur, { id: g.id, decidedBy: g.decidedBy?.name ?? cur.decidedBy, decidedAt: g.decidedAt });
+        cur.convertedAt ??= g.convertedAt;
+        cur.opportunityId ??= g.opportunityId;
+        cur.siren ??= g.siren;
+        for (const x of ev) if (!cur.evidence.some((y) => y.text === x.text)) cur.evidence.push(x);
+      }
+    }
+    const guesses = [...merged.values()].sort((a, b) => (a.status === "CONFIRMED" ? -1 : b.status === "CONFIRMED" ? 1 : b.score - a.score));
+    const confirmed = guesses.find((g) => g.status === "CONFIRMED");
+    const e = readings(ps).find((x) => x.clues);
+    const c = e?.clues;
+    const clues = c
+      ? [
+          c.sector.value && `secteur « ${c.sector.value} »`,
+          c.companySize.value && `taille ${c.companySize.value}`,
+          (c.site.name || c.site.city || c.site.department) && `site ${[c.site.name, c.site.city, c.site.department && `(${c.site.department})`].filter(Boolean).join(" ")}`,
+          c.program.value,
+          ...c.descriptors.map((d) => `« ${d.value} »`),
+        ].filter((x): x is string => !!x)
+      : [];
+    return { key, postings: ps.map((p) => ({ id: p.id, title: p.title, url: p.url })), guesses: confirmed ? [confirmed] : guesses.slice(0, 3), rejected, clues };
+  });
 }
 
 export type EvidenceRow = { field: string; value: string; evidence: string };

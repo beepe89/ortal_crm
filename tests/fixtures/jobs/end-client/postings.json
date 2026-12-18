@@ -1,0 +1,194 @@
+[
+ {
+  "id": "e01",
+  "company": "Datavance Consulting",
+  "title": "Consultant SAP SD (H/F)",
+  "location": "Toulouse, Haute-Garonne",
+  "date": "2026-12-10T09:00:00Z",
+  "description": "Nous recherchons pour le compte de notre client Brasseries Delmont, un consultant SAP SD pour le rollout de ses filiales. Démarrage février 2027."
+ },
+ {
+  "id": "e02",
+  "company": "Orbis Conseil",
+  "title": "Consultant SAP MM / PP (H/F)",
+  "location": "Lille, Nord",
+  "date": "2026-12-08T09:00:00Z",
+  "description": "ESN lilloise, nous intervenons pour le compte de notre client Papeteries Morvan, consultant SAP MM et PP pour accompagner la montée de version du système SAP de l'usine, reprise des données articles et nomenclatures, tests de non-régression, formation des utilisateurs clés de la production. Démarrage avril 2027, mission de 6 mois."
+ },
+ {
+  "id": "e03",
+  "company": "Collective.work",
+  "title": "Freelance SAP MM PP (H/F)",
+  "location": "Lille, Nord",
+  "date": "2026-12-09T09:00:00Z",
+  "description": "Mission freelance : consultant SAP MM et PP pour accompagner la montée de version du système SAP de l'usine, reprise des données articles et nomenclatures, tests de non-régression, formation des utilisateurs clés de la production. Démarrage avril 2027, mission de 6 mois."
+ },
+ {
+  "id": "e04",
+  "company": "Transports Garnier",
+  "title": "Consultant SAP SD MM (H/F)",
+  "location": "Nantes, Loire-Atlantique",
+  "date": "2026-12-05T09:00:00Z",
+  "description": "Transports Garnier lance la migration de son ERP vers S/4HANA et recrute un consultant SAP SD et MM. Démarrage mai 2027."
+ },
+ {
+  "id": "e05",
+  "company": "Keyvia Consulting",
+  "title": "Consultant SAP SD / MM - migration S/4HANA (H/F)",
+  "location": "Nantes, Loire-Atlantique",
+  "date": "2026-12-11T09:00:00Z",
+  "description": "ESN, nous recherchons pour un acteur du transport nantais un consultant SAP SD / MM pour sa migration S/4HANA. Démarrage mai 2027."
+ },
+ {
+  "id": "e06",
+  "company": "Maison Corbel",
+  "title": "Chef de projet SAP FI-CO (H/F)",
+  "location": "Paris, Île-de-France",
+  "date": "2026-12-03T09:00:00Z",
+  "description": "Maison Corbel recrute un chef de projet SAP pour son programme Horizon de déploiement S/4HANA FI-CO. Démarrage juin 2027."
+ },
+ {
+  "id": "e07",
+  "company": "Synerga Consulting",
+  "title": "Consultant SAP FI-CO (H/F)",
+  "location": "Télétravail",
+  "date": "2026-12-12T09:00:00Z",
+  "description": "Pour un groupe du luxe, programme Horizon : nous cherchons un consultant SAP FI-CO pour le déploiement S/4HANA. Démarrage juin 2027."
+ },
+ {
+  "id": "e08",
+  "company": "Altéo Conseil",
+  "title": "Consultant SAP PP (H/F)",
+  "location": "Grenoble, Isère",
+  "date": "2026-12-07T09:00:00Z",
+  "description": "Nous recherchons pour le compte d'un leader européen de la cosmétique un consultant SAP PP pour sa nouvelle usine. Démarrage mars 2027."
+ },
+ {
+  "id": "e09",
+  "company": "Hexagone Portage",
+  "title": "Consultant SAP MM (H/F)",
+  "location": "Paris, Île-de-France",
+  "date": "2026-12-06T09:00:00Z",
+  "description": "Société de portage, nous recherchons pour un grand compte un consultant SAP MM. Démarrage ASAP."
+ },
+ {
+  "id": "e10",
+  "company": "Talent SAP Recrutement",
+  "title": "Consultant SAP FI (H/F)",
+  "location": "Lyon, Rhône",
+  "date": "2026-12-09T09:00:00Z",
+  "description": "Cabinet de recrutement, nous recrutons pour l'un de nos clients un consultant SAP FI en CDI."
+ },
+ {
+  "id": "e11",
+  "company": "Freelance.com",
+  "title": "Développeur SAP ABAP (H/F)",
+  "location": "Bordeaux, Gironde",
+  "date": "2026-12-10T09:00:00Z",
+  "description": "Mission SAP ABAP pour un client final. Démarrage janvier 2027."
+ },
+ {
+  "id": "e12",
+  "company": "Nexum Conseil",
+  "title": "Consultant SAP BTP (H/F)",
+  "location": "Paris, Île-de-France",
+  "date": "2026-12-04T09:00:00Z",
+  "description": "Nexum Conseil, ESN, recrute pour ses équipes internes un consultant SAP BTP."
+ },
+ {
+  "id": "e13",
+  "company": "Orbis Conseil",
+  "title": "Consultant SAP Fiori (H/F)",
+  "location": "Lille, Nord",
+  "date": "2026-12-13T09:00:00Z",
+  "description": "Mission chez notre client Freelance.com, consultant SAP Fiori, démarrage mars 2027."
+ },
+ {
+  "id": "e14",
+  "company": "Fonderies Rivière",
+  "title": "Consultant SAP FI-CO (H/F)",
+  "location": "Lyon, Rhône",
+  "date": "2026-12-02T09:00:00Z",
+  "description": "Fonderies Rivière lance la migration S/4HANA et recrute un consultant SAP FI-CO. Démarrage janvier 2027."
+ },
+ {
+  "id": "e15",
+  "company": "Opalis Conseil",
+  "title": "Consultant SAP FI-CO TMA (H/F)",
+  "location": "Lyon, Rhône",
+  "date": "2026-12-12T09:00:00Z",
+  "description": "ESN, nous recherchons pour un industriel lyonnais un consultant SAP FI-CO pour la TMA de son SAP ECC. Démarrage juin 2027."
+ },
+ {
+  "id": "e16",
+  "company": "Aéroparts Sud",
+  "title": "Consultant SAP PP (H/F)",
+  "location": "Toulouse, Haute-Garonne",
+  "date": "2026-12-04T09:00:00Z",
+  "description": "Aéroparts Sud recrute un consultant SAP PP pour le rollout de son MES. Démarrage mars 2027."
+ },
+ {
+  "id": "e17",
+  "company": "Usinages Garonne",
+  "title": "Consultant SAP PP (H/F)",
+  "location": "Toulouse, Haute-Garonne",
+  "date": "2026-12-05T09:00:00Z",
+  "description": "Usinages Garonne recrute un consultant SAP PP pour le rollout de ses sites. Démarrage mars 2027."
+ },
+ {
+  "id": "e18",
+  "company": "Kalios Consulting",
+  "title": "Consultant SAP PP (H/F)",
+  "location": "Toulouse, Haute-Garonne",
+  "date": "2026-12-11T09:00:00Z",
+  "description": "ESN, nous recherchons pour un industriel toulousain un consultant SAP PP pour un rollout. Démarrage mars 2027."
+ },
+ {
+  "id": "e19",
+  "company": "Lumen Consulting",
+  "title": "Consultant SAP FI-CO (H/F)",
+  "location": "Reims, Marne",
+  "date": "2026-12-09T09:00:00Z",
+  "description": "Nous recherchons pour le compte de notre client Champagne Vallet, un consultant SAP FI-CO pour sa migration S/4HANA. Démarrage février 2027."
+ },
+ {
+  "id": "e20",
+  "company": "Brasseries Delmont",
+  "title": "Consultant SAP SD (H/F)",
+  "location": "Toulouse, Haute-Garonne",
+  "date": "2026-12-06T09:00:00Z",
+  "description": "Brasseries Delmont recrute un consultant SAP SD pour le rollout de ses filiales. Démarrage février 2027."
+ },
+ {
+  "id": "e21",
+  "company": "Akiwa Portage",
+  "title": "Consultant SAP SD (H/F)",
+  "location": "Lyon, Rhône",
+  "date": "2026-12-10T09:00:00Z",
+  "description": "Portage salarial : mission SAP SD pour un client grand compte en région lyonnaise, démarrage rapide."
+ },
+ {
+  "id": "e22",
+  "company": "Malt",
+  "title": "Consultant SAP FI-CO (H/F)",
+  "location": "Lille, Nord",
+  "date": "2026-12-11T09:00:00Z",
+  "description": "Mission SAP FI-CO, client confidentiel, démarrage ASAP."
+ },
+ {
+  "id": "e23",
+  "company": "Orbis Conseil",
+  "title": "Consultant SAP SD (H/F)",
+  "location": "Marseille, Bouches-du-Rhône",
+  "date": "2026-12-12T09:00:00Z",
+  "description": "Nous intervenons pour le compte de notre client Stage, consultant SAP SD."
+ },
+ {
+  "id": "e25",
+  "company": "Verdi Consulting",
+  "title": "Consultant SAP BTP (H/F)",
+  "location": "Lyon, Rhône",
+  "date": "2026-12-13T09:00:00Z",
+  "description": "Pour un grand groupe industriel lyonnais, consultant SAP BTP, démarrage mai 2027."
+ }
+]

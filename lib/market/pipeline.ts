@@ -13,6 +13,8 @@ import { scoreSignal, type BenchConsultant } from "@/lib/market/scoring";
 import type { Requirement } from "@/lib/matching";
 import type { JobStats } from "@/lib/jobs/run";
 import { MAX_SKILL_LEVEL } from "@/lib/skill-levels";
+import { INTERMEDIARY_TYPES, isIntermediary, isJunkCompany, posterTypeOf } from "@/lib/market/intermediaries";
+import { runEndClient } from "@/lib/market/end-client";
 
 const DAY = 86_400_000;
 export const SIGNAL_WINDOW_DAYS = 60;
@@ -23,9 +25,12 @@ type Stats = {
   fetched: number; created: number; filtered: number; duplicates: number; enriched: number; cached: number;
   irrelevant: number; failed: number; signalsCreated: number; signalsUpdated: number; llmCalls: number;
   tokensIn: number; tokensOut: number; errors: string[];
+  reread: number; signalsRemoved: number; endClientPostings: number; endClientGuesses: number; webCalls: number;
 };
+// older readings of intermediary offers (before job-enrich@3) are read again for their clues, a few per run
+const REREAD_PER_RUN = 100;
 
-const kindOf = (t: PosterType): SignalKind => (t === "IT_SERVICES" || t === "RECRUITMENT_AGENCY" ? "INTERMEDIARY" : "END_CLIENT");
+const kindOf = (t: PosterType): SignalKind => (isIntermediary(t) ? "INTERMEDIARY" : "END_CLIENT");
 const postedAt = (p: { publishedAt: Date | null; fetchedAt: Date }) => p.publishedAt ?? p.fetchedAt;
 
 /** Skill requirements of a set of enrichments: catalogue skills, highest level seen, headcount 1. */
@@ -70,7 +75,7 @@ async function fetchAll(sources: JobSource[], now: Date, stats: Stats): Promise<
 }
 
 export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } = {}): Promise<JobStats> {
-  const stats: Stats = { fetched: 0, created: 0, filtered: 0, duplicates: 0, enriched: 0, cached: 0, irrelevant: 0, failed: 0, signalsCreated: 0, signalsUpdated: 0, llmCalls: 0, tokensIn: 0, tokensOut: 0, errors: [] };
+  const stats: Stats = { fetched: 0, created: 0, filtered: 0, duplicates: 0, enriched: 0, cached: 0, irrelevant: 0, failed: 0, signalsCreated: 0, signalsUpdated: 0, llmCalls: 0, tokensIn: 0, tokensOut: 0, errors: [], reread: 0, signalsRemoved: 0, endClientPostings: 0, endClientGuesses: 0, webCalls: 0 };
   const fakeBefore = fakeCallCount();
   let llmCalls = 0;
 
@@ -128,7 +133,7 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
       }
       await prisma.jobPosting.update({
         where: { id: p.id },
-        data: { status: "ENRICHED", enrichment: enrichment as unknown as Prisma.InputJsonValue, model, promptVersion: JOB_PROMPT_VERSION, posterType: enrichment.posterType.value },
+        data: { status: "ENRICHED", enrichment: enrichment as unknown as Prisma.InputJsonValue, model, promptVersion: JOB_PROMPT_VERSION, posterType: posterTypeOf(p.companyRaw, enrichment.posterType.value) },
       });
       stats.enriched += 1;
       if (!enrichment.relevant.value) stats.irrelevant += 1;
@@ -139,10 +144,43 @@ export async function runMarketWatch(now: Date, opts: { sources?: JobSource[] } 
     }
   }
 
+  // older intermediary readings without clues: read again with the current prompt (WO-007)
+  const since = new Date(now.getTime() - SIGNAL_WINDOW_DAYS * DAY);
+  const stale = await prisma.jobPosting.findMany({
+    where: { status: "ENRICHED", promptVersion: { not: JOB_PROMPT_VERSION }, posterType: { in: INTERMEDIARY_TYPES }, OR: [{ publishedAt: { gte: since } }, { publishedAt: null, fetchedAt: { gte: since } }] },
+    orderBy: { publishedAt: "desc" },
+    take: REREAD_PER_RUN,
+  });
+  for (const p of stale) {
+    try {
+      const r = await extract(JobEnrichment, enrichmentInput(p), { prompt: JOB_PROMPT, promptVersion: JOB_PROMPT_VERSION, fakeDefault: fakeJobDefault });
+      llmCalls += 1;
+      stats.tokensIn += r.usage.inputTokens;
+      stats.tokensOut += r.usage.outputTokens;
+      await prisma.jobPosting.update({ where: { id: p.id }, data: { enrichment: r.data as unknown as Prisma.InputJsonValue, model: r.model, promptVersion: JOB_PROMPT_VERSION, posterType: posterTypeOf(p.companyRaw, r.data.posterType.value) } });
+      stats.reread += 1;
+    } catch (e) {
+      stats.errors.push(`${p.title} (relecture) : ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`);
+    }
+  }
+
+  // WO-007: missions and probable end clients of intermediary offers
+  try {
+    const ec = await runEndClient(now);
+    stats.endClientPostings = ec.endClientPostings;
+    stats.endClientGuesses = ec.endClientGuesses;
+    stats.webCalls = ec.webCalls;
+    stats.tokensIn += ec.tokensIn;
+    stats.tokensOut += ec.tokensOut;
+  } catch (e) {
+    stats.errors.push(`Client final : ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`);
+  }
+
   // 5–7. aggregate relevant postings of the last 60 days into signals, resolve the company, score
   const agg = await aggregate(now);
   stats.signalsCreated = agg.created;
   stats.signalsUpdated = agg.updated;
+  stats.signalsRemoved = agg.removed;
   llmCalls += agg.llmCalls;
   stats.tokensIn += agg.tokensIn;
   stats.tokensOut += agg.tokensOut;
@@ -174,7 +212,7 @@ async function resolveCompany(name: string, accounts: { id: string; name: string
 }
 
 async function aggregate(now: Date) {
-  const out = { created: 0, updated: 0, llmCalls: 0, tokensIn: 0, tokensOut: 0 };
+  const out = { created: 0, updated: 0, removed: 0, llmCalls: 0, tokensIn: 0, tokensOut: 0 };
   const since = new Date(now.getTime() - SIGNAL_WINDOW_DAYS * DAY);
   const postings = await prisma.jobPosting.findMany({
     where: { status: "ENRICHED", OR: [{ publishedAt: { gte: since } }, { publishedAt: null, fetchedAt: { gte: since } }] },
@@ -182,11 +220,11 @@ async function aggregate(now: Date) {
   });
   const relevant = postings
     .map((p) => ({ p, e: JobEnrichment.safeParse(p.enrichment) }))
-    .filter((x): x is { p: typeof x.p; e: { success: true; data: JobEnrichment } } => x.e.success && x.e.data.relevant.value === true && !!x.p.companyRaw);
+    .filter((x): x is { p: typeof x.p; e: { success: true; data: JobEnrichment } } => x.e.success && x.e.data.relevant.value === true && !isJunkCompany(x.p.companyRaw));
 
   const groups = new Map<string, typeof relevant>();
   for (const x of relevant) {
-    const kind = kindOf(x.e.data.posterType.value);
+    const kind = kindOf(posterTypeOf(x.p.companyRaw, x.p.posterType ?? x.e.data.posterType.value));
     const k = `${companyKey(x.p.companyRaw!)}::${kind}`;
     groups.set(k, [...(groups.get(k) ?? []), x]);
   }
@@ -261,6 +299,10 @@ async function aggregate(now: Date) {
     await prisma.jobPosting.updateMany({ where: { id: { in: [...ids] } }, data: { signalId } });
     await prisma.jobPosting.updateMany({ where: { duplicateOfId: { in: [...ids] } }, data: { signalId } });
   }
+  // offers moved to another signal (an offer reclassified as an intermediary's, WO-007): an untreated signal
+  // left without offers is removed; converted or dismissed ones are kept for their history
+  const empty = await prisma.marketSignal.deleteMany({ where: { status: { in: ["OPEN", "WATCHED", "SNOOZED"] }, postings: { none: {} } } });
+  out.removed = empty.count;
   return out;
 }
 
