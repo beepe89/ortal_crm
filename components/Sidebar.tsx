@@ -11,6 +11,8 @@ export type NavItem = {
   label: string;
   icon: string; // tracé SVG (icônes de screens/_sidebar.dc.html)
   section?: string;
+  /** Counter shown on the right (e.g. open AI signals). */
+  badge?: number;
 };
 
 /** Barre latérale sombre de screens/_sidebar.dc.html. Les liens arrivent déjà filtrés par rôle. */
@@ -45,6 +47,7 @@ export function Sidebar({
                 <path d={i.icon} />
               </svg>
               <span style={{ flex: 1 }}>{i.label}</span>
+              {!!i.badge && <span className="nav-badge" aria-label={`${i.badge} à traiter`}>{i.badge}</span>}
             </Link>
           </div>
         ))}

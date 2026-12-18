@@ -31,7 +31,7 @@ async function aliceProfile(page: Page): Promise<string> {
  * Pages to capture: file name (= name of the reference screen in docs/design/screens), account, and
  * either a fixed path or a function that finds it from the seed data.
  */
-const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string | ((page: Page) => Promise<string>) }[] = [
+const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string | ((page: Page) => Promise<string>); fullPage?: boolean }[] = [
   { name: "activity", as: "consultant", path: `/activity/${MONTH}` },
   { name: "activity-admin", as: "admin", path: `/activity?month=${MONTH}` },
   { name: "consultant-profile", as: "admin", path: aliceProfile },
@@ -42,6 +42,19 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS; path: string | ((page: P
       await page.goto(`${BASE_URL}${await aliceProfile(page)}`);
       const href = await page.locator("a", { hasText: "Vérifier les changements" }).first().getAttribute("href");
       if (!href) throw new Error("Aucun import de CV en attente pour Alice Martin (seed ?)");
+      return href;
+    },
+  },
+  { name: "signals", as: "admin", path: "/signals" },
+  {
+    name: "opportunity",
+    as: "admin",
+    // full page: the pre-matching table (availability column) sits below the fold on this page until WO-006
+    fullPage: true,
+    path: async (page) => {
+      await page.goto(`${BASE_URL}/opportunities`);
+      const href = await page.locator('main a[href^="/opportunities/"]').filter({ hasNotText: /Nouvelle/ }).first().getAttribute("href");
+      if (!href) throw new Error("Aucune opportunité (seed ?)");
       return href;
     },
   },
@@ -72,7 +85,7 @@ async function main() {
       await page.goto(`${BASE_URL}${path}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       const file = `screenshots/${p.name}.png`;
-      await page.screenshot({ path: file });
+      await page.screenshot({ fullPage: !!p.fullPage, path: file });
       console.log(`${file}  ←  ${path} (${ACCOUNTS[p.as].email})`);
     }
   } finally {

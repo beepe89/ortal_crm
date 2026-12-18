@@ -9,7 +9,7 @@ Run started 2026-12-18 (night). Rules: `docs/wo/README.md`. This file is committ
 | 0 | `feat/edition-profils-missions-tutoiement` (profile and mission editing, "tu" everywhere; requested before the run) | `main` | #11 |
 | 1 | `feat/wo-002-profiles-cv-import` | `feat/edition-profils-missions-tutoiement` | #12 |
 | 2 | `feat/wo-003-worker-reminders` | `feat/wo-002-profiles-cv-import` | #13 |
-| 3 | `feat/wo-004-market-watch` | `feat/wo-003-worker-reminders` | — |
+| 3 | `feat/wo-004-market-watch` | `feat/wo-003-worker-reminders` | #14 |
 | 4 | `feat/wo-005-rates-margin` | `feat/wo-004-market-watch` | — |
 | 5 | `feat/wo-006-dashboard-ui` | `feat/wo-005-rates-margin` | — |
 
@@ -32,3 +32,10 @@ Done: migration `3_20261218_worker_notifications` (`JobRun`, `Notification`); wo
 Tests: vitest 98; e2e 28/28 (jobs replayed at fixed dates in the worker container); regression suites re-run.
 Key decisions (details in the PR): weekend/holiday cells clickable on billable rows only, so C3 can happen (departs from the design README rule — to validate); missed reminders are not sent late; worker built from a dedicated Dockerfile target; Paris calendar day for jobs.
 Not done: no real SMTP test; C7 with WO-005.
+
+### WO-004 — done (PR opened, not merged)
+
+Done: migration `3_20261218_market_watch`; sources France Travail and Adzuna (live with keys, fixtures otherwise; mapping isolated); pipeline (pre-filter, cross-source de-dup, LLM enrichment `job-enrich@1` cached by content hash, company resolution, aggregation per company and kind, one-line summary `signal-summary@1`, scored breakdown); jobs `market_watch` 06:00, `digest` Monday 08:00, posting purge in cleanup; `/signals` after `signals.*` with convert / ignore / snooze / watch; `/signals/queries`; sidebar badge; precision line; availability column in the opportunity pre-matching; seed runs the pipeline on fixtures (8 signals); captures `signals`, `opportunity`.
+Tests: vitest 112; e2e 36/36 (incl. 0 LLM call on re-run, one entry for a cross-source duplicate, double conversion refused, one PROSPECT account); regression suites re-run.
+Key decisions (details in the PR): `companyKey` + unique (companyKey, kind); intermediary keeps the named end clients on its own signal (no second signal); dismissed stays dismissed; conversion claims the signal with a conditional update.
+Not done: no live call to France Travail / Adzuna / the LLM (no keys) — mapping functions to check with real keys; contract-type filters not sent to the APIs.

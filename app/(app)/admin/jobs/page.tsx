@@ -13,8 +13,19 @@ const STATUS_CHIP: Record<string, string> = { OK: "chip--success", FAILED: "chip
 const STATUS_LABEL: Record<string, string> = { OK: "OK", FAILED: "Échec", RUNNING: "En cours", SKIPPED: "Ignorée (verrou)" };
 const STAT_LABEL: Record<string, string> = {
   due: "relances prévues", sent: "envoyés", duplicates: "déjà envoyés", failed: "échecs", escalations: "escalades",
-  checked: "documents vérifiés", deleted: "fichiers supprimés",
+  checked: "documents vérifiés", deleted: "fichiers supprimés", postingsPurged: "offres purgées",
+  fetched: "offres lues", created: "nouvelles", filtered: "sans SAP", enriched: "lues par l'IA", cached: "en cache",
+  irrelevant: "hors sujet", signalsCreated: "signaux créés", signalsUpdated: "signaux enrichis", llmCalls: "appels IA",
+  tokensIn: "jetons en entrée", tokensOut: "jetons en sortie", signals: "signaux",
 };
+const HIDDEN = new Set(["providerCalls"]);
+// Estimated LLM cost, only when prices are configured (USD per million tokens), never hard-coded
+const PRICE_IN = Number(process.env.LLM_PRICE_INPUT_PER_MTOK || NaN);
+const PRICE_OUT = Number(process.env.LLM_PRICE_OUTPUT_PER_MTOK || NaN);
+const cost = (stats: Record<string, unknown>) =>
+  Number.isFinite(PRICE_IN) && Number.isFinite(PRICE_OUT) && typeof stats.tokensIn === "number" && typeof stats.tokensOut === "number"
+    ? ` · coût estimé ${((stats.tokensIn * PRICE_IN + stats.tokensOut * PRICE_OUT) / 1e6).toFixed(2)} $`
+    : "";
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ job?: string; ran?: string }> }) {
   await requireRole("ADMIN");
@@ -70,9 +81,9 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
                       <td className="small">
                         {r.error ??
                           Object.entries((r.stats ?? {}) as Record<string, unknown>)
-                            .filter(([, v]) => typeof v === "number")
+                            .filter(([k, v]) => typeof v === "number" && !HIDDEN.has(k))
                             .map(([k, v]) => `${v} ${STAT_LABEL[k] ?? k}`)
-                            .join(" · ")}
+                            .join(" · ") + cost((r.stats ?? {}) as Record<string, unknown>)}
                       </td>
                     </tr>
                   ))}

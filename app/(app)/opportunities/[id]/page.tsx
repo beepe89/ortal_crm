@@ -162,6 +162,7 @@ export default async function OpportunityDetailPage({
                 <th>Consultant</th>
                 <th>Poste / Seniority</th>
                 <th>Score</th>
+                <th>Disponibilité</th>
                 <th>Compétences couvertes</th>
                 <th>Manquantes</th>
               </tr>
@@ -180,6 +181,7 @@ export default async function OpportunityDetailPage({
                       <strong>{m.score} %</strong>
                     </div>
                   </td>
+                  <td><Availability m={m} start={opportunity.expectedStart} /></td>
                   <td className="small">
                     {m.matchedSkills.map((s) => (
                       <div key={s.skill}>{s.skill} <span className="muted">(niv. {s.actual}/{s.required})</span></div>
@@ -235,4 +237,15 @@ export default async function OpportunityDetailPage({
       </div>
     </>
   );
+}
+
+const shortDay = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "short" }).replace(/^1 /, "1er ");
+
+/** Availability chip of the pre-matching (F5): free at start, partly free, free from a date, or staffed. */
+function Availability({ m, start }: { m: { freeAtStart: number; availableFrom: Date | null; busyUntil: Date | null }; start: Date | null }) {
+  const ref = start && start > new Date() ? start : new Date();
+  if (m.freeAtStart >= 100 && m.availableFrom && m.availableFrom <= ref) return <span className="chip chip--success">{start && start > new Date() ? "Libre au démarrage" : "Maintenant"}</span>;
+  if (m.availableFrom && m.availableFrom > ref) return <span className="chip chip--success">{shortDay(m.availableFrom)}</span>;
+  if (m.freeAtStart >= 50) return <span className="chip chip--warning">{m.freeAtStart} % libre</span>;
+  return <span className="chip">{m.busyUntil ? `Staffé → ${shortDay(m.busyUntil)}` : "Staffé"}</span>;
 }

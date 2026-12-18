@@ -45,6 +45,13 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
       REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
       REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
+      # Market watch (F5): job sources; without keys, fixtures are used (demo mode)
+      FRANCE_TRAVAIL_CLIENT_ID: ${FRANCE_TRAVAIL_CLIENT_ID:-}
+      FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
       - ortal-uploads:/app/var/uploads
       - ortal-mail:/app/var/mail
@@ -80,6 +87,13 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
       REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
       REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
+      # Market watch (F5): job sources; without keys, fixtures are used (demo mode)
+      FRANCE_TRAVAIL_CLIENT_ID: ${FRANCE_TRAVAIL_CLIENT_ID:-}
+      FRANCE_TRAVAIL_CLIENT_SECRET: ${FRANCE_TRAVAIL_CLIENT_SECRET:-}
+      ADZUNA_APP_ID: ${ADZUNA_APP_ID:-}
+      ADZUNA_APP_KEY: ${ADZUNA_APP_KEY:-}
+      LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
       - ortal-uploads:/app/var/uploads
       - ortal-mail:/app/var/mail

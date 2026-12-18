@@ -53,8 +53,9 @@ export async function lookupCompany(q: { siren: string } | { query: string }): P
     const all = readdirSync(fixtureDir())
       .filter((f) => f.endsWith(".json"))
       .flatMap((f) => (JSON.parse(readFileSync(path.join(fixtureDir(), f), "utf8")).results ?? []) as Parameters<typeof mapCompany>[0][]);
-    const t = term.toLowerCase();
-    return all.filter((r) => r.siren === term || (r.nom_complet ?? "").toLowerCase().includes(t)).map(mapCompany);
+    const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const t = fold(term);
+    return all.filter((r) => r.siren === term || fold(r.nom_complet ?? "").includes(t)).map(mapCompany);
   }
   const url = `https://recherche-entreprises.api.gouv.fr/search?q=${encodeURIComponent(term)}&per_page=5`;
   const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
