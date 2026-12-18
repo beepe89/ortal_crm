@@ -334,6 +334,8 @@ model Account {
   contacts      Contact[]
   opportunities Opportunity[]
   endClientGuesses EndClientGuess[]
+  evidences     Evidence[]
+  facts         Fact[]
   missions      Mission[]
   signals       MarketSignal[]
 
@@ -671,6 +673,7 @@ model JobPosting {
   // WO-007: postings of the same mission (across intermediaries and the end client itself)
   missionKey    String?
   endClientGuesses EndClientGuess[]
+  evidence      Evidence?
   signal        MarketSignal? @relation(fields: [signalId], references: [id], onDelete: SetNull)
   fetchedAt     DateTime      @default(now())
   lastSeenAt    DateTime      @default(now())
@@ -788,4 +791,104 @@ model EndClientGuess {
   @@unique([postingId, nameKey])
   @@index([missionKey])
   @@index([status, decidedAt])
+}
+
+// ---------------------------------------------------------------- F6 radar (WO-008)
+enum EvidenceSource {
+  JOB_POSTING
+  BOAMP
+  TED
+  DECP
+  BODACC
+  PRESS
+  UPLOAD
+}
+
+enum FactType {
+  SAP_PRODUCT
+  PROJECT
+  PARTNER
+  CONTRACT
+  TRIGGER
+  HIRING
+}
+
+enum ResolutionStatus {
+  RESOLVED
+  PENDING
+  IGNORED
+}
+
+// One piece of evidence about a company (an offer, a tender, a contract, a notice, an article, a document).
+model Evidence {
+  id                  String           @id @default(cuid())
+  source              EvidenceSource
+  externalId          String // id at the source (posting id, idweb, notice number, DECP id, BODACC id, URL hash)
+  url                 String?
+  title               String
+  publishedAt         DateTime
+  rawText             String // purged after 24 months (cleanup job); facts and links stay
+  textHash            String // sha256 of rawText: facts are extracted once per text
+  licence             String
+  companyName         String? // as found
+  siren               String?
+  candidateName       String? // resolution queue: candidate from the company register
+  candidateSiren      String?
+  candidateConfidence String? // high | medium | low
+  accountId           String?
+  account             Account?         @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  resolution          ResolutionStatus @default(PENDING)
+  resolvedById        String?
+  jobPostingId        String?          @unique
+  jobPosting          JobPosting?      @relation(fields: [jobPostingId], references: [id], onDelete: SetNull)
+  enrichedAt          DateTime?
+  model               String?
+  promptVersion       String?
+  factsDropped        Int              @default(0) // facts whose quote was not found in the text
+  createdAt           DateTime         @default(now())
+  facts               Fact[]
+
+  @@unique([source, externalId])
+  @@index([accountId, publishedAt])
+  @@index([resolution])
+  @@index([siren])
+}
+
+model Fact {
+  id         String   @id @default(cuid())
+  evidenceId String
+  evidence   Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  accountId  String?
+  account    Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  type       FactType
+  data       Json // typed payload, validated per type (lib/radar/facts.ts)
+  quote      String
+  confidence Float
+  observedAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([accountId, type])
+  @@index([evidenceId])
+}
+
+model RadarSource {
+  id        String         @id @default(cuid())
+  kind      EvidenceSource
+  label     String
+  config    Json // query terms, CPV codes, feed URL…
+  active    Boolean        @default(true)
+  lastRunAt DateTime?
+  lastError String?
+  lastCount Int?
+  createdAt DateTime       @default(now())
+}
+
+// Checked before any draft message (WO-010).
+model DoNotContact {
+  id        String   @id @default(cuid())
+  email     String?
+  domain    String?
+  siren     String?
+  reason    String
+  createdAt DateTime @default(now())
 }

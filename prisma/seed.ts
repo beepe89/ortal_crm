@@ -135,7 +135,7 @@ async function main() {
     },
   });
   await ensureAccount("Énergies du Sud", {
-    status: "PROSPECT", sector: "Énergie", city: "Marseille", ownerId: commercial.id,
+    status: "PROSPECT", sector: "Énergie", city: "Marseille", siren: "538214790", ownerId: commercial.id,
     contacts: { create: [{ firstName: "Karim", lastName: "Benali", jobTitle: "Directeur SI", phone: "04 91 00 00 00" }] },
   });
   const retailContacts = await prisma.contact.findMany({ where: { accountId: retail.id } });
@@ -367,6 +367,46 @@ async function main() {
     // WO-007: one end client confirmed (Altimea names Énergies du Sud; the Freelance.com offer of the same mission follows)
     const named = await prisma.endClientGuess.findFirst({ where: { posting: { companyRaw: "Altimea Conseil" }, method: "NAMED" } });
     if (named) await (await import("../lib/market/end-client")).confirmGuess(named.id, commercial.id);
+  }
+
+  // ---------------------------------------------------------------- WO-008: radar sources (feeds checked on 2026-12-18)
+  if ((await prisma.radarSource.count()) === 0) {
+    const terms = ["SAP", "S/4HANA", "progiciel de gestion intégré", "ERP"];
+    const feeds: [string, string][] = [
+      ["LeMagIT", "https://www.lemagit.fr/rss/ContentSyndication.xml"],
+      ["Le Monde Informatique", "https://www.lemondeinformatique.fr/rss.xml"],
+      ["Silicon.fr", "https://www.silicon.fr/feed"],
+      ["ZDNet.fr", "https://www.zdnet.fr/feeds/rss/actualites/"],
+      ["ChannelNews", "https://www.channelnews.fr/feed"],
+      ["SAP News Center France", "https://news.sap.com/france/feed/"],
+      ["USF (Club des utilisateurs SAP francophones)", "https://www.usf.fr/feed/"],
+      ["IT for Business", "https://www.itforbusiness.fr/feed"],
+      ["Solutions Numériques", "https://www.solutions-numeriques.com/feed/"],
+    ];
+    await prisma.radarSource.createMany({
+      data: [
+        { kind: "JOB_POSTING", label: "Offres d'emploi (veille)", config: {} },
+        { kind: "BOAMP", label: "BOAMP — marchés publics français", config: { terms } },
+        { kind: "TED", label: "TED — marchés européens (acheteurs français)", config: { terms } },
+        { kind: "DECP", label: "DECP — marchés attribués", config: { terms: ["SAP"] } },
+        { kind: "BODACC", label: "BODACC — fusions, cessions, procédures", config: {} },
+        ...feeds.map(([label, url]) => ({ kind: "PRESS" as const, label, config: { url, fetchArticle: false } })),
+      ],
+    });
+  }
+  // one radar run on the recorded responses: demo data stays fictional and offline
+  if ((await prisma.evidence.count()) === 0) {
+    const saved = { lookup: process.env.COMPANY_LOOKUP, llm: process.env.LLM_PROVIDER, demo: process.env.RADAR_DEMO };
+    process.env.COMPANY_LOOKUP = "fake";
+    process.env.LLM_PROVIDER = "fake";
+    process.env.RADAR_DEMO = "true";
+    const { runRadarCollect } = await import("../lib/radar/collect");
+    const run = await runJob("radar_collect", runRadarCollect, { trigger: "manual" });
+    for (const [k, v] of [["COMPANY_LOOKUP", saved.lookup], ["LLM_PROVIDER", saved.llm], ["RADAR_DEMO", saved.demo]] as const) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    console.log("Radar:", run.stats);
   }
 
   console.log("Seed OK:", {

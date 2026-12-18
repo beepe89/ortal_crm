@@ -1,0 +1,41 @@
+{
+ "results": [
+  {
+   "idweb": "26-900101",
+   "objet": "Tierce maintenance applicative du progiciel SAP ECC 6 et accompagnement à la migration vers S/4HANA",
+   "nomacheteur": "Métropole de Valrhône",
+   "dateparution": "2026-12-10",
+   "nature": "APPEL_OFFRE",
+   "nature_libelle": "Avis de marché",
+   "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-900101",
+   "donnees": "{\"EFORMS\": {\"ContractNotice\": {\"cac:ProcurementProject\": {\"cbc:Name\": {\"@languageID\": \"FRA\", \"#text\": \"Tierce maintenance applicative SAP ECC 6 et préparation de la migration S/4HANA\"}, \"cbc:Description\": {\"@languageID\": \"FRA\", \"#text\": \"Le présent marché porte sur la tierce maintenance applicative du système SAP ECC 6.0 (modules FI-CO et MM) de la Métropole et sur l'assistance à la préparation de sa migration vers SAP S/4HANA, prévue à partir de septembre 2027.\"}}, \"ext:UBLExtensions\": {\"efac:Organizations\": {\"efac:Organization\": [{\"efac:Company\": {\"cac:PartyLegalEntity\": {\"cbc:CompanyID\": \"246 900 999 00017\"}, \"cac:PartyName\": {\"cbc:Name\": \"Métropole de Valrhône\"}, \"cac:Contact\": {\"cbc:Name\": \"DUPONT Jeanne\", \"cbc:Telephone\": \"04 00 00 00 00\", \"cbc:ElectronicMail\": \"jeanne.dupont@valrhone.example\"}}}, {\"efac:Company\": {\"cac:PartyLegalEntity\": {\"cbc:CompanyID\": \"13000000000010\"}, \"cac:PartyName\": {\"cbc:Name\": \"Tribunal administratif\"}}}]}}}}}",
+   "titulaire": null,
+   "descripteur_libelle": [
+    "Informatique (prestations de services)"
+   ],
+   "datelimitereponse": "2027-01-20T12:00:00+00:00"
+  },
+  {
+   "idweb": "26-900102",
+   "objet": "Prestations de services à la personne (SAP) au bénéfice des agents de la collectivité",
+   "nomacheteur": "Commune de Saint-Exemple",
+   "dateparution": "2026-12-09",
+   "nature": "APPEL_OFFRE",
+   "nature_libelle": "Avis de marché",
+   "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-900102",
+   "donnees": null,
+   "titulaire": null
+  },
+  {
+   "idweb": "26-900103",
+   "objet": "Fourniture de sapins de Noël pour les écoles",
+   "nomacheteur": "Commune de Saint-Exemple",
+   "dateparution": "2026-12-08",
+   "nature": "APPEL_OFFRE",
+   "nature_libelle": "Avis de marché",
+   "url_avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-900103",
+   "donnees": null,
+   "titulaire": null
+  }
+ ]
+}

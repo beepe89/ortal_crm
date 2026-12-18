@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "538214790",
+   "nom_complet": "ENERGIES DU SUD",
+   "nom_raison_sociale": "ENERGIES DU SUD",
+   "nature_juridique": "5599",
+   "siege": {
+    "siret": "53821479000017",
+    "adresse": "MARSEILLE",
+    "libelle_commune": "MARSEILLE"
+   }
+  }
+ ],
+ "total_results": 1
+}

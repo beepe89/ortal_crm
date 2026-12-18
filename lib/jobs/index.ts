@@ -5,6 +5,7 @@ import { runReminders } from "@/lib/jobs/reminders";
 import type { JobFn } from "@/lib/jobs/run";
 import { purgePostings, runMarketWatch } from "@/lib/market/pipeline";
 import { runDigest } from "@/lib/market/digest";
+import { purgeEvidenceText, runRadarCollect } from "@/lib/radar/collect";
 
 export const JOBS: Record<string, { label: string; cron: string; fn: JobFn }> = {
   reminders: { label: "Relances des comptes rendus", cron: "0 7 * * *", fn: runReminders },
@@ -12,9 +13,10 @@ export const JOBS: Record<string, { label: string; cron: string; fn: JobFn }> = 
   cleanup: {
     label: "Nettoyage des fichiers et des offres",
     cron: "0 2 * * *",
-    fn: async (now) => ({ ...(await cleanupExpiredFiles(now)), postingsPurged: await purgePostings(now) }),
+    fn: async (now) => ({ ...(await cleanupExpiredFiles(now)), postingsPurged: await purgePostings(now), evidenceTextPurged: await purgeEvidenceText(now) }),
   },
   market_watch: { label: "Veille marché SAP", cron: "0 6 * * *", fn: runMarketWatch },
   digest: { label: "Synthèse hebdomadaire des signaux", cron: "0 8 * * 1", fn: runDigest },
+  radar_collect: { label: "Radar SAP : collecte et lecture des sources", cron: "30 5 * * *", fn: runRadarCollect },
 };
 export const JOB_TIMEZONE = "Europe/Paris";

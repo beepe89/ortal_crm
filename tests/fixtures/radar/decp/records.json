@@ -1,0 +1,41 @@
+{
+ "results": [
+  {
+   "id": "2024VAL0042",
+   "objet": "TMA SAP ECC6 - modules FI-CO et MM - lot 1",
+   "acheteur_id": "24690099900017",
+   "titulaire_id_1": "81122334600011",
+   "titulaire_typeidentifiant_1": "SIRET",
+   "montant": "480000.0",
+   "datenotification": "2024-09-01",
+   "dureemois": "36",
+   "datepublicationdonnees": "2024-09-20",
+   "codecpv": "72267000-4",
+   "lieuexecution_code": "69"
+  },
+  {
+   "id": "2022VAL0007",
+   "objet": "Maintenance SAP BusinessObjects",
+   "acheteur_id": "24690099900017",
+   "titulaire_id_1": "48874216400053",
+   "titulaire_typeidentifiant_1": "SIRET",
+   "montant": "40121.32",
+   "datenotification": "2022-03-01",
+   "dureemois": "48",
+   "datepublicationdonnees": "2022-03-15",
+   "codecpv": "72267000-4",
+   "lieuexecution_code": "69"
+  },
+  {
+   "id": "2025SEX0001",
+   "objet": "Location de sapins pour les fêtes",
+   "acheteur_id": "21990000000011",
+   "titulaire_id_1": "12345678900011",
+   "titulaire_typeidentifiant_1": "SIRET",
+   "montant": "5000",
+   "datenotification": "2025-11-02",
+   "dureemois": "2",
+   "datepublicationdonnees": "2025-11-10"
+  }
+ ]
+}

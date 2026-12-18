@@ -1,0 +1,42 @@
+{
+ "results": [
+  {
+   "id": "B900301",
+   "dateparution": "2026-12-03",
+   "familleavis": "modification",
+   "familleavis_lib": "Modifications diverses",
+   "commercant": "Énergies du Sud",
+   "registre": [
+    "538214790",
+    "538 214 790"
+   ],
+   "ville": "Marseille",
+   "url_complete": "https://www.bodacc.fr/pages/annonces-commerciales-detail/?q.id=id:B900301",
+   "modificationsgenerales": "{\"descriptif\": \"Fusion-absorption de la société Sud Énergie Réseaux par la société Énergies du Sud, avec effet au 1er janvier 2027.\"}"
+  },
+  {
+   "id": "B900302",
+   "dateparution": "2026-12-04",
+   "familleavis": "modification",
+   "familleavis_lib": "Modifications diverses",
+   "commercant": "Énergies du Sud",
+   "registre": [
+    "538214790"
+   ],
+   "ville": "Marseille",
+   "modificationsgenerales": "{\"descriptif\": \"Modification survenue sur l'administration.\"}"
+  },
+  {
+   "id": "B900303",
+   "dateparution": "2026-12-05",
+   "familleavis": "vente",
+   "familleavis_lib": "Ventes et cessions",
+   "commercant": "Groupe Vernay",
+   "registre": [
+    "412567893"
+   ],
+   "ville": "Lyon",
+   "acte": "{\"descriptif\": \"Cession du fonds de commerce de la division Vernay Emballages.\"}"
+  }
+ ]
+}

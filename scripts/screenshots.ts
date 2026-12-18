@@ -74,6 +74,9 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
   { name: "list-profiles", as: "admin", path: "/profiles" },
   { name: "admin-users", as: "admin", path: "/admin/users" },
   { name: "admin-skills", as: "admin", path: "/admin/skills" },
+  // WO-008: radar sources and resolution queue
+  { name: "radar-sources", as: "admin", path: "/radar/sources", fullPage: true },
+  { name: "radar-resolve", as: "admin", path: "/radar/resolve", fullPage: true },
   { name: "login", as: "anonymous", path: "/login" },
 ];
 

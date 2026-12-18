@@ -1,0 +1,47 @@
+{
+ "notices": [
+  {
+   "publication-number": "900201-2026",
+   "notice-title": {
+    "fra": "France – Services de conseil en logiciels – Accompagnement au déploiement de SAP SuccessFactors Employee Central"
+   },
+   "buyer-name": {
+    "fra": [
+     "Énergies du Sud"
+    ]
+   },
+   "buyer-identifier": [
+    "538 214 790 00034"
+   ],
+   "publication-date": "2026-12-12+01:00",
+   "notice-type": "cn-standard",
+   "description-glo": {
+    "fra": [
+     "Énergies du Sud, entité adjudicatrice du secteur de l'énergie, recherche un intégrateur pour le déploiement de SAP SuccessFactors Employee Central sur l'ensemble du groupe, avec un démarrage en mars 2027."
+    ]
+   }
+  },
+  {
+   "publication-number": "900202-2026",
+   "notice-title": {
+    "fra": "France – Travaux de construction – Rénovation du gymnase municipal"
+   },
+   "buyer-name": {
+    "fra": [
+     "Commune de Saint-Exemple"
+    ]
+   },
+   "buyer-identifier": [
+    "21990000000011"
+   ],
+   "publication-date": "2026-12-11+01:00",
+   "notice-type": "cn-standard",
+   "description-lot": {
+    "fra": [
+     "Lot 1 : gros œuvre",
+     "Lot 2 : menuiseries"
+    ]
+   }
+  }
+ ]
+}

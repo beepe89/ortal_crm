@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>[not_claude] Fiche consultant — Ortal CRM</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=JetBrains+Mono:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDEDEA}
+a{color:#0A0A0A;text-decoration:none}a:hover{color:#2B4BFF}
+.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:700}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #EDEDEA; font-family: Archivo, system-ui, sans-serif; color: #0A0A0A">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="NcSidebar" active="profiles" role="admin" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #4A4A4A"><a href="#">Profils</a> / Alice Martin</nav>
+<header style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 22px 24px; box-shadow: 5px 5px 0 #0A0A0A">
+<div style="display: flex; gap: 18px; align-items: center">
+<div aria-hidden="true" style="width: 64px; height: 64px; border-radius:0; background: #D7FF1F; color: #0B0F1E; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; box-shadow: 5px 5px 0 #0A0A0A">AM</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase">Alice Martin</h1>
+<span style="font-size: 14px; color: #0A0A0A">Consultante SAP FI-CO · Senior · Lyon</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius:0; background: #D7FF1F; color: #0A0A0A">Freelance</span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius:0; background: #D7FF1F; color: #0A0A0A">Conformité à jour</span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius:0; background: #FFB020; color: #0A0A0A">Libre le 1er février</span>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="#" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius:0; border: 2px solid #0A0A0A; background: #FFFFFF; color: #0A0A0A; font-size: 14px; font-weight: 600">Modifier</a>
+<a href="NcCVImport.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius:0; background: #D7FF1F; color: #0A0A0A; font-size: 14px; font-weight: 600; box-shadow: 5px 5px 0 #0A0A0A"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg>Mettre à jour depuis un CV</a>
+</div>
+</header>
+
+<div role="tablist" aria-label="Sections de la fiche" style="display: flex; gap: 4px; border-bottom: 2px solid #0A0A0A">
+<button role="tab" aria-selected="true" style="border: none; background: transparent; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 600; color: #0A0A0A; box-shadow: 5px 5px 0 #0A0A0A; cursor: pointer">Vue d'ensemble</button>
+<button role="tab" aria-selected="false" style="border: none; background: transparent; padding: 10px 14px; font: inherit; font-size: 14px; color: #4A4A4A; cursor: pointer">Expériences</button>
+<button role="tab" aria-selected="false" style="border: none; background: transparent; padding: 10px 14px; font: inherit; font-size: 14px; color: #4A4A4A; cursor: pointer">Missions</button>
+<button role="tab" aria-selected="false" style="border: none; background: transparent; padding: 10px 14px; font: inherit; font-size: 14px; color: #4A4A4A; cursor: pointer">Activité</button>
+<button role="tab" aria-selected="false" style="border: none; background: transparent; padding: 10px 14px; font: inherit; font-size: 14px; color: #4A4A4A; cursor: pointer">Journal</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Compétences</h2><span style="font-size: 12px; color: #4A4A4A">Niveau de 1 à 5</span></div>
+<sc-for list="{{skills}}" as="s" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{s.name}}</span><span style="font-size: 12px; color: #4A4A4A">{{s.cat}}</span></div>
+<div role="img" aria-label="{{s.aria}}" style="display: flex; gap: 4px">
+<sc-for list="{{s.dots}}" as="d" hint-placeholder-count="5"><span style="width: 22px; height: 8px; border-radius:0; background: {{d.c}}"></span></sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Dernières expériences</h2>
+<sc-for list="{{xp}}" as="x" hint-placeholder-count="3">
+<div style="display: flex; gap: 14px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 4px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius:0; background: {{x.dot}}"></span><span aria-hidden="true" style="width: 2px; flex: 1; background: #EDEDEA"></span></div>
+<div style="display: flex; flex-direction: column; gap: 3px; padding-bottom: 6px"><span style="font-size: 14px; font-weight: 600">{{x.title}}</span><span style="font-size: 13px; color: #0A0A0A">{{x.client}}</span><span class="num" style="font-size: 12px; color: #4A4A4A">{{x.dates}}</span></div>
+</div>
+</sc-for>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1.5px solid #0A0A0A"><span style="font-size: 12px; color: #4A4A4A; align-self: center">Certifications</span><span style="font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius:0; background: #FFFFFF; color: #0A0A0A">SAP S/4HANA Finance 2023</span><span style="font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius:0; background: #FFFFFF; color: #0A0A0A">SAP Activate</span></div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Charge à venir</h2><span style="font-size: 12px; color: #4A4A4A">Citron : staffé · orange : libre</span></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 96px">
+<sc-for list="{{load}}" as="l" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%">
+<div style="width: 100%; height: 70px; border-radius:0; overflow: hidden; display: flex; flex-direction: column"><div style="height: {{l.free}}; background: repeating-linear-gradient(135deg, #FFB020 0 4px, #FFB020 4px 8px)"></div><div style="flex: 1; background: #D7FF1F"></div></div>
+<span style="font-size: 12px; color: #4A4A4A">{{l.m}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius:0; background: #FFFFFF; border: 2px solid #0A0A0A">
+<span style="font-size: 13px; flex: 1"><strong>Nordal · S/4 FI-CO</strong> · 100 % jusqu'au 31 janv.</span>
+<span class="num" style="font-size: 12px; color: #0A0A0A">TJM consultant <strong>700 €</strong></span>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Fournisseur</h2><a href="#" style="font-size: 13px; font-weight: 600">Modifier</a></div>
+<dl style="margin: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 12px; font-size: 14px">
+<dt style="color: #4A4A4A">Société</dt><dd style="margin: 0; font-weight: 600">AM Conseil · SASU</dd>
+<dt style="color: #4A4A4A">SIREN</dt><dd style="margin: 0"><span class="num">[SIREN]</span> <span style="font-size: 12px; color: #0A0A0A; font-weight: 600">vérifié à l'annuaire</span></dd>
+<dt style="color: #4A4A4A">TVA</dt><dd style="margin: 0" class="num">[N° TVA]</dd>
+<dt style="color: #4A4A4A">Adresse</dt><dd style="margin: 0">[ADRESSE], Lyon</dd>
+<dt style="color: #4A4A4A">Paiement</dt><dd style="margin: 0">45 jours fin de mois</dd>
+<dt style="color: #4A4A4A">Contrat-cadre</dt><dd style="margin: 0">1er mars 2026 → 28 févr. 2027</dd>
+</dl>
+</section>
+
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; border-radius:0; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 19px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Conformité</h2><a href="#" style="font-size: 13px; font-weight: 600">Ajouter un document</a></div>
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius:0; border: 1.5px solid #0A0A0A">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius:0; background: {{d.dot}}; box-shadow: 5px 5px 0 #0A0A0A"></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{d.name}}</span><span style="font-size: 12px; color: #4A4A4A">{{d.sub}}</span></div>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius:0; background: {{d.chipBg}}; color: {{d.chipInk}}; white-space: nowrap">{{d.state}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sk = (name, cat, lvl) => ({
+      name, cat, aria: name + ', niveau ' + lvl + ' sur 5',
+      dots: [1, 2, 3, 4, 5].map((i) => ({ c: i <= lvl ? '#0A0A0A' : '#D6D6D2' }))
+    });
+    const ok = { dot: '#0A0A0A', halo: 'rgba(35,168,107,0.15)', chipBg: '#D7FF1F', chipInk: '#0A0A0A' };
+    const soon = { dot: '#FFB020', halo: 'rgba(232,163,61,0.18)', chipBg: '#FFB020', chipInk: '#0A0A0A' };
+    const load = [['Janv.', 100], ['Févr.', 0], ['Mars', 0], ['Avr.', 0], ['Mai', 0], ['Juin', 0]].map(([m, p]) => ({
+      m, free: (100 - p) + '%'
+    }));
+    return {
+      skills: [sk('SAP FI-CO', 'Finance', 5), sk('S/4HANA migration', 'Programme', 4), sk('SAP SD', 'Logistique', 3), sk('Group Reporting', 'Finance', 3), sk('SAP Activate', 'Méthode', 4)],
+      xp: [
+        { title: 'Lead FI-CO, migration S/4HANA', client: 'Laboratoires Nordal', dates: 'mars 2026 → janv. 2027', dot: '#0A0A0A' },
+        { title: 'Consultante FI, rollout Europe', client: 'Groupe Kerlan', dates: '2024 → 2026', dot: '#BDBDBD' },
+        { title: 'Consultante CO, refonte reporting', client: 'Maison Arlequin', dates: '2022 → 2024', dot: '#BDBDBD' }
+      ],
+      load,
+      docs: [
+        { name: 'Attestation de vigilance URSSAF', sub: 'Émise le 12 sept. · vérifiée sur urssaf.fr', state: 'Valide → 12 mars', ...ok },
+        { name: 'Extrait Kbis', sub: 'Émis le 2 sept.', state: 'Valide', ...ok },
+        { name: 'Assurance RC Pro', sub: 'Échéance le 15 janv.', state: 'Expire dans 4 sem.', ...soon },
+        { name: 'Contrat-cadre signé', sub: 'PDF · 1er mars 2026', state: 'Jusqu\u2019au 28 févr.', ...ok }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
