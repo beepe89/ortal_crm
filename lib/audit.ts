@@ -32,6 +32,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   "compliance.verify": "Document vérifié sur urssaf.fr",
   "consultant.contract": "Type de contrat changé",
   "skill.proposal": "Compétence hors catalogue traitée",
+  "job.run": "Tâche lancée à la main",
   "mission.create": "Mission créée",
   "mission.update": "Mission modifiée",
   "mission.status": "Statut changé",

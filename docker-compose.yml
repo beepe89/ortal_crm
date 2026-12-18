@@ -35,11 +35,54 @@ services:
       LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
       LLM_PROVIDER: ${LLM_PROVIDER:-}
       COMPANY_LOOKUP: ${COMPANY_LOOKUP:-}
+      # Notifications (F2): SMTP if set, else .eml files in MAIL_DIR
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Ortal CRM <no-reply@localhost>}
+      MAIL_DIR: /app/var/mail
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
+      REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
     volumes:
       - ortal-uploads:/app/var/uploads
+      - ortal-mail:/app/var/mail
     ports:
       # 127.0.0.1 par défaut : derrière un reverse proxy. APP_BIND=0.0.0.0 pour exposer directement.
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"
+
+  # Scheduled jobs (07:00 reminders, 07:30 compliance, 02:00 cleanup, Europe/Paris)
+  worker:
+    build:
+      context: .
+      target: worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      app:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql://ortal:${POSTGRES_PASSWORD:-ortal}@db:5432/ortal_crm?schema=public
+      UPLOAD_DIR: /app/var/uploads
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      COMPANY_LOOKUP: ${COMPANY_LOOKUP:-}
+      # Notifications (F2): SMTP if set, else .eml files in MAIL_DIR
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Ortal CRM <no-reply@localhost>}
+      MAIL_DIR: /app/var/mail
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:3000}
+      REMINDER_OFFSETS: ${REMINDER_OFFSETS:--5,-2,+1}
+      REMINDER_ESCALATION: ${REMINDER_ESCALATION:-+3}
+    volumes:
+      - ortal-uploads:/app/var/uploads
+      - ortal-mail:/app/var/mail
 
   # Données de démo, à lancer une seule fois : docker compose --profile seed run --rm seed
   seed:
@@ -63,3 +106,4 @@ services:
 volumes:
   ortal-db-data:
   ortal-uploads:
+  ortal-mail:
