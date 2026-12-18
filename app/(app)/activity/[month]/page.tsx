@@ -1,26 +1,25 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import type { ActivityStatus } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
-import {
-  daysOfMonth,
-  formatMonth,
-  holidayName,
-  isoDate,
-  isWeekend,
-  monthLabel,
-  parseMonth,
-  shiftMonth,
-  workingDaysOfMonth,
-} from "@/lib/calendar";
-import { STATUS_LABELS, canDo, loadMonthStaffings, loadReport, staffingCovers, toEntryInput } from "@/lib/activity";
+import { daysOfMonth, formatMonth, holidayName, isWeekend, isoDate, monthLabel, parseMonth, shiftMonth } from "@/lib/calendar";
+import { STATUS_LABELS, canDo, loadMonthStaffings, loadReport, num, staffingCovers, toEntryInput } from "@/lib/activity";
 import { resolveTarget } from "../access";
-import { ActivityForm, type GridDay, type GridRow } from "./ActivityGrid";
+import { ActivityReportView, type Banner, type GridDay, type GridRow } from "./ActivityGrid";
 
 export const dynamic = "force-dynamic";
 
-const DOW = ["di", "lu", "ma", "me", "je", "ve", "sa"];
-const fmt = (d: Date | null) =>
-  d ? d.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "";
+const LETTERS = ["D", "L", "M", "M", "J", "V", "S"];
+const CHIP: Record<ActivityStatus, string> = {
+  DRAFT: "",
+  SUBMITTED: "chip--violet",
+  VALIDATED: "chip--success",
+  REJECTED: "chip--danger",
+};
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// Dates : « 18 décembre » dans les phrases, « 2 déc. » dans les pieds de carte
+const dayLong = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" });
+const dayShort = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "short" });
 
 export default async function ActivityMonthPage({
   params,
@@ -42,17 +41,29 @@ export default async function ActivityMonthPage({
   if (target.kind === "noprofile") {
     return (
       <>
-        <h1>Compte rendu d&apos;activité</h1>
-        <div className="panel">
-          <p className="muted">Votre compte n&apos;a pas de profil consultant : vous n&apos;avez pas de compte rendu à saisir.</p>
-          {["ADMIN", "MANAGER"].includes(user.role) && <p><Link href={`/activity?month=${formatMonth(month)}`}>Voir les comptes rendus du mois</Link></p>}
-        </div>
+        <header className="page-head">
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span className="eyebrow">Mon activité</span>
+            <h1>{capital(monthLabel(month))}</h1>
+          </div>
+        </header>
+        <section className="card">
+          <p className="muted" style={{ margin: 0 }}>Votre compte n&apos;a pas de profil consultant : vous n&apos;avez pas de compte rendu à saisir.</p>
+          {["ADMIN", "MANAGER"].includes(user.role) && (
+            <p style={{ margin: 0 }}><Link href={`/activity?month=${formatMonth(month)}`}>Voir l&apos;activité des consultants</Link></p>
+          )}
+        </section>
       </>
     );
   }
   const { consultant, isOwner, onBehalf } = target;
 
-  const [staffings, report] = await Promise.all([loadMonthStaffings(consultant.id, month), loadReport(consultant.id, month)]);
+  const previousMonth = shiftMonth(month, -1);
+  const [staffings, report, previous] = await Promise.all([
+    loadMonthStaffings(consultant.id, month),
+    loadReport(consultant.id, month),
+    loadReport(consultant.id, previousMonth),
+  ]);
   const status = report?.status ?? "DRAFT";
   const editable = canDo("edit", status, { role: user.role, isOwner });
   const allDays = daysOfMonth(month);
@@ -60,8 +71,8 @@ export default async function ActivityMonthPage({
   const days: GridDay[] = allDays.map((d) => ({
     iso: isoDate(d),
     dayNum: d.getUTCDate(),
-    dow: DOW[d.getUTCDay()],
-    off: isWeekend(d) || holidayName(d) !== null,
+    letter: LETTERS[d.getUTCDay()],
+    weekend: isWeekend(d),
     holiday: holidayName(d),
   }));
   const rows: GridRow[] = [
@@ -69,12 +80,12 @@ export default async function ActivityMonthPage({
       key: `BILLABLE:${s.id}`,
       kind: "BILLABLE" as const,
       staffingId: s.id,
-      label: s.mission.title,
-      sub: `${s.mission.account.name} · ${s.allocation} %`,
+      name: `${s.mission.account.name} · ${s.mission.title}`,
+      sub: `Facturable · ${s.allocation} %`,
       allowed: allDays.filter((d) => staffingCovers(s, d)).map(isoDate),
     })),
-    { key: "INTERNAL", kind: "INTERNAL", staffingId: null, label: "Interne", sub: "formation, avant-vente…", allowed: null },
-    { key: "ABSENCE", kind: "ABSENCE", staffingId: null, label: "Absence", allowed: null },
+    { key: "INTERNAL", kind: "INTERNAL", staffingId: null, name: "Interne", sub: "Formation, avant-vente", allowed: null },
+    { key: "ABSENCE", kind: "ABSENCE", staffingId: null, name: "Absence", sub: "Congés, indisponibilité", allowed: null },
   ];
   const initial = (report?.entries ?? []).map((e) => {
     const x = toEntryInput(e);
@@ -83,61 +94,60 @@ export default async function ActivityMonthPage({
   const version = `${report?.id ?? "new"}:${report?.updatedAt.getTime() ?? 0}:${status}:${initial.length}`;
   const qs = onBehalf ? `?consultant=${consultant.id}` : "";
 
+  const banners: Banner[] = [];
+  if (onBehalf) {
+    banners.push({ tone: "warning", strong: `Saisie pour le compte de ${consultant.user.name}.`, text: "La soumission sera enregistrée à ton nom." });
+  }
+  if (report?.status === "SUBMITTED" && report.submittedAt) {
+    const by = report.submittedBy && report.submittedById !== consultant.userId ? ` par ${report.submittedBy.name}` : "";
+    banners.push({ tone: "violet", strong: `Soumis le ${dayLong(report.submittedAt)}${by}.`, text: "Ortal valide le rapport ; il n'est plus modifiable sauf s'il est renvoyé." });
+  }
+  if (report?.status === "VALIDATED" && report.validatedAt) {
+    banners.push({ tone: "success", strong: `Validé le ${dayLong(report.validatedAt)} par ${report.validatedBy?.name ?? "Ortal"}.`, text: "Il est verrouillé ; seul un administrateur peut le rouvrir." });
+  }
+  if (report?.status === "REJECTED") {
+    banners.push({ tone: "danger", strong: "Renvoyé par Ortal :", text: `${report.rejectionReason ?? "sans motif"}. Corrige puis soumets à nouveau.` });
+  }
+  if (staffings.length === 0) {
+    banners.push({ tone: "warning", strong: "Aucun staffing ce mois-ci.", text: "Seules les lignes Interne et Absence sont disponibles." });
+  }
+
+  const prevBillable = (previous?.entries ?? []).filter((e) => e.kind === "BILLABLE").reduce((s, e) => s + num(e.days), 0);
+  const prevTone: Record<ActivityStatus, string> = {
+    DRAFT: "var(--neutral-ink)",
+    SUBMITTED: "var(--violet-ink)",
+    VALIDATED: "var(--success-ink)",
+    REJECTED: "var(--danger-ink)",
+  };
+
   return (
-    <>
-      <div className="row space-between mb">
-        <h1 style={{ margin: 0 }}>
-          Compte rendu d&apos;activité · {monthLabel(month)}
-          {onBehalf && <span className="muted" style={{ fontWeight: 400 }}> · {consultant.user.name}</span>}
-        </h1>
-        <div className="row">
-          <Link className="btn secondary small" href={`/activity/${formatMonth(shiftMonth(month, -1))}${qs}`}>← Mois précédent</Link>
-          <Link className="btn secondary small" href={`/activity/${formatMonth(shiftMonth(month, 1))}${qs}`}>Mois suivant →</Link>
-        </div>
-      </div>
-      {onBehalf && (
-        <div className="notice-box">Saisie pour le compte de {consultant.user.name} : la soumission sera enregistrée à votre nom.</div>
-      )}
-
-      <div className="panel">
-        <p className="row" style={{ margin: "0 0 10px" }}>
-          <span className={`badge AR_${status}`}>{report ? STATUS_LABELS[status] : "Non commencé"}</span>
-          {report?.submittedAt && (
-            <span className="muted small">
-              Soumis le {fmt(report.submittedAt)}
-              {report.submittedBy && report.submittedById !== consultant.userId && ` par ${report.submittedBy.name}`}
-            </span>
-          )}
-          {report?.validatedAt && status === "VALIDATED" && (
-            <span className="muted small">Validé le {fmt(report.validatedAt)} par {report.validatedBy?.name}</span>
-          )}
-        </p>
-        {status === "REJECTED" && report?.rejectionReason && (
-          <div className="error-box">Refusé : {report.rejectionReason}. Corrigez puis soumettez à nouveau.</div>
-        )}
-        {status === "SUBMITTED" && <p className="muted small">En attente de validation : le compte rendu n&apos;est plus modifiable.</p>}
-        {status === "VALIDATED" && <p className="muted small">Validé et verrouillé. Seul un administrateur peut le rouvrir.</p>}
-        {staffings.length === 0 && (
-          <p className="muted small">Aucun staffing ce mois-ci : seules les lignes Interne et Absence sont disponibles.</p>
-        )}
-
-        <ActivityForm
-          month={formatMonth(month)}
-          consultantId={onBehalf ? consultant.id : null}
-          days={days}
-          rows={rows}
-          initial={initial}
-          editable={editable}
-          version={version}
-          comment={report?.comment ?? ""}
-          workingDays={workingDaysOfMonth(month).length}
-        />
-        {!editable && report?.comment && <p className="small mt">Commentaire : {report.comment}</p>}
-      </div>
-
-      {user.role === "ADMIN" && (
-        <p className="small"><Link href={`/activity?month=${formatMonth(month)}`}>← Tous les comptes rendus de {monthLabel(month)}</Link></p>
-      )}
-    </>
+    <ActivityReportView
+      month={formatMonth(month)}
+      monthName={month.toLocaleDateString("fr-FR", { month: "long", timeZone: "UTC" })}
+      title={capital(monthLabel(month))}
+      eyebrow={onBehalf ? `Activité de ${consultant.user.name}` : "Mon activité"}
+      status={report ? { label: STATUS_LABELS[status], chip: CHIP[status] } : { label: "Pas commencé", chip: "chip--outline" }}
+      prevHref={`/activity/${formatMonth(previousMonth)}${qs}`}
+      nextHref={`/activity/${formatMonth(shiftMonth(month, 1))}${qs}`}
+      banners={banners}
+      consultantId={onBehalf ? consultant.id : null}
+      days={days}
+      rows={rows}
+      initial={initial}
+      editable={editable}
+      version={version}
+      comment={report?.comment ?? ""}
+      previous={{
+        title: capital(monthLabel(previousMonth)),
+        status: previous ? STATUS_LABELS[previous.status] : "Pas commencé",
+        statusTone: previous ? prevTone[previous.status] : "var(--muted)",
+        detail:
+          previous?.status === "VALIDATED" && previous.validatedAt
+            ? `le ${dayShort(previous.validatedAt)} · ${String(prevBillable).replace(".", ",")} j facturables`
+            : previous
+              ? `· ${String(prevBillable).replace(".", ",")} j facturables`
+              : "",
+      }}
+    />
   );
 }
