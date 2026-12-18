@@ -58,6 +58,12 @@ services:
       END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
       # F6 radar: recorded responses instead of the open-data APIs (test stacks only)
       RADAR_DEMO: ${RADAR_DEMO:-false}
+      # WO-010 lead agent
+      LEAD_AGENT_MODEL: ${LEAD_AGENT_MODEL:-}
+      LEAD_AGENT_SYNTH_MODEL: ${LEAD_AGENT_SYNTH_MODEL:-}
+      LEAD_AGENT_MAX_TOKENS: ${LEAD_AGENT_MAX_TOKENS:-400000}
+      LEAD_AGENT_DAILY_MAX: ${LEAD_AGENT_DAILY_MAX:-5}
+      EUR_PER_USD: ${EUR_PER_USD:-0.92}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
@@ -108,6 +114,12 @@ services:
       END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
       # F6 radar: recorded responses instead of the open-data APIs (test stacks only)
       RADAR_DEMO: ${RADAR_DEMO:-false}
+      # WO-010 lead agent
+      LEAD_AGENT_MODEL: ${LEAD_AGENT_MODEL:-}
+      LEAD_AGENT_SYNTH_MODEL: ${LEAD_AGENT_SYNTH_MODEL:-}
+      LEAD_AGENT_MAX_TOKENS: ${LEAD_AGENT_MAX_TOKENS:-400000}
+      LEAD_AGENT_DAILY_MAX: ${LEAD_AGENT_DAILY_MAX:-5}
+      EUR_PER_USD: ${EUR_PER_USD:-0.92}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:

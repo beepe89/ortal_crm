@@ -1,0 +1,12 @@
+{
+  "comment": "Scripted run of the fake lead agent: research, then the nine sections.",
+  "steps": [
+    { "tool": "search_evidence", "input": {} },
+    { "tool": "crm_history", "input": {} },
+    { "tool": "company_register", "input": {} },
+    { "tool": "search_sources", "input": {} },
+    { "tool": "bench_match", "input": { "modules": ["SuccessFactors", "S/4HANA", "SAP FI-CO", "SAP MM"] } },
+    { "tool": "read_url", "input": { "url": "https://www.example-blog.test/article" } },
+    { "write": "all" }
+  ]
+}

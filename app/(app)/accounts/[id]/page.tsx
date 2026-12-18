@@ -66,7 +66,7 @@ export default async function AccountPage({
           <Link href={`/accounts/${account.id}?tab=radar`} aria-current={tab === "radar" ? "true" : undefined}>Radar SAP{account.heat !== null ? ` · ${account.heat}` : ""}</Link>
         </nav>
       )}
-      {canRadar && tab === "radar" ? <RadarTab accountId={account.id} d={(await loadAccountRadar(account.id, user.id))!} /> : <>
+      {canRadar && tab === "radar" ? <RadarTab accountId={account.id} d={(await loadAccountRadar(account.id, user.id))!} canLead={user.role === "ADMIN" || user.role === "COMMERCIAL"} files={await prisma.leadFile.findMany({ where: { accountId: account.id }, select: { id: true, status: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 5 })} /> : <>
 
       <div className="card">
         <div className="form-grid">

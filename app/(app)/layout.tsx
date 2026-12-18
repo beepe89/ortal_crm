@@ -15,6 +15,7 @@ const ICON = {
   activity: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
   incentives: "M3 3v18h18M7 15l4-4 3 3 6-7",
   finance: "M3 17l6-6 4 4 8-8M14 7h7v7",
+  leads: "M6 3h9l5 5v13H6zM14 3v6h6M9 13h8M9 17h6",
   radar: "M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0M12 12l6-6",
   signals: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z",
   admin:
@@ -43,6 +44,7 @@ function navFor(role: Role, openSignals: number): NavItem[] {
       ? [
           // the radar replaces the job-offer signals in the sidebar; /signals stays reachable from /radar (WO-009)
           { href: "/radar", match: "/radar", label: "Radar", icon: ICON.radar, badge: openSignals },
+          { href: "/leads", match: "/leads", label: "Dossiers", icon: ICON.leads },
         ]
       : []),
     { href: "/missions", match: "/missions", label: "Missions", icon: ICON.missions, section: "Delivery" },

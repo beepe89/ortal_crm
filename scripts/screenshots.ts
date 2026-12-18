@@ -77,6 +77,24 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
   // WO-008: radar sources and resolution queue
   { name: "radar-sources", as: "admin", path: "/radar/sources", fullPage: true },
   { name: "radar-resolve", as: "admin", path: "/radar/resolve", fullPage: true },
+  // WO-010: lead files (the latest finished one, the latest incomplete one) and the list
+  { name: "leads", as: "admin", path: "/leads" },
+  {
+    name: "lead-file",
+    as: "admin",
+    fullPage: true,
+    path: async (page) => {
+      await page.goto(`${BASE_URL}/leads`);
+      const rows = page.locator("main tbody tr");
+      for (let i = 0; i < (await rows.count()); i++) {
+        const href = await rows.nth(i).locator("a").first().getAttribute("href");
+        await page.goto(`${BASE_URL}${href}`);
+        if ((await page.textContent("main"))?.includes("Terminé")) return href!;
+        await page.goto(`${BASE_URL}/leads`);
+      }
+      throw new Error("Aucun dossier terminé (lancer « Préparer le dossier » d'abord)");
+    },
+  },
   // WO-009: radar list, renewals, account radar tab
   { name: "radar", as: "admin", path: "/radar" },
   { name: "radar-renewals", as: "admin", path: "/radar/renewals" },
