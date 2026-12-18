@@ -143,3 +143,9 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | Press RSS | 15 candidate feeds | Answer with items: LeMagIT, Le Monde Informatique (`/rss.xml`), Silicon.fr, ZDNet.fr, ChannelNews, SAP News France, USF, IT for Business, Solutions Numériques. Not working: CIO Online (timeout), JDN (1 item), Décideur Magazine, Alliancy, ERP-infos. Some sites' robots.txt disallow crawling: articles are then read from the feed summary only. | None |
 
 ## Log (run 2)
+
+### WO-008 — done (PR opened, not merged)
+
+Done: migration `7_20261218_radar_evidence` (Evidence, Fact, RadarSource, DoNotContact); collectors in `lib/radar/sources/` for job postings, BOAMP, TED, DECP, BODACC and press RSS, each with a pure mapping tested on recorded responses (`tests/fixtures/radar/`); uploads (PDF, DOCX, public URL with robots.txt); resolution (SIREN → account, name → account, else candidate from the register, never auto-created); fact extraction `radar-facts@1` (flat schema, quotes checked, cached by text hash); job `radar_collect` 05:30; 24-month text purge in cleanup; `/radar/sources` (ADMIN, « Tester », add feed, add document) and `/radar/resolve` (ADMIN, COMMERCIAL); "Radar SAP" in the sidebar.
+Tests: vitest 193; e2e `wo8` 22/22; wo2, wo3, wo4, wo6, wo7 and crm2 green. Live check of `radar-facts@1` with the production key on one fictional tender: schema accepted, ECC 6.0 and the migration project found, 1 fact dropped for an inexact quote.
+Decisions: DECP through data.economie.gouv.fr instead of the Parquet; structured facts for DECP and job postings (no LLM call); intermediaries' offers become evidence only once their end client is confirmed (WO-007); BODACC « modification » notices kept only for restructurings; press articles read from the feed summary unless a source allows the page.

@@ -7,7 +7,7 @@ export type JobStats = Record<string, number | string | string[]>;
 export type JobFn = (now: Date) => Promise<JobStats>;
 
 // constant lock key per job (any stable 32-bit integer)
-const LOCK: Record<string, number> = { reminders: 41001, compliance: 41002, cleanup: 41003, market_watch: 41004, digest: 41005 };
+const LOCK: Record<string, number> = { reminders: 41001, compliance: 41002, cleanup: 41003, market_watch: 41004, digest: 41005, radar_collect: 41006 };
 
 export async function runJob(job: string, fn: JobFn, opts: { now?: Date; trigger?: "schedule" | "manual" } = {}) {
   const now = opts.now ?? new Date();

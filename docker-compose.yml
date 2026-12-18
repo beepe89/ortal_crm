@@ -56,6 +56,8 @@ services:
       # WO-007: web search for the end client (billed), off by default
       END_CLIENT_WEB_SEARCH: ${END_CLIENT_WEB_SEARCH:-false}
       END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
+      # F6 radar: recorded responses instead of the open-data APIs (test stacks only)
+      RADAR_DEMO: ${RADAR_DEMO:-false}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:
@@ -104,6 +106,8 @@ services:
       # WO-007: web search for the end client (billed), off by default
       END_CLIENT_WEB_SEARCH: ${END_CLIENT_WEB_SEARCH:-false}
       END_CLIENT_WEB_MAX_PER_RUN: ${END_CLIENT_WEB_MAX_PER_RUN:-10}
+      # F6 radar: recorded responses instead of the open-data APIs (test stacks only)
+      RADAR_DEMO: ${RADAR_DEMO:-false}
       LLM_PRICE_INPUT_PER_MTOK: ${LLM_PRICE_INPUT_PER_MTOK:-}
       LLM_PRICE_OUTPUT_PER_MTOK: ${LLM_PRICE_OUTPUT_PER_MTOK:-}
     volumes:

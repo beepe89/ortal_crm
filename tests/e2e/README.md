@@ -15,13 +15,14 @@ Scenario scripts run against a throw-away Docker stack on seed data. They are no
 | `wo4.mjs` | WO-004: market watch pipeline, signals inbox, conversion, digest, retention |
 | `wo5.mjs` | WO-005: rates confidentiality (consultant payloads), ACTIVE rules, fixed price, `/finance` totals |
 | `skills.mjs` | Skill catalogue: categories, rename, aliases, merge, delete, rights |
+| `wo8.mjs` | WO-008: radar sources, evidence, facts, resolution queue, rights (needs RADAR_DEMO=true) |
 | `wo7.mjs` | WO-007: end client behind intermediary offers (chips, filter, evidence, decisions, conversion) |
 | `wo6.mjs` | WO-006: dashboard KPIs and "À traiter" against SQL, "Relancer maintenant", opportunity page |
 
 Run one from the repository root (needs Docker and `npx playwright install chromium` once):
 
 ```bash
-export SESSION_SECRET=testsecret-0123456789abcdef POSTGRES_PASSWORD=testpw APP_PORT=3999 COMPANY_LOOKUP=fake APP_BASE_URL=http://localhost:3999 MARKET_DEMO=true MARKET_SOURCES=france_travail,adzuna ADZUNA_APP_ID= ADZUNA_APP_KEY= FRANCE_TRAVAIL_CLIENT_ID= ANTHROPIC_API_KEY= END_CLIENT_WEB_SEARCH=false
+export SESSION_SECRET=testsecret-0123456789abcdef POSTGRES_PASSWORD=testpw APP_PORT=3999 COMPANY_LOOKUP=fake APP_BASE_URL=http://localhost:3999 MARKET_DEMO=true MARKET_SOURCES=france_travail,adzuna ADZUNA_APP_ID= ADZUNA_APP_KEY= FRANCE_TRAVAIL_CLIENT_ID= ANTHROPIC_API_KEY= END_CLIENT_WEB_SEARCH=false RADAR_DEMO=true
 docker compose -p ortaltest --profile seed build
 docker compose -p ortaltest down -v && FEATURE_INCENTIVES=true docker compose -p ortaltest up -d && sleep 10
 docker compose -p ortaltest --profile seed run --rm seed

@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "246900999",
+   "nom_complet": "METROPOLE DE VALRHONE",
+   "nom_raison_sociale": "METROPOLE DE VALRHONE",
+   "nature_juridique": "7346",
+   "siege": {
+    "siret": "24690099900017",
+    "adresse": "VALRHONE",
+    "libelle_commune": "VALRHONE"
+   }
+  }
+ ],
+ "total_results": 1
+}
