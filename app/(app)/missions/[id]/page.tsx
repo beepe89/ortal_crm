@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { ContactLinks } from "../../contacts/ContactLinks";
+import { History } from "@/components/History";
+import { MISSION_STATUS_LABELS } from "@/lib/missions";
 import { addStaffingAction, updateMissionStatusAction, removeStaffingAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,11 +22,11 @@ export default async function MissionDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
 
   const mission = await prisma.mission.findUnique({
     where: { id },
@@ -53,9 +55,13 @@ export default async function MissionDetailPage({
   return (
     <>
       {error && <div className="error-box" role="alert">{error}</div>}
+      {saved && <div className="notice-box" role="status">Mission enregistrée.</div>}
       <div className="row space-between mb">
         <h1>{mission.title}</h1>
-        <span className={`badge ${mission.status}`}>{STATUS_LABELS[mission.status]}</span>
+        <div className="row">
+          <span className={`badge ${mission.status}`}>{STATUS_LABELS[mission.status]}</span>
+          {canManage && <Link className="btn" href={`/missions/${mission.id}/edit`}>Modifier la mission</Link>}
+        </div>
       </div>
 
       <div className="panel">
@@ -175,6 +181,7 @@ export default async function MissionDetailPage({
           </form>
         )}
       </div>
+      {canManage && <History targetType="Mission" targetId={mission.id} labels={{ status: MISSION_STATUS_LABELS }} />}
     </>
   );
 }

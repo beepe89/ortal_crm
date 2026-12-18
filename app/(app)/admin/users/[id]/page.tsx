@@ -58,9 +58,9 @@ export default async function AdminUserPage({
 
   const isSelf = me.id === user.id;
   const cannotDeactivate = isSelf
-    ? "Vous ne pouvez pas désactiver votre propre compte."
+    ? "Tu ne peux pas désactiver ton propre compte."
     : lastAdmin
-      ? "Dernier administrateur actif : nommez-en un autre avant de le désactiver."
+      ? "Dernier administrateur actif : nomme-en un autre avant de le désactiver."
       : null;
 
   return (
@@ -126,7 +126,7 @@ export default async function AdminUserPage({
         <ResetPasswordForm
           userId={user.id}
           disabled={
-            isSelf ? "Pour votre propre compte, utilisez « Changer mon mot de passe » (votre nom en haut à droite)." : !user.active ? "Réactivez le compte pour réinitialiser son mot de passe." : undefined
+            isSelf ? "Pour ton propre compte, utilise « Changer mon mot de passe » (ton nom en bas de la barre latérale)." : !user.active ? "Réactive le compte pour réinitialiser son mot de passe." : undefined
           }
         />
       </div>

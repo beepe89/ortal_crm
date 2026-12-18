@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth";
+import { SENIORITIES, SENIORITY_LABELS } from "@/lib/users";
+import { updateProfileAction } from "../actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const me = await requireRole("ADMIN", "MANAGER");
+  const { id } = await params;
+  const { error } = await searchParams;
+  const [c, skills] = await Promise.all([
+    prisma.consultant.findUnique({ where: { id }, include: { user: { select: { id: true, name: true, email: true } }, skills: true } }),
+    prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
+  ]);
+  if (!c) notFound();
+  const level = new Map(c.skills.map((s) => [s.skillId, s.level]));
+
+  return (
+    <>
+      <p className="small" style={{ margin: 0 }}><Link href={`/profiles/${c.id}`}>← {c.user.name}</Link></p>
+      <h1>Modifier le profil</h1>
+      {error && <div className="error-box" role="alert">{error}</div>}
+      <div className="panel">
+        <form action={updateProfileAction}>
+          <input type="hidden" name="consultantId" value={c.id} />
+          <p className="muted small" style={{ margin: 0 }}>
+            {c.user.name} · {c.user.email}
+            {me.role === "ADMIN" && <> · <Link href={`/admin/users/${c.user.id}`}>modifier le nom, l&apos;email ou le rôle</Link></>}
+          </p>
+          <div className="form-grid">
+            <div>
+              <label htmlFor="title">Poste</label>
+              <input id="title" name="title" required defaultValue={c.title} />
+            </div>
+            <div>
+              <label htmlFor="seniority">Séniorité</label>
+              <select id="seniority" name="seniority" defaultValue={c.seniority}>
+                {SENIORITIES.map((s) => <option key={s} value={s}>{SENIORITY_LABELS[s]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="location">Localisation</label>
+              <input id="location" name="location" defaultValue={c.location ?? ""} />
+            </div>
+            <div>
+              <label htmlFor="phone">Téléphone</label>
+              <input id="phone" name="phone" defaultValue={c.phone ?? ""} />
+            </div>
+            <div>
+              <label htmlFor="dailyRate">TJM (€)</label>
+              <input id="dailyRate" name="dailyRate" type="number" step="0.01" min="0" defaultValue={c.dailyRate === null ? "" : Number(c.dailyRate)} />
+            </div>
+            <div className="full">
+              <label>Compétences et niveau (1 à 5)</label>
+              <div className="form-grid">
+                {skills.map((s) => (
+                  <div key={s.id} className="row">
+                    <input type="checkbox" id={`skill-${s.id}`} name={`skill-${s.id}`} value="on" defaultChecked={level.has(s.id)} />
+                    <label htmlFor={`skill-${s.id}`} style={{ margin: 0, fontWeight: 400, color: "var(--ink)", flex: 1 }}>
+                      {s.name} <span className="muted">({s.category})</span>
+                    </label>
+                    <select name={`level-${s.id}`} aria-label={`Niveau ${s.name}`} defaultValue={String(level.get(s.id) ?? 3)} style={{ width: 90 }}>
+                      {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>niv. {l}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="mt row">
+            <button type="submit">Enregistrer</button>
+            <Link className="btn secondary" href={`/profiles/${c.id}`}>Annuler</Link>
+          </div>
+        </form>
+      </div>
+    </>
+  );
+}

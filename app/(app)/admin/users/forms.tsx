@@ -18,7 +18,7 @@ function TempPassword({ password }: { password: string }) {
   return (
     <div className="notice-box" role="status">
       <p style={{ margin: "0 0 8px" }}>
-        Mot de passe temporaire, affiché une seule fois. Transmettez-le à la personne : il lui sera demandé
+        Mot de passe temporaire, affiché une seule fois. Transmets-le à la personne : il lui sera demandé
         d&apos;en choisir un nouveau à sa première connexion.
       </p>
       <div className="row">

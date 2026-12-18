@@ -64,8 +64,8 @@ export async function updateUserAction(_prev: FormState, fd: FormData): Promise<
     return err(`Un compte existe déjà avec l'adresse ${email}.`);
   }
   if (user.role === "ADMIN" && role !== "ADMIN") {
-    if (user.id === admin.id) return err("Vous ne pouvez pas retirer vos propres droits d'administrateur.");
-    if (await isLastActiveAdmin(user.id)) return err("C'est le dernier administrateur actif : nommez-en un autre d'abord.");
+    if (user.id === admin.id) return err("Tu ne peux pas retirer tes propres droits d'administrateur.");
+    if (await isLastActiveAdmin(user.id)) return err("C'est le dernier administrateur actif : nomme-en un autre d'abord.");
   }
 
   const changes: Record<string, { from: string; to: string }> = {};
@@ -87,7 +87,7 @@ export async function updateUserAction(_prev: FormState, fd: FormData): Promise<
 export async function resetPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const admin = await requireRole("ADMIN");
   const id = String(fd.get("userId") ?? "");
-  if (id === admin.id) return err("Pour votre propre compte, utilisez « Changer mon mot de passe ».");
+  if (id === admin.id) return err("Pour ton propre compte, utilise « Changer mon mot de passe ».");
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) return err("Compte introuvable.");
 
@@ -116,8 +116,8 @@ export async function setActiveAction(fd: FormData) {
   if (!user) redirect("/admin/users");
   if (user.active === active) back();
   if (!active) {
-    if (id === admin.id) back("Vous ne pouvez pas désactiver votre propre compte.");
-    if (user.role === "ADMIN" && (await isLastActiveAdmin(id))) back("C'est le dernier administrateur actif : nommez-en un autre d'abord.");
+    if (id === admin.id) back("Tu ne peux pas désactiver ton propre compte.");
+    if (user.role === "ADMIN" && (await isLastActiveAdmin(id))) back("C'est le dernier administrateur actif : nomme-en un autre d'abord.");
   }
 
   await prisma.$transaction(async (tx) => {

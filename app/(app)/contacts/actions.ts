@@ -29,10 +29,10 @@ export async function linkContactAction(fd: FormData) {
 
   const accountId = await entityAccount(kind, id);
   if (!accountId) redirect("/dashboard");
-  if (!isIn(CONTACT_ROLES, role)) return fail("Choisissez le rôle du contact.");
+  if (!isIn(CONTACT_ROLES, role)) return fail("Choisis le rôle du contact.");
   // seul un contact du compte concerné, encore en poste, peut être associé
   const contact = await prisma.contact.findFirst({ where: { id: contactId, accountId, active: true } });
-  if (!contact) return fail("Choisissez un contact actif de ce compte.");
+  if (!contact) return fail("Choisis un contact actif de ce compte.");
 
   if (kind === "opportunity") {
     await prisma.opportunityContact.upsert({

@@ -4,7 +4,17 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { incentivesEnabled } from "@/lib/features";
 import { SPONSORSHIP_LABELS, SPONSORSHIP_TYPES, fmtDate } from "@/lib/crm";
-import { addSponsorshipAction, closeSponsorshipAction, deleteSponsorshipAction } from "./actions";
+import {
+  addCertificationAction,
+  addExperienceAction,
+  addSponsorshipAction,
+  closeSponsorshipAction,
+  deleteCertificationAction,
+  deleteExperienceAction,
+  deleteSponsorshipAction,
+} from "./actions";
+import { History } from "@/components/History";
+import { SENIORITY_LABELS } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +29,11 @@ export default async function ProfileDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
 
   const consultant = await prisma.consultant.findUnique({
     where: { id },
@@ -42,6 +52,7 @@ export default async function ProfileDetailPage({
   });
   if (!consultant) notFound();
 
+  const canEdit = ["ADMIN", "MANAGER"].includes(user.role);
   // Incentives : visibles par les admins/managers et par la personne elle-même ; modifiables par les admins/managers.
   const canEditIncentives = incentivesEnabled() && ["ADMIN", "MANAGER"].includes(user.role);
   const canSeeIncentives = incentivesEnabled() && (canEditIncentives || consultant.userId === user.id);
@@ -58,13 +69,17 @@ export default async function ProfileDetailPage({
 
   return (
     <>
-      <h1>{consultant.user.name}</h1>
+      <div className="row space-between">
+        <h1>{consultant.user.name}</h1>
+        {canEdit && <Link className="btn" href={`/profiles/${consultant.id}/edit`}>Modifier le profil</Link>}
+      </div>
       {error && <div className="error-box" role="alert">{error}</div>}
+      {saved && <div className="notice-box" role="status">Profil enregistré.</div>}
       <div className="panel">
         <h2>Profil</h2>
         <div className="form-grid">
           <div><span className="muted small">Poste</span><br />{consultant.title}</div>
-          <div><span className="muted small">Seniority</span><br />{consultant.seniority}</div>
+          <div><span className="muted small">Séniorité</span><br />{SENIORITY_LABELS[consultant.seniority]}</div>
           <div><span className="muted small">Email</span><br />{consultant.user.email}</div>
           <div><span className="muted small">Localisation</span><br />{consultant.location ?? "—"}</div>
           <div><span className="muted small">Téléphone</span><br />{consultant.phone ?? "—"}</div>
@@ -220,45 +235,89 @@ export default async function ProfileDetailPage({
       <div className="panel">
         <h2>Certifications</h2>
         {consultant.certifications.length === 0 ? (
-          <p className="muted">Aucune certification.</p>
+          <p className="muted" style={{ margin: 0 }}>Aucune certification.</p>
         ) : (
-          <ul>
-            {consultant.certifications.map((c) => (
-              <li key={c.id}>
-                <strong>{c.name}</strong>
-                {c.issuer && <span className="muted"> — {c.issuer}</span>}
-                {c.obtainedAt && (
-                  <span className="muted"> ({new Date(c.obtainedAt).toLocaleDateString("fr-FR")})</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <table>
+            <thead><tr><th>Certification</th><th>Organisme</th><th>Obtenue le</th>{canEdit && <th></th>}</tr></thead>
+            <tbody>
+              {consultant.certifications.map((c) => (
+                <tr key={c.id}>
+                  <td><strong>{c.name}</strong></td>
+                  <td>{c.issuer ?? "—"}</td>
+                  <td className="small">{c.obtainedAt ? fmtDate(c.obtainedAt) : "—"}</td>
+                  {canEdit && (
+                    <td style={{ textAlign: "right" }}>
+                      <form action={deleteCertificationAction}>
+                        <input type="hidden" name="certificationId" value={c.id} />
+                        <button type="submit" className="danger small" aria-label={`Retirer ${c.name}`}>Retirer</button>
+                      </form>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {canEdit && (
+          <details className="edit mt">
+            <summary>Ajouter une certification</summary>
+            <form action={addCertificationAction} className="mt">
+              <input type="hidden" name="consultantId" value={consultant.id} />
+              <div className="form-grid">
+                <div><label htmlFor="cert-name">Certification</label><input id="cert-name" name="name" required placeholder="SAP Certified Associate – S/4HANA Finance" /></div>
+                <div><label htmlFor="cert-issuer">Organisme</label><input id="cert-issuer" name="issuer" placeholder="SAP" /></div>
+                <div><label htmlFor="cert-date">Obtenue le</label><input id="cert-date" name="obtainedAt" type="date" /></div>
+              </div>
+              <div className="mt"><button type="submit" className="secondary">Ajouter la certification</button></div>
+            </form>
+          </details>
         )}
       </div>
 
       <div className="panel">
         <h2>Expériences</h2>
         {consultant.experiences.length === 0 ? (
-          <p className="muted">Aucune expérience renseignée.</p>
+          <p className="muted" style={{ margin: 0 }}>Aucune expérience renseignée.</p>
         ) : (
           <table>
             <thead>
-              <tr><th>Projet</th><th>Client</th><th>Période</th><th>Description</th></tr>
+              <tr><th>Projet</th><th>Client</th><th>Période</th><th>Description</th>{canEdit && <th></th>}</tr>
             </thead>
             <tbody>
               {consultant.experiences.map((e) => (
                 <tr key={e.id}>
                   <td>{e.title}</td>
                   <td>{e.client}</td>
-                  <td className="small">
-                    {new Date(e.startDate).toLocaleDateString("fr-FR")}
-                    {e.endDate ? ` → ${new Date(e.endDate).toLocaleDateString("fr-FR")}` : " → en cours"}
-                  </td>
+                  <td className="small">{fmtDate(e.startDate)}{e.endDate ? ` → ${fmtDate(e.endDate)}` : " → en cours"}</td>
                   <td className="small">{e.description ?? "—"}</td>
+                  {canEdit && (
+                    <td style={{ textAlign: "right" }}>
+                      <form action={deleteExperienceAction}>
+                        <input type="hidden" name="experienceId" value={e.id} />
+                        <button type="submit" className="danger small" aria-label={`Retirer ${e.title}`}>Retirer</button>
+                      </form>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
+        {canEdit && (
+          <details className="edit mt">
+            <summary>Ajouter une expérience</summary>
+            <form action={addExperienceAction} className="mt">
+              <input type="hidden" name="consultantId" value={consultant.id} />
+              <div className="form-grid">
+                <div><label htmlFor="exp-title">Projet</label><input id="exp-title" name="title" required placeholder="Migration S/4HANA, déploiement SuccessFactors…" /></div>
+                <div><label htmlFor="exp-client">Client</label><input id="exp-client" name="client" required /></div>
+                <div><label htmlFor="exp-start">Début</label><input id="exp-start" name="startDate" type="date" required /></div>
+                <div><label htmlFor="exp-end">Fin (vide = en cours)</label><input id="exp-end" name="endDate" type="date" /></div>
+                <div className="full"><label htmlFor="exp-desc">Description</label><textarea id="exp-desc" name="description" /></div>
+              </div>
+              <div className="mt"><button type="submit" className="secondary">Ajouter l&apos;expérience</button></div>
+            </form>
+          </details>
         )}
       </div>
 
@@ -287,6 +346,7 @@ export default async function ProfileDetailPage({
           </table>
         )}
       </div>
+      {canEdit && <History targetType="Consultant" targetId={consultant.id} labels={{ seniority: SENIORITY_LABELS }} />}
     </>
   );
 }

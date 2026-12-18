@@ -49,7 +49,7 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
   const month = parseMonth(String(fd.get("month") ?? ""));
   if (!month) return { ok: false, errors: ["Mois invalide."] };
   const target = await resolveTarget(user, String(fd.get("consultantId") ?? "") || null);
-  if (target.kind !== "ok") return { ok: false, errors: ["Vous ne pouvez pas modifier ce compte rendu."] };
+  if (target.kind !== "ok") return { ok: false, errors: ["Tu ne peux pas modifier ce compte rendu."] };
   const { consultant, isOwner, onBehalf } = target;
   const intent = String(fd.get("intent") ?? "save");
 
@@ -59,7 +59,7 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
   if (!canDo("edit", status, actor)) return { ok: false, errors: ["Ce compte rendu n'est plus modifiable."] };
 
   let entries = parseEntries(fd.get("entries"));
-  if (!entries) return { ok: false, errors: ["Saisie illisible, rechargez la page."] };
+  if (!entries) return { ok: false, errors: ["Saisie illisible, recharge la page."] };
   const staffings = await loadMonthStaffings(consultant.id, month);
 
   let manualDates: Date[] = [];
@@ -108,7 +108,7 @@ export async function saveReportAction(_prev: GridState, fd: FormData): Promise<
       ok: true,
       message: manualDates.length
         ? "Jours ouvrés remplis, sauf les jours ci-dessous."
-        : "Jours ouvrés remplis d'après vos staffings.",
+        : "Jours ouvrés remplis d'après tes staffings.",
       manualDates: manualDates.map(isoDate),
     };
   }
