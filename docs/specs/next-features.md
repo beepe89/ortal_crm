@@ -503,6 +503,73 @@ model JobRun {
 
 `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_BASE_URL`, `REMINDER_OFFSETS`, `REMINDER_ESCALATION`, `UPLOAD_DIR`, `ANTHROPIC_API_KEY`, `LLM_MODEL` (default `claude-haiku-5-5`), `FRANCE_TRAVAIL_CLIENT_ID`, `FRANCE_TRAVAIL_CLIENT_SECRET`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`. All are added to `.env.example` with a comment.
 
+## F6 — SAP market radar and lead agent
+
+F6 turns the job-offer watch of F5 into a radar of SAP accounts in France: it collects evidence of SAP use and SAP projects from several legitimate public sources, keeps one living picture per company (what SAP it runs, what project it is in, how urgent), and lets an agent prepare a complete lead file that a person checks and acts on. The unit moves from the offer to the account: an offer, a tender, a press article or a merger notice is one piece of evidence about a company.
+
+The market has a clock. SAP mainstream maintenance for SAP ERP 6.0 (ECC) ends at the end of 2027, paid extended maintenance runs to the end of 2030, and a private-edition transition option reaches 2033 ([SAPinsider](https://sapinsider.org/blogs/sap-support-deadlines-2027-2030-2033/)). Every French company still on ECC therefore has a migration project ahead of it; the radar’s first job is to know who they are and where each stands.
+
+### Sources
+
+| Source | Access | What it reveals | Phase |
+| --- | --- | --- | --- |
+| Job offers: Adzuna (live), France Travail | APIs from F5 | Hiring for SAP roles, modules, project type | In place |
+| [BOAMP](https://www.data.gouv.fr/datasets/api-boamp) (DILA) | Free open-data API, Licence Ouverte | French public tenders and award notices mentioning SAP (maintenance, migration, licences); buyer SIRET, deadlines, winners | v1 |
+| [TED Search API](https://docs.ted.europa.eu/api/latest/search.html) | Anonymous access for published notices | Above-threshold EU notices by French buyers | v1 |
+| [DECP consolidated](https://www.data.gouv.fr/datasets/donnees-essentielles-de-la-commande-publique-consolidees-format-tabulaire) | Open data, daily Parquet/CSV | Awarded public contracts with amount, duration and holder: SAP support contracts reaching their end become renewal opportunities | v1 |
+| [BODACC](https://www.data.gouv.fr/dataservices/api-bulletin-officiel-des-annonces-civiles-et-commerciales-bodacc) (DILA) | Free open-data API | Mergers, sales of business, restructurings of companies already known to run SAP: carve-out and integration triggers | v1 |
+| French IT press and newsroom RSS feeds | Public RSS, list kept in the app | “X chooses S/4HANA”, go-lives, programme launches, integrator wins | v1 |
+| [GDELT DOC 2.0](https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/) | Free, no key | Wider news coverage, filtered on French sources | v2 |
+| API Recherche d’entreprises | Free (in place, F4) | SIREN, size bracket, sector, head office, public officers | In place |
+| Documents a user drops in (annual report, article, PDF) | Upload or URL | Anything the sources miss; read by the same extraction | v1 |
+| Paid company data (financials) | Decision D10 | Revenue and growth for sizing | Optional |
+
+Excluded, as in F5: LinkedIn, Indeed and any site whose terms forbid automated collection.
+
+### Evidence and account picture
+
+1. Every collected item becomes an `Evidence` row (source, URL, date, raw text, licence) linked to an `Account` resolved by SIREN; unmatched companies wait in a resolution queue with a candidate SIREN, never auto-created.
+2. The LLM extracts typed **facts** from each evidence, each with its quote: `SAP_PRODUCT` (ECC, S/4HANA, BW, SuccessFactors, Ariba, Concur, CCM, TPM…, with version when stated), `PROJECT` (type: migration, rollout, upgrade, run/AMS, carve-out, greenfield; phase: study, tender, selection, build, rollout, hypercare, run; dates), `PARTNER` (integrator, with role), `CONTRACT` (public contract with amount, start, duration, holder), `TRIGGER` (merger, sale, new site, leadership change in a public release), `HIRING` (role, module, contract type).
+3. An account’s **SAP picture** is recomputed from its facts: installed base with confidence, current project and phase, integrators in place, contract end dates, open roles; each line links to its evidence. Contradictions are shown, not hidden.
+4. A **timeline** per account lists every evidence by date, so a person sees how the story built up.
+
+### Scoring
+
+- **Heat** (0–100) per account, with its breakdown: need (project or migration pressure: ECC without S/4 signal scores higher as 2027 approaches), timing (phase and dates), fit (modules against Ortal’s bench), access (existing relationship, contacts in the CRM), momentum (evidence volume in the last 30 days against the 90 before).
+- Public SAP support contracts ending within 12 months raise timing; an integrator already engaged lowers access but makes the account a subcontracting route.
+- **Learning**: each month the weights are refitted on outcomes (converted, won, lost, dismissed with reason) with a plain logistic regression; the new weights are shown next to the old ones and an ADMIN applies them.
+
+### Lead agent
+
+On demand, or automatically when an account crosses a heat threshold, an agent prepares a **lead file**. It works in steps with tools and stops at the file: it never sends anything and never creates records without a person.
+
+- Tools: search the account’s evidence; run new targeted searches in the sources above; read an allowed URL; look up the company register; match and check availability of Ortal consultants; read CRM history (contacts, past opportunities, missions); write a section of the file.
+- The file contains: an executive summary in five lines; the SAP picture and timeline with sources; the need hypothesis (what, when, why now) with its confidence; Ortal’s angle (two or three consultants with availability, comparable past missions); whom to approach (roles, CRM contacts, names only when they appear in a public professional source, with that source); competition and integrators in place; qualification questions; a three-step approach plan; draft messages (email and a short note) that quote real evidence.
+- Every statement is tied to evidence or marked as an assumption. A person reviews the file section by section, edits it, then converts it into an opportunity with its tasks.
+- Watched accounts get an alert when new evidence arrives, with a one-paragraph “what changed”.
+
+### Ask the radar
+
+A question box over the evidence base (“which ECC companies in food and drink are hiring SAP people in Brittany?”, “which public SAP support contracts end in 2027?”): the model turns the question into filters and queries on the radar’s tables, shows the filters it used, and returns accounts with their evidence. It reads only the app’s data.
+
+### Compliance
+
+- Only open-licence data, official APIs and public RSS, each source’s licence recorded on its evidence.
+- B2B prospecting under legitimate interest: minimal personal data (role, public professional source), a do-not-contact list checked before any draft, information and opt-out sentence in every draft message, retention of personal data limited to 24 months without contact.
+- Evidence text is kept for 24 months; facts and links stay.
+
+### Models
+
+Haiku extracts facts at scale; the lead agent runs on Haiku by default with the option of a larger model for the file synthesis only (D11). Every call is logged with tokens and cost per account and per lead file.
+
+### Acceptance criteria
+
+- [ ] A public tender mentioning SAP, a job offer and a press article about the same company end up as three evidences on one account, with one SAP picture and one timeline.
+- [ ] An awarded public SAP support contract ending within 12 months appears in a “renewals” view with its holder and end date.
+- [ ] A lead file shows a source or an “assumption” tag on every factual sentence; converting it creates exactly one opportunity.
+- [ ] Asking the radar returns accounts and shows the filters used; it cannot read outside the app’s tables.
+- [ ] Tests run on recorded fixtures for every source; no test calls the network.
+
 ## Open decisions
 
 Each decision has a proposed default, which the spec already follows; changing one only changes the feature named.
@@ -518,6 +585,15 @@ Each decision has a proposed default, which the spec already follows; changing o
 | D7 | Storing freelancers’ bank details | No; they stay in Ortal’s accounting | F4 |
 | D8 | Freelance mission source | Ask Free-Work for a partner feed; until then, freelance coverage is limited to what France Travail and Adzuna carry | F5 |
 | D9 | Invoicing from validated reports (client invoice, freelance payment tracking) | Next spec, once F1 and F3 are in use | — |
+
+Decisions for F6:
+
+| # | Decision | Proposed default | Affects |
+| --- | --- | --- | --- |
+| D10 | Paid company data (financials, e.g. a company-data API) | Not in v1; free sources only, revisit when scoring needs company size beyond the register’s brackets | F6 |
+| D11 | Model for the lead file synthesis | Haiku by default; a setting allows a larger model for the synthesis step only, with cost shown per file | F6 |
+| D12 | Automatic lead files | Generated automatically for accounts whose heat crosses 75, at most 5 a day; others on demand | F6 |
+| D13 | Press feeds | Start with a short list of French IT press and SAP ecosystem newsroom RSS feeds, editable by ADMIN; each checked for a working public feed at setup | F6 |
 
 ## Sources
 

@@ -11,6 +11,10 @@ Work orders (WO) turn the spec (`docs/specs/next-features.md`) into units of wor
 | [WO-005](WO-005-rates-margin-fixed-price.md) | F3 — Dual rates, margin, fixed-price missions | WO-003 | Done (PR #15, landed via #17) |
 | [WO-006](WO-006-dashboard-opportunity-ui.md) | Dashboard and opportunity page from the reference | WO-002 to WO-005 | Done (PR #16, landed via #17) |
 | [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | To do |
+| [WO-008](WO-008-radar-sources-evidence.md) | F6 — Radar: sources (BOAMP, TED, DECP, BODACC, press, uploads), evidence, facts | — | To do |
+| [WO-009](WO-009-radar-accounts-heat.md) | F6 — Radar: SAP picture per account, heat, radar and renewals views, watch alerts | WO-008 | To do |
+| [WO-010](WO-010-lead-agent.md) | F6 — Lead agent and lead files | WO-009 | To do |
+| [WO-011](WO-011-ask-the-radar-learning.md) | F6 — Ask the radar, weight learning, GDELT | WO-010 | To do |
 
 ## Running several WOs in one unattended session
 
