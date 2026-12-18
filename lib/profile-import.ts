@@ -4,7 +4,8 @@ import type { Consultant, ConsultantSkill, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { extract, inputHash } from "@/lib/llm";
-import { CV_PROMPT, CvExtraction, PROMPT_VERSION, fakeCvDefault } from "@/lib/llm/prompts/cv-extract";
+import { CvExtraction, PROMPT_VERSION, cvPrompt, fakeCvDefault } from "@/lib/llm/prompts/cv-extract";
+import { UNCLASSIFIED, pickCategory } from "@/lib/skill-category";
 import { MB, saveFile } from "@/lib/files";
 import { levelFromYears, skillLevelLabel, MAX_SKILL_LEVEL } from "@/lib/skill-levels";
 
@@ -100,7 +101,7 @@ export type Proposal = {
   apply:
     | { type: "title" | "location"; value: string }
     | { type: "skill"; skillId: string; level: number }
-    | { type: "offCatalogSkill"; name: string; level: number }
+    | { type: "offCatalogSkill"; name: string; level: number; category: string }
     | { type: "experience"; id: string | null; title: string; client: string; startDate: string | null; endDate: string | null; description: string | null }
     | { type: "certification"; name: string; issuer: string | null; year: number | null };
 };
@@ -125,9 +126,10 @@ const period = (a: string | null, b: string | null) => `${fmtYm(a)} → ${b ? fm
 export function buildProposals(
   x: CvExtraction,
   current: CurrentProfile | null,
-  catalog: { id: string; name: string }[],
+  catalog: { id: string; name: string; category?: string }[],
   aliases: { alias: string; skillId: string }[],
 ): Proposal[] {
+  const categories = [...new Set(catalog.map((c) => c.category).filter((c): c is string => !!c))];
   const out: Proposal[] = [];
   const kindOf = (cur: string | null | undefined, next: string): ProposalKind =>
     !current || !cur ? "NEW" : same(cur, next) ? "UNCHANGED" : "CHANGED";
@@ -151,12 +153,14 @@ export function buildProposals(
     const skillId = mapSkill(s.name, catalog, aliases);
     if (!skillId) {
       const key = `off:${normalizeSkill(s.name)}`;
+      const category = pickCategory(s.category, categories);
       if (seenSkills.has(key)) continue;
       seenSkills.add(key);
       out.push({
         id: `skill:${key}`, section: "skills", kind: "OFF_CATALOG", label: s.name, current: null,
-        proposed: `${skillLevelLabel(level)} suggéré`, detail: "Absente du catalogue : un admin la crée ou la rattache",
-        evidence: s.evidence, checked: true, apply: { type: "offCatalogSkill", name: s.name, level },
+        proposed: `${skillLevelLabel(level)} suggéré`,
+        detail: `Absente du catalogue : un admin la crée ou la rattache${category !== UNCLASSIFIED ? ` · catégorie proposée : ${category}` : ""}`,
+        evidence: s.evidence, checked: true, apply: { type: "offCatalogSkill", name: s.name, level, category },
       });
       continue;
     }
@@ -211,7 +215,8 @@ export async function runImport(args: {
   if (!Object.values(CV_MIMES).includes(args.mime)) throw new ImportError("Format non accepté : dépose un PDF ou un fichier Word (.docx).");
   const text = await extractText(args.bytes, args.mime);
   const started = Date.now();
-  const result = await extract(CvExtraction, text, { prompt: CV_PROMPT, promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
+  const categories = (await prisma.skill.findMany({ select: { category: true }, distinct: ["category"] })).map((c) => c.category).filter((c) => c !== UNCLASSIFIED);
+  const result = await extract(CvExtraction, text, { prompt: cvPrompt(categories), promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
   const file = await saveFile(args.bytes, {
     originalName: args.fileName, mime: args.mime, uploadedById: args.userId, maxBytes: CV_MAX_BYTES, allowedMimes: Object.values(CV_MIMES),
   });
@@ -236,7 +241,7 @@ export async function runImport(args: {
 /** Proposals of an import, against the profile as it is now. */
 export async function loadProposals(imp: { extracted: unknown; consultantId: string | null }) {
   const [catalog, aliases, current] = await Promise.all([
-    prisma.skill.findMany({ select: { id: true, name: true } }),
+    prisma.skill.findMany({ select: { id: true, name: true, category: true } }),
     prisma.skillAlias.findMany({ select: { alias: true, skillId: true } }),
     imp.consultantId
       ? prisma.consultant.findUnique({
@@ -295,7 +300,7 @@ export async function applyImport(args: {
         if (args.isAdmin) {
           const skill =
             (await tx.skill.findFirst({ where: { name: { equals: a.name, mode: "insensitive" } } })) ??
-            (await tx.skill.create({ data: { name: a.name, category: "À classer" } }));
+            (await tx.skill.create({ data: { name: a.name, category: a.category ?? UNCLASSIFIED } }));
           await tx.consultantSkill.upsert({
             where: { consultantId_skillId: { consultantId: cid, skillId: skill.id } },
             create: { consultantId: cid, skillId: skill.id, level: lv },

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CV_MIMES, ImportError, aliasKey, buildProposals, detectSource, extractText, levelFromYears, mapSkill, normalizeSkill } from "@/lib/profile-import";
-import { CvExtraction, PROMPT_VERSION, fakeCvDefault, CV_PROMPT } from "@/lib/llm/prompts/cv-extract";
+import { CvExtraction, PROMPT_VERSION, fakeCvDefault, cvPrompt } from "@/lib/llm/prompts/cv-extract";
 import { extract, fakeCallCount, resetFakeCallCount } from "@/lib/llm";
 
 const catalog = [
@@ -118,14 +118,14 @@ describe("fake LLM provider", () => {
   it("answers from the fixture matching the document, without network", async () => {
     resetFakeCallCount();
     const text = await extractText(readFileSync("tests/fixtures/cv/alice-martin-linkedin.pdf"), CV_MIMES.pdf);
-    const r = await extract(CvExtraction, text, { prompt: CV_PROMPT, promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
+    const r = await extract(CvExtraction, text, { prompt: cvPrompt([]), promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
     expect(r.provider).toBe("fake");
     expect(r.data.experiences[0].client).toBe("Laboratoires Nordal");
     expect(r.data.skills.every((s) => s.evidence.length > 0)).toBe(true);
     expect(fakeCallCount()).toBe(1);
   });
   it("falls back to a deterministic reading for an unknown document", async () => {
-    const r = await extract(CvExtraction, "Jean Exemple\nConsultant ABAP\nABAP depuis 2015", { prompt: CV_PROMPT, promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
+    const r = await extract(CvExtraction, "Jean Exemple\nConsultant ABAP\nABAP depuis 2015", { prompt: cvPrompt([]), promptVersion: PROMPT_VERSION, fakeDefault: fakeCvDefault });
     expect(r.data.fullName).toBe("Jean Exemple");
     expect(r.data.skills.map((s) => s.name)).toContain("ABAP");
   });

@@ -1,7 +1,7 @@
 // Prompt and schema for reading a CV or a LinkedIn "Save to PDF" export (spec F4, step 2).
 import { z } from "zod";
 
-export const PROMPT_VERSION = "cv-extract@1";
+export const PROMPT_VERSION = "cv-extract@2";
 
 const evidence = z.string().describe("Exact passage copied from the document that supports the value (max 160 characters).");
 
@@ -27,19 +27,22 @@ export const CvExtraction = z.object({
     z.object({
       name: z.string(),
       years: z.number().nullable().describe("Years of practice stated or computable from the document, else null"),
+      // optional: imports read with cv-extract@1 have no category
+      category: z.string().nullable().optional().describe("One of the catalogue categories listed in the instructions that fits the skill, else null"),
       evidence,
     }),
   ),
 });
 export type CvExtraction = z.infer<typeof CvExtraction>;
 
-export const CV_PROMPT = `You read the CV or LinkedIn profile export of an SAP consultant and return its content as JSON.
+export const cvPrompt = (categories: string[]) => `You read the CV or LinkedIn profile export of an SAP consultant and return its content as JSON.
 
 Rules:
 - Only report what the document says. Never guess a value; use null or leave a list empty instead.
 - Every value comes with "evidence": a short passage copied verbatim from the document (max 160 characters).
 - Dates are YYYY-MM. An ongoing position has endDate null.
 - Skills: SAP modules, products and methods (e.g. "S/4HANA Finance (FI)", "SAP SD", "SAP Activate", "ABAP"), with the years of practice only when the document states them or the dated experiences make them clear.
+- Skill category: pick the one that fits from this list, copied exactly, or null when none fits: ${categories.map((c) => `"${c}"`).join(", ") || "(none)"}.
 - Keep the document's language for titles and descriptions.`;
 
 /**
@@ -52,7 +55,7 @@ export function fakeCvDefault(input: string): CvExtraction {
   const skills = terms
     .map((t) => ({ t, line: lines.find((l) => l.toLowerCase().includes(t.toLowerCase())) }))
     .filter((x): x is { t: string; line: string } => !!x.line)
-    .map(({ t, line }) => ({ name: t, years: null, evidence: line.slice(0, 160) }));
+    .map(({ t, line }) => ({ name: t, years: null, category: null, evidence: line.slice(0, 160) }));
   return {
     fullName: lines[0]?.slice(0, 80) ?? null,
     title: lines[1] ? { value: lines[1].slice(0, 120), evidence: lines[1].slice(0, 160) } : null,

@@ -44,6 +44,7 @@ export default async function AdminUsersPage({
       <div className="page-head">
         <h1 style={{ margin: 0 }}>Comptes utilisateurs</h1>
         <div className="row">
+          <Link className="btn secondary" href="/admin/skills">Catalogue des compétences</Link>
           <Link className="btn secondary" href="/admin/jobs">Tâches planifiées</Link>
           <Link className="btn" href="/admin/users/new">Nouveau compte</Link>
         </div>

@@ -14,6 +14,7 @@ Scenario scripts run against a throw-away Docker stack on seed data. They are no
 | `wo3.mjs` | WO-003: reminder jobs at fixed dates, notifications, checks C1–C6, `/admin/jobs` |
 | `wo4.mjs` | WO-004: market watch pipeline, signals inbox, conversion, digest, retention |
 | `wo5.mjs` | WO-005: rates confidentiality (consultant payloads), ACTIVE rules, fixed price, `/finance` totals |
+| `skills.mjs` | Skill catalogue: categories, rename, aliases, merge, delete, rights |
 | `wo6.mjs` | WO-006: dashboard KPIs and "À traiter" against SQL, "Relancer maintenant", opportunity page |
 
 Run one from the repository root (needs Docker and `npx playwright install chromium` once):
