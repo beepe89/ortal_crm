@@ -48,7 +48,7 @@ export default async function ActivityMonthPage({
           </div>
         </header>
         <section className="card">
-          <p className="muted" style={{ margin: 0 }}>Votre compte n&apos;a pas de profil consultant : vous n&apos;avez pas de compte rendu à saisir.</p>
+          <p className="muted" style={{ margin: 0 }}>Ton compte n&apos;a pas de profil consultant : tu n&apos;as pas de compte rendu à saisir.</p>
           {["ADMIN", "MANAGER"].includes(user.role) && (
             <p style={{ margin: 0 }}><Link href={`/activity?month=${formatMonth(month)}`}>Voir l&apos;activité des consultants</Link></p>
           )}

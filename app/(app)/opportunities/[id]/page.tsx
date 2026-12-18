@@ -154,7 +154,7 @@ export default async function OpportunityDetailPage({
       <div className="panel">
         <h2>Pré-matching : profils correspondants</h2>
         {matches.length === 0 ? (
-          <p className="muted">Renseignez des compétences requises pour voir les profils pré-matching.</p>
+          <p className="muted">Renseigne des compétences requises pour voir les profils pré-matching.</p>
         ) : (
           <table>
             <thead>

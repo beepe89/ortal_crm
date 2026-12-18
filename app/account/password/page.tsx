@@ -21,7 +21,7 @@ export default async function ChangePasswordPage({
         <h1>Changer mon mot de passe</h1>
         {user.mustChangePassword ? (
           <p className="muted">
-            Votre mot de passe a été attribué par un administrateur. Choisissez-en un nouveau pour continuer.
+            Ton mot de passe a été attribué par un administrateur. Choisis-en un nouveau pour continuer.
           </p>
         ) : (
           <p className="muted">Connecté en tant que {user.email}.</p>

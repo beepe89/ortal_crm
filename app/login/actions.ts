@@ -22,7 +22,7 @@ export async function loginAction(formData: FormData) {
   const ipKey = `ip:${ip}`;
 
   if (loginBlocked(emailKey) || loginBlocked(ipKey, 30)) {
-    return fail("Trop de tentatives. Réessayez dans 15 minutes.");
+    return fail("Trop de tentatives. Réessaie dans 15 minutes.");
   }
 
   const user = await prisma.user.findUnique({ where: { email } });
@@ -32,7 +32,7 @@ export async function loginAction(formData: FormData) {
     return fail("Identifiants incorrects");
   }
   if (!user.active) {
-    return fail("Ce compte est désactivé. Contactez un administrateur.");
+    return fail("Ce compte est désactivé. Contacte un administrateur.");
   }
 
   clearLoginFailures(emailKey);

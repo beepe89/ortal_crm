@@ -13,7 +13,7 @@ export async function createOpportunityAction(formData: FormData) {
   const data = await readOpportunityForm(formData, user.id);
   if (typeof data === "string") redirect(withError("/opportunities/new", data));
   if (!(await prisma.account.findFirst({ where: { id: data.accountId, status: { not: "INACTIVE" } } }))) {
-    redirect(withError("/opportunities/new", "Ce compte est inactif : réactivez-le avant d'y créer une opportunité."));
+    redirect(withError("/opportunities/new", "Ce compte est inactif : réactive-le avant d'y créer une opportunité."));
   }
 
   const { requiredSkills, ...fields } = data;

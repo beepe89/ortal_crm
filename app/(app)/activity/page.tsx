@@ -101,9 +101,9 @@ export default async function ActivityMonthViewPage({
           {ownProfile && <Link className="btn btn--secondary" href={`/activity/${m}`}>Mon compte rendu</Link>}
         </header>
         {errorBanner}
-        <p className="page-sub">Lecture seule : jours déclarés sur les missions dont vous êtes manager. La validation est faite par un administrateur.</p>
+        <p className="page-sub">Lecture seule : jours déclarés sur les missions dont tu es manager. La validation est faite par un administrateur.</p>
         {byConsultant.size === 0 && (
-          <section className="card"><p className="muted" style={{ margin: 0 }}>Aucun jour déclaré sur vos missions ce mois-ci.</p></section>
+          <section className="card"><p className="muted" style={{ margin: 0 }}>Aucun jour déclaré sur tes missions ce mois-ci.</p></section>
         )}
         {[...byConsultant.entries()].map(([id, g]) => (
           <section className="card card--flush" key={id}>

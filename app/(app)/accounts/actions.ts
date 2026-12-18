@@ -42,7 +42,7 @@ async function readAccount(fd: FormData, currentId?: string): Promise<string | A
     if (s) return `Le SIREN ${siren} est déjà utilisé par « ${s.name} ».`;
   }
   if (ownerId && !(await prisma.user.findFirst({ where: { id: ownerId, active: true } }))) {
-    return "Choisissez un responsable actif.";
+    return "Choisis un responsable actif.";
   }
   return { name, status, siren, ownerId, sector: opt(fd, "sector"), website: opt(fd, "website"), city: opt(fd, "city"), notes: opt(fd, "notes") };
 }

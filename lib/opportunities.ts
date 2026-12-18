@@ -43,9 +43,9 @@ export async function readOpportunityForm(
   if (expectedStart === undefined) return "La date de démarrage n'est pas valide.";
   if (durationMonths === undefined) return "La durée doit être comprise entre 1 et 120 mois.";
   const account = await prisma.account.findUnique({ where: { id: accountId } });
-  if (!account) return "Choisissez un compte.";
+  if (!account) return "Choisis un compte.";
   if (ownerId !== allowedOwnerId && !(await prisma.user.findFirst({ where: { id: ownerId, active: true } }))) {
-    return "Choisissez un responsable actif.";
+    return "Choisis un responsable actif.";
   }
 
   const skills = await prisma.skill.findMany({ select: { id: true } });
