@@ -139,7 +139,7 @@ export default async function ProfileDetailPage({
           </span>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             <span className="chip chip--accent">{freelance ? "Freelance" : "Salarié"}</span>
-            {compliance && <span className={`chip ${COMPLIANCE_CHIP[compliance]}`}>{COMPLIANCE_LABELS[compliance]}</span>}
+            {compliance && compliance !== "none" && <span className={`chip ${COMPLIANCE_CHIP[compliance]}`}>{COMPLIANCE_LABELS[compliance]}</span>}
             <span className={`chip ${availability.chip}`}>{availability.label}</span>
             {!consultant.active && <span className="chip chip--danger">Inactif</span>}
           </div>
@@ -302,9 +302,9 @@ export default async function ProfileDetailPage({
             <section className="card" id="conformite">
               <div className="card-head">
                 <h2>Conformité</h2>
-                {compliance && <span className={`chip ${COMPLIANCE_CHIP[compliance]}`}>{COMPLIANCE_LABELS[compliance]}</span>}
+                {compliance && compliance !== "none" && <span className={`chip ${COMPLIANCE_CHIP[compliance]}`}>{COMPLIANCE_LABELS[compliance]}</span>}
               </div>
-              {(supplier?.documents ?? []).length === 0 && <p className="muted" style={{ margin: 0 }}>Aucun document déposé.</p>}
+              {(supplier?.documents ?? []).length === 0 && <p className="muted" style={{ margin: 0 }}>Aucun document déposé. Facultatif : dépose-les si tu veux suivre leurs échéances (relances avant expiration).</p>}
               {(supplier?.documents ?? []).map((d) => {
                 const st = docState(d, today);
                 const left = daysLeft(d, today);

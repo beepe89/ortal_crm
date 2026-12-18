@@ -15,7 +15,7 @@ const FILTERS = [
   { id: "FREELANCE", label: "Freelances" },
   { id: "EMPLOYEE", label: "Salariés" },
 ] as const;
-const DOT = { ok: "success", warning: "warning", blocking: "danger" } as const;
+const DOT = { none: null, ok: "success", warning: "warning", blocking: "danger" } as const;
 
 export default async function ProfilesPage({ searchParams }: { searchParams: Promise<{ contract?: string }> }) {
   const user = await requireUser();
@@ -75,7 +75,7 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
                   <tr key={c.id}>
                     <td>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                        {state && <span className={`status-dot status-dot--${DOT[state]}`} title={COMPLIANCE_LABELS[state]} aria-label={COMPLIANCE_LABELS[state]} />}
+                        {state && DOT[state] && <span className={`status-dot status-dot--${DOT[state]}`} title={COMPLIANCE_LABELS[state]} aria-label={COMPLIANCE_LABELS[state]} />}
                         <Link href={`/profiles/${c.id}`}><strong>{c.user.name}</strong></Link>
                         {!c.active && <span className="chip chip--danger">Inactif</span>}
                       </span>
