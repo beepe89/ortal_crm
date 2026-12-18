@@ -52,7 +52,7 @@ await A.locator('form:has(input[name=proposalId])').locator('button',{hasText:'C
 ok(sql(`select count(*) from "Skill" where name='SAP Analytics Cloud'`)==='1' && level(alice,'SAP Analytics Cloud')==='2','admin : compétence créée au catalogue et rattachée');
 
 // ---- consultant cannot see others' import, file, supplier
-const bobImport=sql(`insert into "ProfileImport"(id,"consultantId","sourceType","fileName","fileHash",extracted,model,"promptVersion","createdById") select 'imp-bob','${bob}','CV','cv.pdf','h','{"fullName":null,"title":null,"location":null,"summary":null,"experiences":[],"certifications":[],"skills":[]}','fake-llm','cv-extract@1',id from "User" where email='admin@ortal.fr' returning id`);
+const bobImport=sql(`insert into "ProfileImport"(id,"consultantId","sourceType","fileName","fileHash",extracted,model,"promptVersion","createdById") select 'imp-bob','${bob}','CV','cv.pdf','h','{"fullName":null,"title":null,"location":null,"summary":null,"experiences":[],"certifications":[],"skills":[]}','fake-llm','cv-extract@2',id from "User" where email='admin@ortal.fr' returning id`);
 let r=await Al.goto(`${base}/profiles/${bob}/import/imp-bob`); ok(r.status()===404,'consultante : import d\'un autre consultant → 404');
 const bobFile=sql(`select d."fileId" from "ComplianceDocument" d join "SupplierProfile" s on s.id=d."supplierId" where s."consultantId"='${bob}' limit 1`);
 r=await Al.request.get(`${base}/files/${bobFile}`); ok(r.status()===404,'consultante : fichier de conformité d\'un autre → 404');

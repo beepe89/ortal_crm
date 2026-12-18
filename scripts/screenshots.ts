@@ -71,6 +71,7 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
   { name: "list-missions", as: "admin", path: "/missions" },
   { name: "list-profiles", as: "admin", path: "/profiles" },
   { name: "admin-users", as: "admin", path: "/admin/users" },
+  { name: "admin-skills", as: "admin", path: "/admin/skills" },
   { name: "login", as: "anonymous", path: "/login" },
 ];
 
