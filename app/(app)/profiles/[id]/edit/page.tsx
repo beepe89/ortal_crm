@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { SENIORITIES, SENIORITY_LABELS } from "@/lib/users";
+import { ROLE_LABELS, ROLES, SENIORITIES, SENIORITY_LABELS } from "@/lib/users";
 import { updateProfileAction } from "../actions";
 import { SKILL_LEVELS, DEFAULT_SKILL_LEVEL } from "@/lib/skill-levels";
 
@@ -18,9 +18,10 @@ export default async function EditProfilePage({
   const me = await requireRole("ADMIN", "MANAGER");
   const { id } = await params;
   const { error } = await searchParams;
-  const [c, skills] = await Promise.all([
+  const [c, skills, staff] = await Promise.all([
     prisma.consultant.findUnique({ where: { id }, include: { user: { select: { id: true, name: true, email: true } }, skills: true } }),
     prisma.skill.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }] }),
+    prisma.user.findMany({ where: { active: true }, select: { id: true, name: true, role: true }, orderBy: { name: "asc" } }),
   ]);
   if (!c) notFound();
   const level = new Map(c.skills.map((s) => [s.skillId, s.level]));
@@ -51,6 +52,20 @@ export default async function EditProfilePage({
             <div>
               <label htmlFor="location">Localisation</label>
               <input id="location" name="location" defaultValue={c.location ?? ""} />
+            </div>
+            <div>
+              <label htmlFor="sponsorUserId">Parrain Ortal</label>
+              <select id="sponsorUserId" name="sponsorUserId" defaultValue={c.sponsorUserId ?? ""}>
+                <option value="">Aucun</option>
+                {ROLES.map((r) => {
+                  const list = staff.filter((u) => u.role === r && u.id !== c.userId);
+                  return list.length ? (
+                    <optgroup key={r} label={ROLE_LABELS[r]}>
+                      {list.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+                    </optgroup>
+                  ) : null;
+                })}
+              </select>
             </div>
             <div>
               <label htmlFor="phone">Téléphone</label>
