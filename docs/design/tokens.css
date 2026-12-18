@@ -303,3 +303,26 @@ span.ag-cell:hover { filter: none; }
 .timeline-item { display: flex; gap: 14px; }
 .timeline-item .dot { width: 9px; height: 9px; border-radius: 50%; background: #C4C9D8; margin-top: 6px; flex: 0 0 9px; }
 .timeline-item:first-child .dot { background: var(--accent); }
+
+/* ---------------------------------------------------------------- Added with WO-004 (signals) */
+.score-ring { --size: 44px; --inner: 36px; --deg: 0deg; --ring: #4351F2; width: var(--size); height: var(--size); flex: 0 0 var(--size); border-radius: var(--r-pill); background: conic-gradient(var(--ring) var(--deg), #E6E9F4 0); display: flex; align-items: center; justify-content: center; }
+.score-ring > span { width: var(--inner); height: var(--inner); border-radius: var(--r-pill); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.score-ring--lg { --size: 68px; --inner: 56px; box-shadow: 0 6px 20px rgba(67, 81, 242, 0.25); }
+.score-ring--lg > span { font-size: 22px; }
+.signal-list { flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.signal-card { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.6); border: 1px solid #E6E9F2; color: var(--ink); }
+.signal-card:hover { background: var(--surface); color: var(--ink); }
+.signal-card[aria-current='true'] { background: var(--surface); border-color: #C7CDFE; box-shadow: 0 0 0 3px rgba(88, 104, 255, 0.15), 0 6px 18px rgba(13, 18, 34, 0.06); }
+.signal-detail { flex: 999 1 560px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 12px 32px rgba(13, 18, 34, 0.07); }
+.chip--intermediary { background: #EEEBFF; color: #4B2FC2; }
+.src-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.src-tag--france_travail { background: #E8EEFF; color: #2F3CCB; }
+.src-tag--adzuna { background: #FFF1E3; color: #8A4B00; }
+.offer-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FAFBFD; border: 1px solid var(--border-soft); color: var(--ink); }
+.fit-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-soft); }
+.fit-avatar { width: 32px; height: 32px; flex: 0 0 32px; border-radius: var(--r-pill); background: #EEF0FF; color: #2F3CCB; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.nav-link .nav-badge { margin-left: auto; }
+.popover { position: relative; }
+.popover > summary { list-style: none; }
+.popover > summary::-webkit-details-marker { display: none; }
+.popover-body { position: absolute; right: 0; top: 46px; z-index: 20; padding: 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(13, 18, 34, 0.12); }

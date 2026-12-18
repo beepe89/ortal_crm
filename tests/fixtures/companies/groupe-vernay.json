@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "412567893",
+   "nom_complet": "GROUPE VERNAY",
+   "nom_raison_sociale": "GROUPE VERNAY",
+   "nature_juridique": "5599",
+   "siege": {
+    "siret": "41256789300011",
+    "adresse": "12 QUAI PERRACHE 69002 LYON",
+    "libelle_commune": "LYON"
+   }
+  }
+ ],
+ "total_results": 1
+}

@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { saveFile } from "../lib/files";
 import { vigilanceExpiry } from "../lib/compliance";
 import { CV_MIMES, runImport } from "../lib/profile-import";
+import { runMarketWatch } from "../lib/market/pipeline";
+import { runJob } from "../lib/jobs/run";
 import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
@@ -236,6 +238,7 @@ async function main() {
     ["sap sd", "S/4HANA SD (ventes)"],
     ["s/4hana sales", "S/4HANA SD (ventes)"],
     ["sap mm", "S/4HANA MM (achats)"],
+    ["sap pp", "S/4HANA PP (production)"],
     ["sap fi", "S/4HANA Finance (FI)"],
     ["sap fi-co", "S/4HANA Finance (FI)"],
     ["sap fiori", "SAP Fiori / UX"],
@@ -294,6 +297,33 @@ async function main() {
       consultantId: c1.id,
       userId: admin.id,
     });
+  }
+
+  // ---------------------------------------------------------------- WO-004: market watch
+  if ((await prisma.watchQuery.count()) === 0) {
+    await prisma.watchQuery.createMany({
+      data: [
+        { label: "SAP S/4HANA", keywords: "SAP S/4HANA", contractTypes: [] },
+        { label: "SAP SD / MM / PP", keywords: "SAP SD MM PP", contractTypes: [] },
+        { label: "SAP FI CO", keywords: "SAP FI CO", contractTypes: [] },
+        { label: "SAP SuccessFactors", keywords: "SAP SuccessFactors", contractTypes: [] },
+        { label: "SAP CCM", keywords: "SAP CCM", contractTypes: ["CDI", "Mission / freelance"] },
+      ],
+    });
+  }
+  // one run over the job fixtures: demo data stays fictional and offline (fake sources, directory and LLM)
+  if ((await prisma.marketSignal.count()) === 0) {
+    const saved = { lookup: process.env.COMPANY_LOOKUP, llm: process.env.LLM_PROVIDER };
+    process.env.COMPANY_LOOKUP = "fake";
+    process.env.LLM_PROVIDER = "fake";
+    const sources = (await import("../lib/market/sources")).SOURCES.map((s) => ({ ...s, mode: () => "fake" as const }));
+    const run = await runJob("market_watch", (now) => runMarketWatch(now, { sources }), { trigger: "manual" });
+    const stats = run.stats;
+    for (const [k, v] of [["COMPANY_LOOKUP", saved.lookup], ["LLM_PROVIDER", saved.llm]] as const) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    console.log("Market watch:", stats);
   }
 
   console.log("Seed OK:", {

@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "509876546",
+   "nom_complet": "MAISON ARLEQUIN",
+   "nom_raison_sociale": "MAISON ARLEQUIN",
+   "nature_juridique": "5710",
+   "siege": {
+    "siret": "50987654600011",
+    "adresse": "8 RUE DU MAIL 75002 PARIS",
+    "libelle_commune": "PARIS"
+   }
+  }
+ ],
+ "total_results": 1
+}

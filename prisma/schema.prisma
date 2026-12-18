@@ -125,6 +125,8 @@ model User {
   verifiedDocuments  ComplianceDocument[] @relation("DocVerifier")
   profileImports     ProfileImport[]      @relation("ImportCreator")
   notifications      Notification[]
+  dismissedSignals   MarketSignal[]       @relation("SignalDismissedBy")
+  convertedSignals   MarketSignal[]       @relation("SignalConvertedBy")
   validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
@@ -224,6 +226,7 @@ model Opportunity {
   requiredSkills OpportunitySkill[]
   missions       Mission[]
   contacts       OpportunityContact[]
+  signals        MarketSignal[]
 
   @@index([ownerId])
   @@index([accountId])
@@ -318,6 +321,7 @@ model Account {
   contacts      Contact[]
   opportunities Opportunity[]
   missions      Mission[]
+  signals       MarketSignal[]
 
   @@index([name])
   @@index([status])
@@ -581,4 +585,116 @@ model Notification {
 
   @@index([userId])
   @@index([type, createdAt])
+}
+
+// ---------------------------------------------------------------- F5: market watch (WO-004)
+
+// Saved search run every morning against each job source (editable by ADMIN).
+model WatchQuery {
+  id            String   @id @default(cuid())
+  label         String
+  keywords      String
+  location      String?
+  contractTypes String[]
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+}
+
+enum PostingStatus {
+  NEW
+  FILTERED
+  ENRICHED
+  DUPLICATE
+  FAILED
+}
+
+enum PosterType {
+  END_CLIENT
+  IT_SERVICES
+  RECRUITMENT_AGENCY
+  UNKNOWN
+}
+
+// One job offer as collected from a source; deleted after 90 days unless its signal was converted.
+model JobPosting {
+  id            String        @id @default(cuid())
+  source        String // france_travail | adzuna
+  externalId    String
+  url           String
+  title         String
+  companyRaw    String?
+  location      String?
+  contractType  String?
+  publishedAt   DateTime?
+  description   String
+  contentHash   String
+  status        PostingStatus @default(NEW)
+  duplicateOfId String?
+  duplicateOf   JobPosting?   @relation("PostingDuplicate", fields: [duplicateOfId], references: [id], onDelete: SetNull)
+  duplicates    JobPosting[]  @relation("PostingDuplicate")
+  posterType    PosterType?
+  enrichment    Json? // LLM output incl. evidence quotes
+  model         String?
+  promptVersion String?
+  signalId      String?
+  signal        MarketSignal? @relation(fields: [signalId], references: [id], onDelete: SetNull)
+  fetchedAt     DateTime      @default(now())
+  lastSeenAt    DateTime      @default(now())
+
+  @@unique([source, externalId])
+  @@index([contentHash])
+  @@index([signalId])
+  @@index([status, publishedAt])
+}
+
+enum SignalStatus {
+  OPEN
+  CONVERTED
+  DISMISSED
+  SNOOZED
+  WATCHED
+}
+
+enum SignalKind {
+  END_CLIENT
+  INTERMEDIARY
+}
+
+// One company with an SAP need (or an intermediary placing SAP people), over a rolling 60 days.
+model MarketSignal {
+  id              String       @id @default(cuid())
+  companyKey      String // normalised company name, with kind: the aggregation key
+  companyName     String
+  siren           String?
+  sirenConfidence String? // high | medium | low, when found in the company directory
+  accountId       String?
+  account         Account?     @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  kind            SignalKind
+  score           Int
+  scoreBreakdown  Json
+  summary         String
+  summaryEvidence String?
+  endClients      String[] // end clients named by an intermediary's offers
+  status          SignalStatus @default(OPEN)
+  dismissReason   String?
+  dismissedById   String?
+  dismissedBy     User?        @relation("SignalDismissedBy", fields: [dismissedById], references: [id], onDelete: SetNull)
+  dismissedAt     DateTime?
+  snoozedUntil    DateTime?
+  opportunityId   String?      @unique
+  opportunity     Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  convertedById   String?
+  convertedBy     User?        @relation("SignalConvertedBy", fields: [convertedById], references: [id], onDelete: SetNull)
+  convertedAt     DateTime?
+  model           String?
+  promptVersion   String?
+  firstSeenAt     DateTime
+  lastSeenAt      DateTime
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @default(now()) @updatedAt
+  postings        JobPosting[]
+
+  @@unique([companyKey, kind])
+  @@index([status, score])
 }

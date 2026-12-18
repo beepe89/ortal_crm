@@ -3,6 +3,7 @@ import { incentivesEnabled } from "@/lib/features";
 import { formatMonth, monthOf } from "@/lib/calendar";
 import { Sidebar, type NavItem } from "@/components/Sidebar";
 import type { Role } from "@prisma/client";
+import { openSignalCount } from "@/lib/market/view";
 
 // Icônes de screens/_sidebar.dc.html (tracés 24×24, trait 1,8)
 const ICON = {
@@ -13,6 +14,7 @@ const ICON = {
   profiles: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
   activity: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
   incentives: "M3 3v18h18M7 15l4-4 3 3 6-7",
+  signals: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z",
   admin:
     "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3.2 14H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
 };
@@ -25,7 +27,7 @@ const ROLE_LABELS: Record<Role, string> = {
 };
 
 /** Liens visibles selon le rôle : un lien n'apparaît que si le rôle peut ouvrir la page. */
-function navFor(role: Role): NavItem[] {
+function navFor(role: Role, openSignals: number): NavItem[] {
   const month = formatMonth(monthOf(new Date()));
   const dashboard: NavItem = { href: "/dashboard", match: "/dashboard", label: "Tableau de bord", icon: ICON.dashboard };
   if (role === "CONSULTANT") {
@@ -35,6 +37,9 @@ function navFor(role: Role): NavItem[] {
     dashboard,
     { href: "/accounts", match: "/accounts", label: "Comptes", icon: ICON.accounts, section: "Commercial" },
     { href: "/opportunities", match: "/opportunities", label: "Opportunités", icon: ICON.opportunities },
+    ...(role === "ADMIN" || role === "COMMERCIAL"
+      ? [{ href: "/signals", match: "/signals", label: "Signaux IA", icon: ICON.signals, badge: openSignals }]
+      : []),
     { href: "/missions", match: "/missions", label: "Missions", icon: ICON.missions, section: "Delivery" },
     { href: "/profiles", match: "/profiles", label: "Profils", icon: ICON.profiles },
   ];
@@ -58,7 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await requireUser();
   return (
     <div className="shell">
-      <Sidebar items={navFor(user.role)} user={{ name: user.name, initials: initialsOf(user.name), roleLabel: ROLE_LABELS[user.role] }} />
+      <Sidebar items={navFor(user.role, user.role === "ADMIN" || user.role === "COMMERCIAL" ? await openSignalCount() : 0)} user={{ name: user.name, initials: initialsOf(user.name), roleLabel: ROLE_LABELS[user.role] }} />
       <main className="shell-main">{children}</main>
     </div>
   );

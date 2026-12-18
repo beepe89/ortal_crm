@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "811223346",
+   "nom_complet": "KERANIS CONSEIL",
+   "nom_raison_sociale": "KERANIS CONSEIL",
+   "nature_juridique": "5710",
+   "siege": {
+    "siret": "81122334600011",
+    "adresse": "30 RUE LAFFITTE 75009 PARIS",
+    "libelle_commune": "PARIS"
+   }
+  }
+ ],
+ "total_results": 1
+}

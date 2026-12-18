@@ -1,0 +1,16 @@
+{
+ "results": [
+  {
+   "siren": "384123451",
+   "nom_complet": "LABORATOIRES PELLETAN",
+   "nom_raison_sociale": "LABORATOIRES PELLETAN",
+   "nature_juridique": "5710",
+   "siege": {
+    "siret": "38412345100011",
+    "adresse": "4 RUE DES TANNEURS 37000 TOURS",
+    "libelle_commune": "TOURS"
+   }
+  }
+ ],
+ "total_results": 1
+}
