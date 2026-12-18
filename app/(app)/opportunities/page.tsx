@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth";
+import { skillLevelLabel } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
                   {o.requiredSkills.length === 0
                     ? "—"
                     : o.requiredSkills
-                        .map((r) => `${r.skill.name} (niv. ${r.levelRequired}${r.headcount > 1 ? ` ×${r.headcount}` : ""})`)
+                        .map((r) => `${r.skill.name} (${skillLevelLabel(r.levelRequired)}${r.headcount > 1 ? ` ×${r.headcount}` : ""})`)
                         .join(", ")}
                 </td>
               </tr>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { createConsultantAction } from "./actions";
+import { SKILL_LEVELS, DEFAULT_SKILL_LEVEL } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +77,7 @@ export default async function NewProfilePage({
               <input id="targetRate" name="targetRate" type="number" step="0.01" min="0.01" />
             </div>
             <div className="full">
-              <label>Compétences (niveaux 1 à 5)</label>
+              <label>Compétences et niveau</label>
               <div className="form-grid">
                 {skills.map((s) => (
                   <div key={s.id} className="row">
@@ -84,10 +85,8 @@ export default async function NewProfilePage({
                     <label htmlFor={`skill-${s.id}`} style={{ margin: 0, fontWeight: 400, color: "var(--ink)" }}>
                       {s.name} <span className="muted">({s.category})</span>
                     </label>
-                    <select name={`level-${s.id}`} defaultValue="3" style={{ width: "80px" }}>
-                      {[1, 2, 3, 4, 5].map((l) => (
-                        <option key={l} value={l}>{l}</option>
-                      ))}
+                    <select name={`level-${s.id}`} defaultValue={String(DEFAULT_SKILL_LEVEL)} style={{ width: "110px" }}>
+                      {SKILL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
                     </select>
                   </div>
                 ))}

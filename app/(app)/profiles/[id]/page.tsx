@@ -14,6 +14,7 @@ import { History } from "@/components/History";
 import { addCertificationAction, addExperienceAction, deleteCertificationAction, deleteExperienceAction } from "./actions";
 import { resolveSkillProposalAction, setContractTypeAction, uploadComplianceAction, verifyComplianceAction } from "./supplier-actions";
 import { IncentivesPanel } from "./IncentivesPanel";
+import { SKILL_LEVELS, skillLevelLabel } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -167,7 +168,7 @@ export default async function ProfileDetailPage({
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 20, alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <section className="card" id="competences">
-            <div className="card-head"><h2>Compétences</h2><span className="muted" style={{ fontSize: 12 }}>Niveau de 1 à 5</span></div>
+            <div className="card-head"><h2>Compétences</h2><span className="muted" style={{ fontSize: 12 }}>Niveau</span></div>
             {consultant.skills.length === 0 && <p className="muted" style={{ margin: 0 }}>Aucune compétence renseignée.</p>}
             {consultant.skills.map((s) => (
               <div key={s.skillId} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
@@ -175,8 +176,11 @@ export default async function ProfileDetailPage({
                   <span style={{ fontWeight: 600 }}>{s.skill.name}</span>
                   <span className="muted" style={{ fontSize: 12 }}>{s.skill.category}</span>
                 </div>
-                <div className="skill-bars" role="img" aria-label={`Niveau ${s.level} sur 5`}>
-                  {[1, 2, 3, 4, 5].map((i) => <span key={i} className={i <= s.level ? "on" : undefined} />)}
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <span className="muted" style={{ fontSize: 12, minWidth: 64, textAlign: "right" }}>{skillLevelLabel(s.level)}</span>
+                  <div className="skill-bars" aria-hidden="true">
+                    {SKILL_LEVELS.map((l) => <span key={l.value} className={l.value <= s.level ? "on" : undefined} />)}
+                  </div>
                 </div>
               </div>
             ))}
@@ -190,7 +194,7 @@ export default async function ProfileDetailPage({
                   <div key={p.id} className="doc-row" style={{ flexWrap: "wrap" }}>
                     <div style={{ flex: "1 1 160px" }}>
                       <strong>{p.name}</strong> <span className="chip chip--warning" style={{ marginLeft: 6 }}>Hors catalogue</span>
-                      <div className="muted" style={{ fontSize: 12 }}>Niveau {p.suggestedLevel} suggéré{p.evidence ? " · " : ""}{p.evidence && <span className="evidence">{p.evidence.slice(0, 80)}</span>}</div>
+                      <div className="muted" style={{ fontSize: 12 }}>{skillLevelLabel(p.suggestedLevel)} suggéré{p.evidence ? " · " : ""}{p.evidence && <span className="evidence">{p.evidence.slice(0, 80)}</span>}</div>
                     </div>
                     {isAdmin && (
                       <form action={resolveSkillProposalAction} className="row" style={{ gap: 6 }}>

@@ -27,7 +27,7 @@ for(let i=0;i<rc;i++){ if(await rows.nth(i).locator('.evidence').count()!==1) al
 ok(allEv,`« Ce que l'IA a lu » : ${rc} champs, chacun avec sa citation`);
 ok(bd.includes('Pourquoi') && await A.locator('.bar').count()>=5 && bd.includes('Adéquation au bench') && bd.includes('Relation existante'),'détail du score');
 ok(bd.includes('Consultants compatibles') && bd.includes('Alice Martin'),'consultants compatibles');
-ok(bd.includes('mode démonstration') && bd.includes('job-enrich@1') && bd.includes('SIREN trouvé, confiance élevée'),'pied IA (modèle, prompt) et SIREN');
+ok(bd.includes('mode démonstration') && bd.includes('job-enrich@2') && bd.includes('SIREN trouvé, confiance élevée'),'pied IA (modèle, prompt) et SIREN');
 // ---- second run the same day: zero LLM call
 let r=job('market_watch');
 ok(r.status==='OK' && r.stats.llmCalls===0 && r.stats.providerCalls===0 && r.stats.created===0 && r.stats.signalsCreated===0 && r.stats.fetched===16,'2e veille le même jour : 0 appel au LLM (compteur du faux fournisseur), rien de nouveau');

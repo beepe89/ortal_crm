@@ -6,6 +6,7 @@ import { hashPassword, MIN_PASSWORD_LENGTH, requireRole } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { numField, withError } from "@/lib/forms";
 import { isEmail, isRole, isSeniority, normalizeEmail } from "@/lib/users";
+import { parseSkillLevel } from "@/lib/skill-levels";
 
 export async function createConsultantAction(formData: FormData) {
   const actor = await requireRole("ADMIN", "MANAGER");
@@ -34,7 +35,7 @@ export async function createConsultantAction(formData: FormData) {
     .filter((s) => formData.get(`skill-${s.id}`) === "on")
     .map((s) => ({
       skillId: s.id,
-      level: Math.min(5, Math.max(1, Math.round(Number(formData.get(`level-${s.id}`))) || 3)),
+      level: parseSkillLevel(formData.get(`level-${s.id}`)),
     }));
 
   const consultant = await prisma.$transaction(async (tx) => {

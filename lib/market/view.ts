@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { JobEnrichment } from "@/lib/llm/prompts/job-enrich";
 import { requirementsOf, loadBench } from "@/lib/market/pipeline";
 import { compatibleConsultants, type ScorePart } from "@/lib/market/scoring";
+import { skillLevelLabel } from "@/lib/skill-levels";
 
 export const DISMISS_REASONS: Record<string, string> = {
   NOT_SAP: "Pas SAP",
@@ -70,7 +71,7 @@ export function evidenceRows(e: JobEnrichment[], kind: SignalKind): EvidenceRow[
   for (const x of e) for (const s of x.skills) if (!skills.has(s.name) || skills.get(s.name)!.level < s.level) skills.set(s.name, { level: s.level, evidence: s.evidence });
   if (skills.size) {
     const list = [...skills.entries()];
-    rows.push({ field: "Modules", value: list.map(([n, s]) => `${shortModule(n)} niv. ${s.level}`).join(", "), evidence: list[0][1].evidence });
+    rows.push({ field: "Modules", value: list.map(([n, s]) => `${shortModule(n)} ${skillLevelLabel(s.level)}`).join(", "), evidence: list[0][1].evidence });
   }
   add("Démarrage", first((x) => x.startDate), (v: string) => (/^\d{4}-\d{2}$/.test(v) ? monthLabel(v) : v));
   add("Annonceur", first((x) => x.posterType), (v: string) => POSTER_LABELS[v] ?? v);
@@ -107,7 +108,7 @@ export async function loadSignalDetail(id: string, now: Date) {
   const start = starts[0] ? new Date(`${starts[0]}-01T00:00:00Z`) : now;
   const compatible = compatibleConsultants(requirements, bench, start > now ? start : now, now).slice(0, 4);
   const skillNames = new Map(catalog.map((c) => [c.id, c.name]));
-  const fitSkills = new Map(bench.map((b) => [b.id, requirements.filter((r) => (b.levels.get(r.skillId) ?? 0) >= r.levelRequired - 1).map((r) => `${skillNames.get(r.skillId)!.replace(/^S\/4HANA |^SAP /, "").replace(/ \(.*\)$/, "")} ${b.levels.get(r.skillId)}`)]));
+  const fitSkills = new Map(bench.map((b) => [b.id, requirements.filter((r) => (b.levels.get(r.skillId) ?? 0) >= r.levelRequired - 1).map((r) => `${skillNames.get(r.skillId)!.replace(/^S\/4HANA |^SAP /, "").replace(/ \(.*\)$/, "")} ${skillLevelLabel(b.levels.get(r.skillId)!)}`)]));
   const consultantsInMission = new Set(s.account?.missions.flatMap((m) => m.staffings.map((x) => x.consultantId)) ?? []);
   return {
     signal: s,

@@ -1,7 +1,8 @@
 // Prompt and schema for reading one job offer (spec F5, pipeline step 4).
 import { z } from "zod";
+import { levelFromYears } from "@/lib/skill-levels";
 
-export const PROMPT_VERSION = "job-enrich@1";
+export const PROMPT_VERSION = "job-enrich@2";
 
 const evidence = z.string().nullable().describe("Exact passage copied from the offer that supports the value (max 160 characters), or null when the value is null.");
 const field = <T extends z.ZodTypeAny>(value: T) => z.object({ value: value.nullable(), evidence });
@@ -19,7 +20,7 @@ export const JobEnrichment = z.object({
   skills: z.array(
     z.object({
       name: z.string().describe("SAP module or skill, e.g. 'SAP FI-CO', 'SAP SD', 'SAP MM', 'SAP PP', 'SAP SuccessFactors', 'SAP BTP', 'ABAP', 'Gestion de projet SAP'"),
-      level: z.number().int().min(1).max(5).describe("Required level 1–5 inferred from the stated experience: <2 years 2, 2–5 years 3, 5–10 years 4, >10 years 5; 3 if not stated"),
+      level: z.number().int().min(1).max(4).describe("Required level inferred from the stated experience: 1 junior (<2 years), 2 confirmed (2–5 years), 3 senior (5–10 years), 4 expert (>10 years); 2 if not stated"),
       evidence: z.string(),
     }),
   ),
@@ -94,7 +95,7 @@ export function fakeJobDefault(input: string): JobEnrichment {
     return e ? [{ name, evidence: e }] : [];
   }).filter((s, i, all) => !(s.name === "SAP FI" && all.some((o) => o.name === "SAP FI-CO")));
   const years = Number(/(\d+)\s*ans d'expérience/.exec(text)?.[1] ?? NaN);
-  const level = Number.isNaN(years) ? 3 : years < 2 ? 2 : years < 5 ? 3 : years <= 10 ? 4 : 5;
+  const level = Number.isNaN(years) ? 2 : levelFromYears(years);
   const sapRole = /\bSAP\b|S\/4HANA/i.test(title) || /(consultant|chef de projet|key user|responsable applicatif|architecte|développeur ABAP)[^.]*\bSAP\b/i.test(text);
   const posterType = pick<JobEnrichment["posterType"]["value"]>(text, [
     [/cabinet de recrutement|recrute pour (?:l'un de )?ses clients/i, "RECRUITMENT_AGENCY"],

@@ -7,6 +7,7 @@ import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS, isIn } from "@/lib/crm";
 import { AUDIT_LABELS, FIELD_LABELS } from "@/lib/audit";
 import { ContactLinks } from "../../contacts/ContactLinks";
 import { updateStageAction } from "./actions";
+import { skillLevelLabel } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -166,7 +167,7 @@ export default async function OpportunityDetailPage({
                         </th>
                         <td className="num" style={{ whiteSpace: "nowrap" }}><span className="score-bar-h"><span style={{ width: `${m.score}%` }} /></span><strong>{m.score}</strong></td>
                         <td className="small">
-                          {m.matchedSkills.map((x) => `${short(x.skill)} ${x.actual}`).join(" · ") || <span className="muted">—</span>}
+                          {m.matchedSkills.map((x) => `${short(x.skill)} ${skillLevelLabel(x.actual)}`).join(" · ") || <span className="muted">—</span>}
                           {m.missingSkills.length > 0 && <div style={{ color: "var(--danger-ink)" }}>Manque : {m.missingSkills.map((x) => short(x.skill)).join(", ")}</div>}
                         </td>
                         <td><Availability m={m} start={opportunity.expectedStart} /></td>
@@ -201,7 +202,7 @@ export default async function OpportunityDetailPage({
             <h2>Besoins</h2>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {opportunity.requiredSkills.map((r) => (
-                <span key={r.skillId} className="chip chip--accent" title={`${r.skill.name} · ${r.skill.category}`}>{short(r.skill.name)} · niv. {r.levelRequired} · ×{r.headcount}</span>
+                <span key={r.skillId} className="chip chip--accent" title={`${r.skill.name} · ${r.skill.category}`}>{short(r.skill.name)} · {skillLevelLabel(r.levelRequired)} · ×{r.headcount}</span>
               ))}
               {opportunity.requiredSkills.length === 0 && <span className="muted small">Aucune compétence requise renseignée.</span>}
             </div>

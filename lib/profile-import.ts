@@ -6,6 +6,7 @@ import { audit } from "@/lib/audit";
 import { extract, inputHash } from "@/lib/llm";
 import { CV_PROMPT, CvExtraction, PROMPT_VERSION, fakeCvDefault } from "@/lib/llm/prompts/cv-extract";
 import { MB, saveFile } from "@/lib/files";
+import { levelFromYears, skillLevelLabel, MAX_SKILL_LEVEL } from "@/lib/skill-levels";
 
 export const CV_MAX_BYTES = 10 * MB;
 export const CV_MIMES = {
@@ -79,13 +80,7 @@ export function mapSkill(
 
 // ----------------------------------------------------------------------------- 4. level
 
-/** Suggested level from years of practice; a person confirms it. Unknown → 2. */
-export function levelFromYears(years: number | null): number {
-  if (years === null || years < 2) return 2;
-  if (years < 5) return 3;
-  if (years <= 10) return 4;
-  return 5;
-}
+export { levelFromYears } from "@/lib/skill-levels";
 
 // ----------------------------------------------------------------------------- 5. proposals
 
@@ -160,7 +155,7 @@ export function buildProposals(
       seenSkills.add(key);
       out.push({
         id: `skill:${key}`, section: "skills", kind: "OFF_CATALOG", label: s.name, current: null,
-        proposed: `Niveau ${level} suggéré`, detail: "Absente du catalogue : un admin la crée ou la rattache",
+        proposed: `${skillLevelLabel(level)} suggéré`, detail: "Absente du catalogue : un admin la crée ou la rattache",
         evidence: s.evidence, checked: true, apply: { type: "offCatalogSkill", name: s.name, level },
       });
       continue;
@@ -171,7 +166,7 @@ export function buildProposals(
     const kind: ProposalKind = cur === null ? "NEW" : cur === level ? "UNCHANGED" : level < cur ? "LOWER" : "CHANGED";
     out.push({
       id: `skill:${skillId}`, section: "skills", kind, label: catalog.find((c) => c.id === skillId)!.name,
-      current: cur === null ? null : `Niveau ${cur}`, proposed: `Niveau ${level} suggéré`,
+      current: cur === null ? null : skillLevelLabel(cur), proposed: `${skillLevelLabel(level)} suggéré`,
       detail: kind === "LOWER" ? "Le CV en dit moins que la fiche : décoché par défaut" : years,
       evidence: s.evidence, checked: kind === "NEW" || kind === "CHANGED", apply: { type: "skill", skillId, level },
     });
@@ -279,7 +274,7 @@ export async function applyImport(args: {
   const accepted = proposals.filter((p) => args.acceptedIds.includes(p.id) && p.kind !== "UNCHANGED");
   const level = (p: Proposal, fallback: number) => {
     const v = Math.round(Number(args.levels[p.id]));
-    return v >= 1 && v <= 5 ? v : fallback;
+    return v >= 1 && v <= MAX_SKILL_LEVEL ? v : fallback;
   };
 
   await prisma.$transaction(async (tx) => {
