@@ -120,6 +120,10 @@ export async function updateProfileAction(fd: FormData) {
   if (!isSeniority(seniority)) return fail("Séniorité inconnue.");
   if (targetRate === undefined) return fail("Le TJM de référence doit être un montant positif.");
   if (dailyCost === undefined) return fail("Le coût journalier doit être un montant positif.");
+  const sponsorUserId = String(fd.get("sponsorUserId") ?? "").trim() || null;
+  const sponsor = sponsorUserId ? await prisma.user.findUnique({ where: { id: sponsorUserId }, select: { name: true, active: true } }) : null;
+  if (sponsorUserId && (!sponsor || !sponsor.active)) return fail("Parrain inconnu ou compte désactivé.");
+  if (sponsorUserId && sponsorUserId === before.userId) return fail("Un consultant ne peut pas être son propre parrain.");
 
   const data = {
     title,
@@ -128,6 +132,7 @@ export async function updateProfileAction(fd: FormData) {
     phone: String(fd.get("phone") ?? "").trim() || null,
     targetRate,
     dailyCost: before.contractType === "EMPLOYEE" ? dailyCost : before.dailyCost,
+    sponsorUserId,
   };
   const skills = await prisma.skill.findMany({ select: { id: true } });
   const levels = skills
@@ -138,6 +143,10 @@ export async function updateProfileAction(fd: FormData) {
   for (const k of ["title", "seniority", "location", "phone", "targetRate", "dailyCost"] as const) {
     const a = asText(before[k]), b = asText(data[k]);
     if (a !== b) changes[k] = { from: a, to: b };
+  }
+  if ((before.sponsorUserId ?? null) !== sponsorUserId) {
+    const prev = before.sponsorUserId ? await prisma.user.findUnique({ where: { id: before.sponsorUserId }, select: { name: true } }) : null;
+    changes.sponsorUserId = { from: prev?.name ?? null, to: sponsor?.name ?? null };
   }
   const key = (l: { skillId: string; level: number }[]) => l.map((x) => `${x.skillId}:${x.level}`).sort().join(",");
   const skillsChanged = key(before.skills) !== key(levels);

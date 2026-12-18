@@ -33,6 +33,7 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
       where,
       include: {
         user: { select: { name: true } },
+        sponsorUser: { select: { name: true } },
         skills: { include: { skill: true }, orderBy: { level: "desc" } },
         supplier: { include: { documents: { select: { type: true, expiresAt: true } } } },
         _count: { select: { staffings: true } },
@@ -65,7 +66,7 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Consultant</th><th>Contrat</th><th>Poste</th><th>Séniorité</th><th>Localisation</th><th>Compétences principales</th><th className="r">Missions</th></tr>
+              <tr><th>Consultant</th><th>Contrat</th><th>Poste</th><th>Séniorité</th><th>Localisation</th><th>Parrain</th><th>Compétences principales</th><th className="r">Missions</th></tr>
             </thead>
             <tbody>
               {consultants.map((c) => {
@@ -83,12 +84,13 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
                     <td>{c.title}</td>
                     <td>{SENIORITY_LABELS[c.seniority]}</td>
                     <td>{c.location ?? "—"}</td>
+                    <td>{c.sponsorUser?.name ?? <span className="muted">—</span>}</td>
                     <td className="small">{c.skills.slice(0, 3).map((s) => `${s.skill.name} (${skillLevelLabel(s.level)})`).join(", ") || "—"}</td>
                     <td className="r">{c._count.staffings}</td>
                   </tr>
                 );
               })}
-              {consultants.length === 0 && <tr><td colSpan={7} className="muted">Aucun profil pour ce filtre.</td></tr>}
+              {consultants.length === 0 && <tr><td colSpan={8} className="muted">Aucun profil pour ce filtre.</td></tr>}
             </tbody>
           </table>
         </div>

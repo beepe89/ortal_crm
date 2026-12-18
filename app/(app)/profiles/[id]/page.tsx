@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
 import { incentivesEnabled } from "@/lib/features";
 import { fmtDate } from "@/lib/crm";
-import { SENIORITY_LABELS } from "@/lib/users";
+import { ROLE_LABELS, SENIORITY_LABELS } from "@/lib/users";
 import { redactConsultant, redactStaffing } from "@/lib/rates-access";
 import { formatMonth, monthOf } from "@/lib/calendar";
 import { availableFrom, upcomingLoad } from "@/lib/availability";
@@ -47,6 +47,7 @@ export default async function ProfileDetailPage({
     where: { id },
     include: {
       user: { select: { id: true, name: true, email: true } },
+      sponsorUser: { select: { name: true, role: true } },
       skills: { include: { skill: true }, orderBy: [{ level: "desc" }, { skill: { name: "asc" } }] },
       certifications: { orderBy: { obtainedAt: "desc" } },
       experiences: { orderBy: { startDate: "desc" } },
@@ -131,6 +132,11 @@ export default async function ProfileDetailPage({
         <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: 6 }}>
           <h1>{consultant.user.name}</h1>
           <span className="muted">{subtitle}</span>
+          <span className="muted" style={{ fontSize: 13 }}>
+            Parrain Ortal :{" "}
+            {consultant.sponsorUser ? <strong style={{ color: "var(--ink)" }}>{consultant.sponsorUser.name}</strong> : "aucun"}
+            {consultant.sponsorUser && <> · {ROLE_LABELS[consultant.sponsorUser.role].toLowerCase()}</>}
+          </span>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             <span className="chip chip--accent">{freelance ? "Freelance" : "Salarié"}</span>
             {compliance && <span className={`chip ${COMPLIANCE_CHIP[compliance]}`}>{COMPLIANCE_LABELS[compliance]}</span>}

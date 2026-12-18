@@ -115,7 +115,8 @@ model User {
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @default(now()) @updatedAt
 
-  consultant         Consultant?
+  consultant         Consultant?  @relation("ConsultantUser")
+  sponsoredConsultants Consultant[] @relation("ConsultantSponsor")
   ownedOpportunities Opportunity[]        @relation("OppOwner")
   managedMissions    Mission[]            @relation("MissionManager")
   auditActions       AuditLog[]           @relation("AuditActor")
@@ -133,7 +134,10 @@ model User {
 model Consultant {
   id           String       @id @default(cuid())
   userId       String       @unique
-  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  user         User         @relation("ConsultantUser", fields: [userId], references: [id], onDelete: Restrict)
+  // Ortal sponsor ("parrain"): any staff account (admin, manager, sales, another consultant)
+  sponsorUserId String?
+  sponsorUser   User?       @relation("ConsultantSponsor", fields: [sponsorUserId], references: [id], onDelete: SetNull)
   title        String
   seniority    Seniority    @default(CONFIRMED)
   location     String?
@@ -144,6 +148,8 @@ model Consultant {
   // F4: existing rows become FREELANCE; ADMIN corrects the employees
   contractType ContractType @default(FREELANCE)
   createdAt    DateTime     @default(now())
+
+  @@index([sponsorUserId])
 
   skills          ConsultantSkill[]
   certifications  Certification[]

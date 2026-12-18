@@ -79,5 +79,5 @@ export const FIELD_LABELS: Record<string, string> = {
   ownerId: "responsable", name: "nom", email: "email", sector: "secteur", siren: "SIREN",
   website: "site", city: "ville", status: "statut", startDate: "début", endDate: "fin", budget: "budget",
   managerId: "manager", opportunityId: "opportunité", seniority: "séniorité", location: "localisation",
-  phone: "téléphone", dailyRate: "TJM", targetRate: "TJM de référence", dailyCost: "coût journalier", sellRate: "TJM client", consultantRate: "taux consultant", billingType: "facturation", fixedAmount: "montant forfaitaire", skills: "compétences",
+  phone: "téléphone", dailyRate: "TJM", targetRate: "TJM de référence", dailyCost: "coût journalier", sellRate: "TJM client", consultantRate: "taux consultant", billingType: "facturation", fixedAmount: "montant forfaitaire", skills: "compétences", sponsorUserId: "parrain Ortal",
 };
