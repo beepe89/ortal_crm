@@ -60,6 +60,32 @@ enum SponsorshipType {
   AUTRE
 }
 
+enum ContractType {
+  EMPLOYEE
+  FREELANCE
+}
+
+enum ComplianceDocType {
+  URSSAF_VIGILANCE
+  REGISTRATION_PROOF
+  RC_PRO_INSURANCE
+  FRAMEWORK_CONTRACT
+  OTHER
+}
+
+enum ImportStatus {
+  PENDING_REVIEW
+  APPLIED
+  DISCARDED
+  FAILED
+}
+
+enum SkillProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 enum ActivityStatus {
   DRAFT
   SUBMITTED
@@ -90,31 +116,39 @@ model User {
   updatedAt          DateTime  @default(now()) @updatedAt
 
   consultant         Consultant?
-  ownedOpportunities Opportunity[]    @relation("OppOwner")
-  managedMissions    Mission[]        @relation("MissionManager")
-  auditActions       AuditLog[]       @relation("AuditActor")
-  ownedAccounts      Account[]        @relation("AccountOwner")
-  submittedReports   ActivityReport[] @relation("ReportSubmitter")
-  validatedReports   ActivityReport[] @relation("ReportValidator")
+  ownedOpportunities Opportunity[]        @relation("OppOwner")
+  managedMissions    Mission[]            @relation("MissionManager")
+  auditActions       AuditLog[]           @relation("AuditActor")
+  ownedAccounts      Account[]            @relation("AccountOwner")
+  submittedReports   ActivityReport[]     @relation("ReportSubmitter")
+  uploadedFiles      StoredFile[]         @relation("FileUploader")
+  verifiedDocuments  ComplianceDocument[] @relation("DocVerifier")
+  profileImports     ProfileImport[]      @relation("ImportCreator")
+  validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
 model Consultant {
-  id        String    @id @default(cuid())
-  userId    String    @unique
-  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
-  title     String
-  seniority Seniority @default(CONFIRMED)
-  location  String?
-  phone     String?
-  dailyRate Decimal?  @db.Decimal(10, 2)
-  active    Boolean   @default(true)
-  createdAt DateTime  @default(now())
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  title        String
+  seniority    Seniority    @default(CONFIRMED)
+  location     String?
+  phone        String?
+  dailyRate    Decimal?     @db.Decimal(10, 2)
+  active       Boolean      @default(true)
+  // F4: existing rows become FREELANCE; ADMIN corrects the employees
+  contractType ContractType @default(FREELANCE)
+  createdAt    DateTime     @default(now())
 
   skills          ConsultantSkill[]
   certifications  Certification[]
   experiences     Experience[]
   staffings       Staffing[]
   activityReports ActivityReport[]
+  supplier        SupplierProfile?
+  imports         ProfileImport[]
+  skillProposals  SkillProposal[]
   // liens d'incentive : ceux dont ce consultant bénéficie (en tant que référent) / ceux qui le concernent
   sponsorOf       ConsultantSponsorship[] @relation("Sponsor")
   sponsoredBy     ConsultantSponsorship[] @relation("Sponsored")
@@ -128,6 +162,7 @@ model Skill {
 
   consultants   ConsultantSkill[]
   opportunities OpportunitySkill[]
+  aliases       SkillAlias[]
 
   @@unique([name, category])
 }
@@ -389,4 +424,121 @@ model ActivityEntry {
 
   @@index([reportId])
   @@index([staffingId])
+}
+
+// Alternative spelling of a catalogue skill (lower-cased, accent-free), used by CV import mapping.
+model SkillAlias {
+  id      String @id @default(cuid())
+  skillId String
+  skill   Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  alias   String @unique
+
+  @@index([skillId])
+}
+
+// Uploaded file kept on the private volume (UPLOAD_DIR), never under /public.
+model StoredFile {
+  id           String    @id @default(cuid())
+  path         String // relative to UPLOAD_DIR
+  originalName String
+  mime         String
+  size         Int
+  sha256       String
+  uploadedById String?
+  uploadedBy   User?     @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime  @default(now())
+  // set when the owning record no longer needs the file (e.g. 30 days after a CV import)
+  deleteAfter  DateTime?
+
+  complianceDocuments ComplianceDocument[]
+  profileImports      ProfileImport[]
+
+  @@index([deleteAfter])
+}
+
+// Supplier record of a freelance consultant's company. Bank details are not stored (D7).
+model SupplierProfile {
+  id               String     @id @default(cuid())
+  consultantId     String     @unique
+  consultant       Consultant @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  companyName      String
+  legalForm        String?
+  siren            String?    @unique
+  siret            String?
+  vatNumber        String?
+  address          String?
+  paymentTermsDays Int?
+  contractStart    DateTime?  @db.Date
+  contractEnd      DateTime?  @db.Date
+  notes            String?
+  // set when the SIREN was confirmed through the company directory lookup
+  sirenVerifiedAt  DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @default(now()) @updatedAt
+
+  documents ComplianceDocument[]
+}
+
+model ComplianceDocument {
+  id           String            @id @default(cuid())
+  supplierId   String
+  supplier     SupplierProfile   @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  type         ComplianceDocType
+  label        String?
+  issuedAt     DateTime          @db.Date
+  expiresAt    DateTime?         @db.Date // vigilance: issuedAt + 6 months
+  fileId       String
+  file         StoredFile        @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  verifiedById String?
+  verifiedBy   User?             @relation("DocVerifier", fields: [verifiedById], references: [id], onDelete: Restrict)
+  verifiedAt   DateTime?
+  createdAt    DateTime          @default(now())
+
+  @@index([supplierId])
+  @@index([expiresAt])
+}
+
+// One CV or LinkedIn PDF import: what the model read, and whether a person applied it.
+model ProfileImport {
+  id            String       @id @default(cuid())
+  consultantId  String? // null when creating a new profile
+  consultant    Consultant?  @relation(fields: [consultantId], references: [id], onDelete: Restrict)
+  sourceType    String // LINKEDIN_PDF | CV
+  fileName      String
+  fileHash      String
+  fileId        String?
+  file          StoredFile?  @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  extracted     Json // raw model output, kept for audit after the file is deleted
+  model         String
+  promptVersion String
+  inputTokens   Int          @default(0)
+  outputTokens  Int          @default(0)
+  durationMs    Int          @default(0)
+  status        ImportStatus @default(PENDING_REVIEW)
+  error         String?
+  createdById   String
+  createdBy     User         @relation("ImportCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt     DateTime     @default(now())
+  appliedAt     DateTime?
+
+  skillProposals SkillProposal[]
+
+  @@index([consultantId])
+}
+
+// Skill read in a CV but absent from the catalogue: waits for an ADMIN to create or map it.
+model SkillProposal {
+  id             String              @id @default(cuid())
+  consultantId   String
+  consultant     Consultant          @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  importId       String?
+  import         ProfileImport?      @relation(fields: [importId], references: [id], onDelete: SetNull)
+  name           String
+  suggestedLevel Int
+  evidence       String?
+  status         SkillProposalStatus @default(PENDING)
+  createdAt      DateTime            @default(now())
+  resolvedAt     DateTime?
+
+  @@index([consultantId, status])
 }

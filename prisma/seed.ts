@@ -1,6 +1,10 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { prefill } from "../lib/activity";
 import { monthOf, shiftMonth } from "../lib/calendar";
+import { readFileSync } from "node:fs";
+import { saveFile } from "../lib/files";
+import { vigilanceExpiry } from "../lib/compliance";
+import { CV_MIMES, runImport } from "../lib/profile-import";
 import { randomBytes, scryptSync } from "crypto";
 
 const prisma = new PrismaClient();
@@ -223,6 +227,72 @@ async function main() {
         status: "DRAFT",
         entries: { create: firstWeek.map((e) => ({ date: e.date, kind: e.kind, staffingId: e.staffingId, days: e.days })) },
       },
+    });
+  }
+
+  // ---------------------------------------------------------------- WO-002: contracts, suppliers, compliance, CV import
+  await prisma.consultant.update({ where: { id: c3.id }, data: { contractType: "EMPLOYEE" } });
+  const aliasOf: [string, string][] = [
+    ["sap sd", "S/4HANA SD (ventes)"],
+    ["s/4hana sales", "S/4HANA SD (ventes)"],
+    ["sap mm", "S/4HANA MM (achats)"],
+    ["sap fi", "S/4HANA Finance (FI)"],
+    ["sap fi-co", "S/4HANA Finance (FI)"],
+    ["sap fiori", "SAP Fiori / UX"],
+  ];
+  for (const [alias, name] of aliasOf) {
+    await prisma.skillAlias.upsert({ where: { alias }, create: { alias, skillId: skillId(name) }, update: {} });
+  }
+  const t = today();
+  const plusDays = (n: number) => new Date(t.getTime() + n * 86_400_000);
+  const plusMonths = (n: number) => new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + n, t.getUTCDate()));
+  // a tiny placeholder PDF stands for the scanned documents of the demo
+  const placeholderPdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Count 0/Kids[]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+  const suppliers = [
+    {
+      consultantId: c1.id, companyName: "AM CONSEIL", legalForm: "SASU", siren: "912345674", siret: "91234567400017",
+      vatNumber: "FR00912345674", address: "12 rue des Canuts (fictive), 69004 Lyon", paymentTermsDays: 45,
+      contractStart: plusMonths(-9), contractEnd: plusMonths(3), sirenVerifiedAt: new Date(),
+      docs: [
+        { type: "URSSAF_VIGILANCE" as const, issuedAt: plusMonths(-3), verified: true },
+        { type: "REGISTRATION_PROOF" as const, issuedAt: plusMonths(-3), expiresAt: null },
+        { type: "RC_PRO_INSURANCE" as const, issuedAt: plusMonths(-11), expiresAt: plusDays(25) },
+        { type: "FRAMEWORK_CONTRACT" as const, issuedAt: plusMonths(-9), expiresAt: plusMonths(3) },
+      ],
+    },
+    {
+      consultantId: c2.id, companyName: "BD SAP SERVICES", legalForm: "EURL", siren: "923456781", siret: "92345678100012",
+      vatNumber: null, address: "8 place Imaginaire, 69003 Lyon", paymentTermsDays: 30,
+      contractStart: plusMonths(-14), contractEnd: null, sirenVerifiedAt: null,
+      docs: [
+        { type: "URSSAF_VIGILANCE" as const, issuedAt: plusMonths(-7), verified: false },
+        { type: "RC_PRO_INSURANCE" as const, issuedAt: plusMonths(-2), expiresAt: plusMonths(10) },
+      ],
+    },
+  ];
+  for (const { docs, ...sp } of suppliers) {
+    const supplier = await prisma.supplierProfile.upsert({ where: { consultantId: sp.consultantId }, create: sp, update: {} });
+    if ((await prisma.complianceDocument.count({ where: { supplierId: supplier.id } })) > 0) continue;
+    for (const d of docs) {
+      const file = await saveFile(placeholderPdf, { originalName: `${d.type.toLowerCase()}.pdf`, mime: "application/pdf", uploadedById: admin.id });
+      await prisma.complianceDocument.create({
+        data: {
+          supplierId: supplier.id, type: d.type, issuedAt: d.issuedAt, fileId: file.id,
+          expiresAt: d.type === "URSSAF_VIGILANCE" ? vigilanceExpiry(d.issuedAt) : (d as { expiresAt?: Date | null }).expiresAt ?? null,
+          verifiedById: (d as { verified?: boolean }).verified ? admin.id : null,
+          verifiedAt: (d as { verified?: boolean }).verified ? new Date() : null,
+        },
+      });
+    }
+  }
+  // Alice's LinkedIn export, read (fake LLM without a key) and waiting for review
+  if ((await prisma.profileImport.count({ where: { consultantId: c1.id } })) === 0) {
+    await runImport({
+      bytes: readFileSync("tests/fixtures/cv/alice-martin-linkedin.pdf"),
+      fileName: "Profile.pdf",
+      mime: CV_MIMES.pdf,
+      consultantId: c1.id,
+      userId: admin.id,
     });
   }
 

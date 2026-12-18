@@ -1,4 +1,3 @@
-import "server-only";
 import type { Role, Seniority } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 

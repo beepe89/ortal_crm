@@ -1,0 +1,22 @@
+{
+  "fullName": "Alice Martin",
+  "title": { "value": "Consultante SAP FI-CO senior · S/4HANA", "evidence": "Senior SAP FI-CO Consultant · S/4HANA" },
+  "location": { "value": "Lyon", "evidence": "Lyon, Auvergne-Rhône-Alpes, France" },
+  "summary": "Consultante finance SAP, 12 ans de FI-CO, pilote de migrations S/4HANA.",
+  "experiences": [
+    { "title": "Lead FI-CO, migration S/4HANA", "client": "Laboratoires Nordal", "startDate": "2026-03", "endDate": null, "description": "Migration brownfield vers S/4HANA 2023, responsable du lot finance.", "evidence": "Laboratoires Nordal · Lead FI-CO, migration S/4HANA · March 2026 - Present" },
+    { "title": "Consultante FI, rollout Europe", "client": "Groupe Kerlan", "startDate": "2024-01", "endDate": "2026-02", "description": "Déploiement du template dans cinq pays.", "evidence": "Groupe Kerlan · Consultante FI, rollout Europe · Jan 2024 - Feb 2026" },
+    { "title": "Consultante FI-CO", "client": "Pharma Lorient", "startDate": "2020-01", "endDate": "2022-12", "description": "Tableaux de bord SAC pour la direction financière.", "evidence": "Pharma Lorient · FI-CO Consultant · 2020 - 2022" }
+  ],
+  "certifications": [
+    { "name": "SAP Certified Associate – S/4HANA Cloud Private Edition, Finance", "issuer": "SAP", "year": 2025, "evidence": "SAP Certified Associate - S/4HANA Cloud Private Edition, Finance (2025)" }
+  ],
+  "skills": [
+    { "name": "S/4HANA Finance (FI)", "years": 12, "evidence": "12 years of SAP FI-CO practice overall" },
+    { "name": "Group Reporting", "years": 3, "evidence": "Group Reporting consolidation (2023 - present)" },
+    { "name": "SAP Analytics Cloud", "years": 2, "evidence": "SAC dashboards for the CFO office" },
+    { "name": "SAP SD", "years": 2, "evidence": "SD integration (billing, 2 years)" },
+    { "name": "SAP Fiori", "years": 1, "evidence": "Fiori launchpad for controllers (1 year)" },
+    { "name": "SAP Activate", "years": null, "evidence": "Top Skills · SAP Activate" }
+  ]
+}

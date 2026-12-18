@@ -1,4 +1,3 @@
-import "server-only";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -26,6 +25,13 @@ export const AUDIT_LABELS: Record<string, string> = {
   "user.password_reset": "Mot de passe réinitialisé",
   "user.password_change": "Mot de passe changé par l'utilisateur",
   "consultant.create": "Profil consultant créé",
+  "profile.import_apply": "Import de CV appliqué",
+  "profile.import_discard": "Import de CV abandonné",
+  "supplier.update": "Fiche fournisseur modifiée",
+  "compliance.upload": "Document de conformité déposé",
+  "compliance.verify": "Document vérifié sur urssaf.fr",
+  "consultant.contract": "Type de contrat changé",
+  "skill.proposal": "Compétence hors catalogue traitée",
   "mission.create": "Mission créée",
   "mission.update": "Mission modifiée",
   "mission.status": "Statut changé",

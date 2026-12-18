@@ -1,0 +1,11 @@
+{
+  "results": [
+    {
+      "siren": "923456781",
+      "nom_complet": "BD SAP SERVICES",
+      "nom_raison_sociale": "BD SAP SERVICES",
+      "nature_juridique": "5498",
+      "siege": { "siret": "92345678100012", "adresse": "8 PLACE IMAGINAIRE 69003 LYON", "libelle_commune": "LYON" }
+    }
+  ]
+}
