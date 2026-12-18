@@ -30,6 +30,7 @@ describe("SAP as software", () => {
   it("SIREN from a SIRET with spaces", () => {
     expect(sirenOf("552 049 447 92805")).toBe("552049447");
     expect(sirenOf("50024")).toBeNull();
+    expect(sirenOf(24690099900017)).toBe("246900999");
   });
   it("names SAP products", () => expect(productsIn("Bascule de SAP ECC vers S/4HANA et BW/4HANA")).toEqual(["S/4HANA", "ECC", "BW/4HANA"]));
 });

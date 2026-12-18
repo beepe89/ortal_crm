@@ -13,7 +13,8 @@ import { LICENCES, type RawEvidence } from "@/lib/radar/types";
 export type GdeltArticle = { url: string; title: string; seendate: string; domain?: string; language?: string; sourcecountry?: string };
 export type GdeltConfig = { gdelt: true; query?: string; fetchArticle?: boolean };
 
-export const DEFAULT_GDELT_QUERY = '"SAP" (S4HANA OR ERP OR "SAP ECC" OR SuccessFactors) sourcecountry:FR';
+// GDELT refuses a quoted phrase as short as "SAP" (« The specified phrase is too short », checked live)
+export const DEFAULT_GDELT_QUERY = '(S4HANA OR "SAP ECC" OR "SAP S/4HANA" OR SuccessFactors OR "ERP SAP") sourcecountry:FR';
 
 /** "20261216T083000Z" → Date. */
 export const gdeltDate = (s: string) => new Date(s.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, "$1-$2-$3T$4:$5:$6Z"));
@@ -39,7 +40,7 @@ export async function collectGdelt(cfg: GdeltConfig, since: Date, ctx: { now: Da
     const params = new URLSearchParams({ query: cfg.query || DEFAULT_GDELT_QUERY, mode: "ArtList", format: "json", maxrecords: "100", sort: "DateDesc", timespan: `${days}d` });
     const res = await fetch(`https://api.gdeltproject.org/api/v2/doc/doc?${params}`, { headers: { "User-Agent": RADAR_UA }, signal: AbortSignal.timeout(30_000) });
     const text = await res.text();
-    if (!text.trim().startsWith("{")) throw new Error(/limit requests/i.test(text) ? "GDELT : limite de requêtes atteinte (une toutes les 5 secondes), nouvel essai au prochain passage." : `GDELT : réponse inattendue (${text.slice(0, 80)})`);
+    if (!text.trim().startsWith("{")) throw new Error(/limit requests/i.test(text) ? "GDELT : limite de requêtes atteinte (une toutes les 5 secondes), nouvel essai au prochain passage." : /too short/i.test(text) ? "GDELT : un terme de la requête est trop court (mettre au moins 4 lettres entre guillemets)." : `GDELT : réponse inattendue (${text.slice(0, 80)})`);
     articles = (JSON.parse(text) as { articles?: GdeltArticle[] }).articles ?? [];
   }
   const domains = allowedDomains(ctx.pressFeeds, null);
