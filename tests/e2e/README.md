@@ -18,7 +18,7 @@ Scenario scripts run against a throw-away Docker stack on seed data. They are no
 | `wo12.mjs` | WO-012: theme switch, persistence, server-side data-theme, login cookie, admin default |
 | `wo11.mjs` | WO-011: ask the radar (fake provider), chips, refusal, metrics, weight refit and apply, GDELT dedup |
 | `wo10.mjs` | WO-010: lead agent (fake provider), sections, sources, review, conversion, limits, do-not-contact, automatic files |
-| `wo9.mjs` | WO-009: radar list, filters, account radar tab, renewals, watch alerts (needs RADAR_DEMO=true) |
+| `wo9.mjs` | WO-009: radar list, filters, account radar tab, watch alerts (renewals page removed) (needs RADAR_DEMO=true) |
 | `wo8.mjs` | WO-008: radar sources, evidence, facts, resolution queue, rights (needs RADAR_DEMO=true) |
 | `wo7.mjs` | WO-007: end client behind intermediary offers (chips, filter, evidence, decisions, conversion) |
 | `wo6.mjs` | WO-006: dashboard KPIs and "À traiter" against SQL, "Relancer maintenant", opportunity page |

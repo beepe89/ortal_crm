@@ -17,7 +17,7 @@ const A=await newPage(); await login(A,'admin@ortal.fr','admin1234');
 ok(await theme(A)==='claude' && (await A.locator('.nav-theme-btn').textContent()).includes('Claude'),'thème par défaut : Claude, affiché dans la carte utilisateur');
 await A.goto(base+'/radar'); await A.locator('.nav-theme-btn').click(); await A.waitForFunction(()=>document.documentElement.dataset.theme==='not_claude');
 ok(A.url().includes('/radar') && sql(`select theme from "User" where email='admin@ortal.fr'`)==='NOT_CLAUDE','le bouton change le thème, reste sur la page, et l\'enregistre sur le compte');
-for(const p of ['/dashboard','/activity?month=2026-12','/finance','/radar/renewals','/leads']){ await A.goto(base+p); if(await theme(A)!=='not_claude') { ok(false,`${p} pas en not_claude`); } }
+for(const p of ['/dashboard','/activity?month=2026-12','/finance','/radar/sources','/leads']){ await A.goto(base+p); if(await theme(A)!=='not_claude') { ok(false,`${p} pas en not_claude`); } }
 ok(true,'toute l\'application suit le thème');
 const html=await (await A.request.get(base+'/dashboard')).text();
 ok(/<html[^>]*data-theme="not_claude"/.test(html),'thème posé par le serveur dans le HTML (pas de flash au chargement)');

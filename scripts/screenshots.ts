@@ -101,7 +101,7 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
       throw new Error("Aucun dossier terminé (lancer « Préparer le dossier » d'abord)");
     },
   },
-  // WO-009: radar list, renewals, account radar tab
+  // WO-009: radar list, account radar tab
   { name: "radar", as: "admin", path: "/radar" },
   // WO-011: a question asked to the radar, and the heat weights
   {
@@ -109,14 +109,13 @@ const PAGES: { name: string; as: keyof typeof ACCOUNTS | "anonymous"; path: stri
     as: "admin",
     path: async (page) => {
       await page.goto(`${BASE_URL}/radar`);
-      await page.fill('input[name="q"]', "Quels contrats publics SAP finissent dans les 12 mois ?");
+      await page.fill('input[name="q"]', "Quels comptes en migration S/4HANA sont chauds ?");
       await page.locator('form:has(input[name="q"]) button[type="submit"]').first().click();
       await page.waitForURL(/f=/);
       return new URL(page.url()).pathname + new URL(page.url()).search;
     },
   },
   { name: "radar-weights", as: "admin", path: "/radar/weights" },
-  { name: "radar-renewals", as: "admin", path: "/radar/renewals" },
   {
     name: "account-radar",
     as: "admin",

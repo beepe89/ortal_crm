@@ -76,13 +76,13 @@ export function fakeAskDefault(input: string): RadarQuery {
 /** Suggestions under the question box; the same ten questions are tests (tests/fixtures/radar/ask/questions.json). */
 export const EXAMPLE_QUESTIONS = [
   "Quelles entreprises sur ECC dans l'agroalimentaire recrutent des profils SAP en Bretagne ?",
-  "Quels marchés publics de support SAP se terminent en 2027 ?",
+  "Quelles grandes entreprises de la distribution recrutent des profils SAP ?",
   "Quels sont les comptes chauds en Île-de-France ?",
   "Quels prospects préparent une migration vers S/4HANA ?",
   "Quels clients utilisent SuccessFactors ?",
   "Quelles entreprises ont un appel d'offres SAP en cours ?",
   "Grandes entreprises de l'énergie sur le radar",
   "Où en sont les comptes que je suis ?",
-  "Quels contrats publics SAP finissent dans les 12 mois ?",
+  "Quels comptes en migration S/4HANA sont chauds ?",
   "Qui recrute des consultants SAP MM ce mois-ci ?",
 ];
