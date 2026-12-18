@@ -10,7 +10,12 @@ Work orders (WO) turn the spec (`docs/specs/next-features.md`) into units of wor
 | [WO-004](WO-004-market-watch-signals.md) | F5 — Market watch and AI signals | WO-002, WO-003 | Done (PR #14, landed via #17) |
 | [WO-005](WO-005-rates-margin-fixed-price.md) | F3 — Dual rates, margin, fixed-price missions | WO-003 | Done (PR #15, landed via #17) |
 | [WO-006](WO-006-dashboard-opportunity-ui.md) | Dashboard and opportunity page from the reference | WO-002 to WO-005 | Done (PR #16, landed via #17) |
-| [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | In review |
+| [WO-007](WO-007-end-client-identification.md) | End client behind intermediary offers (F5 follow-up) | WO-004 | Done (PR #26) |
+| [WO-008](WO-008-radar-sources-evidence.md) | F6 — Radar: sources (BOAMP, TED, DECP, BODACC, press, uploads), evidence, facts | — | To do |
+| [WO-009](WO-009-radar-accounts-heat.md) | F6 — Radar: SAP picture per account, heat, radar and renewals views, watch alerts | WO-008 | To do |
+| [WO-010](WO-010-lead-agent.md) | F6 — Lead agent and lead files | WO-009 | To do |
+| [WO-011](WO-011-ask-the-radar-learning.md) | F6 — Ask the radar, weight learning, GDELT | WO-010 | To do |
+| [WO-012](WO-012-themes.md) | Two themes, `claude` and `not_claude`, chosen per user | — | To do |
 
 ## Running several WOs in one unattended session
 

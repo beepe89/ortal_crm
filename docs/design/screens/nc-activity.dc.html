@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon activité, thème not_claude</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=JetBrains+Mono:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDEDEA}
+a{color:#0A0A0A}
+.m{font-family:'JetBrains Mono',monospace}
+.g{border-collapse:separate;border-spacing:0;table-layout:fixed}
+.g th,.g td{padding:4px 1px;text-align:center;border-bottom:1.5px solid #0A0A0A}
+.g tbody tr:last-child td,.g tbody tr:last-child th{border-bottom:none}
+.cell:hover{outline:2px solid #2B4BFF;outline-offset:1px}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0A0A0A}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #EDEDEA; font-family: Archivo, system-ui, sans-serif; color: #0A0A0A">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="NcSidebar" active="activity" role="consultant" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 22px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #0A0A0A">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span class="m" style="font-size: 12px; letter-spacing: 0.08em">MON ACTIVITÉ</span>
+<span class="m" style="font-size: 11px; font-weight: 800; padding: 2px 8px; border: 2px solid #0A0A0A; background: {{statusBg}}; color: {{statusInk}}">{{statusLabel}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 14px">
+<button aria-label="Mois précédent" style="width: 40px; height: 40px; border: 2px solid #0A0A0A; background: #FFFFFF; font: inherit; font-weight: 900; font-size: 18px; cursor: pointer">‹</button>
+<h1 style="margin: 0; font-size: 56px; line-height: 0.95; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase">Décembre 26</h1>
+<button aria-label="Mois suivant" style="width: 40px; height: 40px; border: 2px solid #0A0A0A; background: #FFFFFF; font: inherit; font-weight: 900; font-size: 18px; cursor: pointer">›</button>
+</div>
+</div>
+<sc-if value="{{editable}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<button class="btn" onClick="{{prefill}}" style="height: 46px; padding: 0 16px; background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 4px 4px 0 #0A0A0A; font: inherit; font-weight: 900; font-stretch: 112%; font-size: 13px; text-transform: uppercase; cursor: pointer; transition: transform .08s, box-shadow .08s">✦ Remplir mes jours ouvrés</button>
+<button class="btn" onClick="{{submit}}" disabled="{{blocked}}" style="height: 46px; padding: 0 20px; background: {{submitBg}}; border: 2px solid #0A0A0A; box-shadow: 4px 4px 0 #0A0A0A; font: inherit; font-weight: 900; font-stretch: 125%; font-size: 13px; text-transform: uppercase; color: #0A0A0A; cursor: pointer; transition: transform .08s, box-shadow .08s">Soumettre →</button>
+</div>
+</sc-if>
+</header>
+
+<sc-if value="{{submitted}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; background: #2B4BFF; color: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A">
+<span style="font-weight: 700">SOUMIS LE 18.12. Ortal valide ton rapport ; il n'est plus modifiable sauf renvoi.</span>
+<button onClick="{{reset}}" class="m" style="border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 6px 10px; cursor: pointer">RÉINITIALISER LA DÉMO</button>
+</div>
+</sc-if>
+
+<section aria-label="Résumé du mois" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 5px 5px 0 #0A0A0A; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span class="m" style="font-size: 11px">JOURS OUVRÉS</span><span class="m" style="font-size: 36px; font-weight: 800; line-height: 1">22</span></div>
+<div style="background: #0A0A0A; color: #D7FF1F; border: 2px solid #0A0A0A; box-shadow: 5px 5px 0 #D7FF1F; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span class="m" style="font-size: 11px; color: #BDBDBD">FACTURABLES</span><span class="m" style="font-size: 36px; font-weight: 800; line-height: 1">{{billable}}</span></div>
+<div style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 5px 5px 0 #0A0A0A; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span class="m" style="font-size: 11px">INTERNE + ABSENCES</span><span class="m" style="font-size: 36px; font-weight: 800; line-height: 1">{{other}}</span></div>
+<div style="background: {{emptyBg}}; border: 2px solid #0A0A0A; box-shadow: 5px 5px 0 #0A0A0A; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px"><span class="m" style="font-size: 11px">SANS SAISIE</span><span class="m" style="font-size: 36px; font-weight: 800; line-height: 1">{{emptyCount}}</span></div>
+</section>
+
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 2px solid #0A0A0A">
+<h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Saisie par jour</h2>
+<span class="m" style="font-size: 11px">CLIC : VIDE → 1 → ½ → VIDE · <span style="background: repeating-linear-gradient(135deg, #0A0A0A 0 1px, #FFFFFF 1px 5px); padding: 0 8px; border: 1.5px solid #0A0A0A">&#160;</span> WEEK-END · <span style="background: #FFB020; padding: 0 6px; border: 1.5px solid #0A0A0A">F</span> FÉRIÉ</span>
+</div>
+<div style="overflow-x: auto; padding: 8px 12px 12px">
+<table class="g" style="width: 100%; min-width: 980px">
+<thead>
+<tr>
+<th scope="col" class="m" style="width: 19%; text-align: left; font-size: 11px; font-weight: 600">LIGNE</th>
+<sc-for list="{{days}}" as="d" hint-placeholder-count="31">
+<th scope="col" title="{{d.title}}" style="width: 2.35%; background: {{d.bg}}">
+<div class="m" style="display: flex; flex-direction: column; align-items: center; line-height: 1.15"><span style="font-size: 9px">{{d.letter}}</span><span style="font-size: 12px; font-weight: 800; color: {{d.ink}}">{{d.n}}</span></div>
+</th>
+</sc-for>
+<th scope="col" class="m" style="width: 8%; font-size: 11px; font-weight: 600">TOTAL</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+<tr>
+<th scope="row" style="text-align: left; padding: 8px 8px 8px 0">
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 14px; height: 30px; background: {{r.swatch}}; border: 2px solid #0A0A0A"></span>
+<div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span><span class="m" style="font-size: 10px; color: #4A4A4A; white-space: nowrap">{{r.sub}}</span></div>
+</div>
+</th>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="31">
+<td style="background: {{c.colBg}}">
+<sc-if value="{{c.isOpen}}" hint-placeholder-val="{{true}}">
+<button class="cell m" onClick="{{c.click}}" aria-label="{{c.aria}}" style="width: 100%; max-width: 30px; height: 32px; border: 2px solid {{c.border}}; background: {{c.bg}}; color: {{c.ink}}; font-size: 13px; font-weight: 800; cursor: pointer; padding: 0">{{c.label}}</button>
+</sc-if>
+<sc-if value="{{c.isShown}}" hint-placeholder-val="{{false}}">
+<span class="m" style="display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 30px; height: 32px; box-sizing: border-box; border: 2px solid #0A0A0A; background: {{c.bg}}; color: {{c.ink}}; font-weight: 800">{{c.label}}</span>
+</sc-if>
+</td>
+</sc-for>
+<td class="m" style="font-size: 18px; font-weight: 800">{{r.total}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A">
+<div style="padding: 14px 18px; border-bottom: 2px solid #0A0A0A"><h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Contrôles</h2></div>
+<sc-for list="{{checks}}" as="k" hint-placeholder-count="2">
+<div style="display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-bottom: 1.5px solid #0A0A0A">
+<span class="m" style="font-size: 11px; font-weight: 800; padding: 3px 8px; border: 2px solid #0A0A0A; background: {{k.bg}}; color: {{k.ink}}; white-space: nowrap">{{k.tag}}</span>
+<span style="font-size: 14px; font-weight: 500">{{k.text}}</span>
+</div>
+</sc-for>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { vals: this.initial(), submitted: false };
+  }
+  initial() {
+    const n = {};
+    [1, 2, 3, 4, 7, 8, 9, 10, 14, 15, 16, 17, 18].forEach((d) => { n[d] = 1; });
+    n[11] = 0.5;
+    return { nordal: n, internal: { 11: 0.5 }, absence: { 24: 1 } };
+  }
+  info(d) {
+    const dow = new Date(2026, 11, d).getDay();
+    return { weekend: dow === 0 || dow === 6, holiday: d === 25, letter: ['D', 'L', 'M', 'M', 'J', 'V', 'S'][dow] };
+  }
+  fmt(x) { return String(x).replace('.', ','); }
+  renderVals() {
+    const { vals, submitted } = this.state;
+    const keys = ['nordal', 'internal', 'absence'];
+    const meta = {
+      nordal: { name: 'Nordal · S/4 FI-CO', sub: 'FACTURABLE · 100 %', swatch: '#0A0A0A', full: '#0A0A0A', fullInk: '#D7FF1F', half: '#D7FF1F', halfInk: '#0A0A0A' },
+      internal: { name: 'Interne', sub: 'FORMATION, AVANT-VENTE', swatch: '#2B4BFF', full: '#2B4BFF', fullInk: '#FFFFFF', half: '#C9D3FF', halfInk: '#0A0A0A' },
+      absence: { name: 'Absence', sub: 'CONGÉS, INDISPO', swatch: '#5A5A5A', full: '#5A5A5A', fullInk: '#FFFFFF', half: '#DADADA', halfInk: '#0A0A0A' }
+    };
+    const dayNums = Array.from({ length: 31 }, (_, i) => i + 1);
+    const tot = (d) => keys.reduce((s, k) => s + (vals[k][d] || 0), 0);
+    const working = dayNums.filter((d) => { const i = this.info(d); return !i.weekend && !i.holiday; });
+    const empty = working.filter((d) => tot(d) === 0);
+    const over = dayNums.filter((d) => tot(d) > 1);
+    const colBg = (d) => { const i = this.info(d); return i.holiday ? '#FFB020' : i.weekend ? 'repeating-linear-gradient(135deg, #D0D0D0 0 1px, #FFFFFF 1px 6px)' : 'transparent'; };
+    const cycle = (k, d) => () => {
+      const v = vals[k][d] || 0;
+      const next = v === 0 ? 1 : v === 1 ? 0.5 : 0;
+      const row = { ...vals[k] };
+      if (next === 0) delete row[d]; else row[d] = next;
+      this.setState({ vals: { ...vals, [k]: row } });
+    };
+    const rows = keys.map((k) => {
+      const m = meta[k];
+      const cells = dayNums.map((d) => {
+        const i = this.info(d);
+        const v = vals[k][d] || 0;
+        const open = !i.weekend && !i.holiday && !submitted;
+        const bad = v > 0 && over.includes(d);
+        return {
+          colBg: colBg(d), isOpen: open, isShown: !open && v > 0,
+          label: v === 1 ? '1' : v === 0.5 ? '½' : '',
+          bg: v === 1 ? m.full : v === 0.5 ? m.half : '#FFFFFF',
+          ink: v === 1 ? m.fullInk : m.halfInk,
+          border: bad ? '#FF3D2E' : v > 0 ? '#0A0A0A' : '#BDBDBD',
+          aria: m.name + ', ' + d + ' décembre : ' + (v ? this.fmt(v) + ' jour' : 'vide'),
+          click: cycle(k, d)
+        };
+      });
+      const total = Object.values(vals[k]).reduce((s, x) => s + x, 0);
+      return { name: m.name, sub: m.sub, swatch: m.swatch, cells, total: this.fmt(total) };
+    });
+    const days = dayNums.map((d) => {
+      const i = this.info(d);
+      return { n: d, letter: i.letter, bg: i.holiday ? '#FFB020' : i.weekend ? '#D6D6D2' : 'transparent', ink: '#0A0A0A', title: i.holiday ? 'Noël, jour férié' : '' };
+    });
+    const sum = (k) => Object.values(vals[k]).reduce((s, x) => s + x, 0);
+    const checks = [];
+    over.forEach((d) => checks.push({ tag: 'BLOQUANT', bg: '#FF3D2E', ink: '#0A0A0A', text: 'Plus d\u2019une journée déclarée le ' + d + ' décembre. Corrige ce jour pour soumettre.' }));
+    if (empty.length) checks.push({ tag: 'À VÉRIFIER', bg: '#FFB020', ink: '#0A0A0A', text: empty.length + ' jour' + (empty.length > 1 ? 's' : '') + ' ouvré' + (empty.length > 1 ? 's' : '') + ' sans saisie : ' + empty.join(', ') + ' décembre.' });
+    if (!checks.length) checks.push({ tag: 'OK', bg: '#D7FF1F', ink: '#0A0A0A', text: 'Chaque jour ouvré est renseigné et aucun ne dépasse 1.' });
+    const blocked = over.length > 0;
+    return {
+      days, rows, checks,
+      billable: this.fmt(sum('nordal')),
+      other: this.fmt(sum('internal') + sum('absence')),
+      emptyCount: String(empty.length),
+      emptyBg: empty.length ? '#FFB020' : '#D7FF1F',
+      editable: !submitted, submitted, blocked,
+      submitBg: blocked ? '#BDBDBD' : '#D7FF1F',
+      statusLabel: submitted ? 'SOUMIS' : 'BROUILLON',
+      statusBg: submitted ? '#2B4BFF' : '#FFFFFF',
+      statusInk: submitted ? '#FFFFFF' : '#0A0A0A',
+      prefill: () => {
+        const n = { ...vals.nordal };
+        working.forEach((d) => { if (tot(d) === 0) n[d] = 1; });
+        this.setState({ vals: { ...vals, nordal: n } });
+      },
+      submit: () => { if (!blocked) this.setState({ submitted: true }); },
+      reset: () => this.setState({ vals: this.initial(), submitted: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

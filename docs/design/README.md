@@ -2,6 +2,8 @@
 
 This folder is the reference for how the app looks and behaves. Any work order that touches a page follows it. The design itself lives in a Claude Design canvas owned by Gilles ([Ortal CRM — UX](https://claude.ai/artifact/5J2SX1MTxzVTz4hK78y9hZ)); this folder is its exported copy, refreshed when the canvas changes.
 
+The app has two themes, `claude` (default) and `not_claude`; see [themes.md](themes.md). The tables below describe the `claude` references; each screen has a `not_claude` twin in `screens/nc-<screen>.*`.
+
 ## What is here
 
 | Path | What it is | How to use it |

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord, thème not_claude</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=JetBrains+Mono:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDEDEA}
+a{color:#0A0A0A}
+.m{font-family:'JetBrains Mono',monospace}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0A0A0A}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #EDEDEA; font-family: Archivo, system-ui, sans-serif; color: #0A0A0A">
+<div style="flex: 0 0 248px; display: flex"><dc-import name="NcSidebar" active="dashboard" role="admin" hint-size="248px,960px"></dc-import></div>
+<main style="flex: 999 1 560px; min-width: 0; padding: 28px 36px 48px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #0A0A0A">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="m" style="font-size: 12px; letter-spacing: 0.08em">VEN. 18.12.2026 — J−8 AVANT CLÔTURE · <span style="background: #0A0A0A; color: #D7FF1F; padding: 1px 6px">DÉMO</span></span>
+<h1 style="margin: 0; font-size: 56px; line-height: 0.95; font-weight: 900; font-stretch: 125%; letter-spacing: -0.04em; text-transform: uppercase">Tableau de bord</h1>
+</div>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+<label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; width: 280px; max-width: 100%; box-sizing: border-box; background: #FFFFFF; border: 2px solid #0A0A0A">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="square"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input aria-label="Rechercher" placeholder="CHERCHER…" class="m" style="border: none; outline: none; flex: 1; min-width: 0; font-size: 13px; background: transparent; color: #0A0A0A">
+</label>
+<a class="btn" href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; background: #D7FF1F; border: 2px solid #0A0A0A; box-shadow: 4px 4px 0 #0A0A0A; color: #0A0A0A; font-weight: 900; font-stretch: 125%; font-size: 13px; text-transform: uppercase; text-decoration: none; transition: transform .08s, box-shadow .08s">+ Opportunité</a>
+</div>
+</header>
+
+<section aria-label="Indicateurs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px">
+<div style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span class="m" style="font-size: 11px; letter-spacing: 0.1em">CRA DÉCEMBRE SOUMIS</span>
+<span class="m" style="font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.04em">03<span style="color: #8A8A8A">/11</span></span>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px">
+<sc-for list="{{cra}}" as="c" hint-placeholder-count="11"><span style="height: 12px; background: {{c}}; border: 1.5px solid #0A0A0A"></span></sc-for>
+</div>
+<span class="m" style="font-size: 11px">RELANCE AUTO → 23.12 (M−5)</span>
+</div>
+<div style="background: #D7FF1F; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span class="m" style="font-size: 11px; letter-spacing: 0.1em">À VALIDER</span>
+<span class="m" style="font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.04em">02</span>
+<a href="#" style="font-weight: 900; font-stretch: 125%; font-size: 13px; text-transform: uppercase">Vue mensuelle →</a>
+</div>
+<div style="background: #0A0A0A; color: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #D7FF1F; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span class="m" style="font-size: 11px; letter-spacing: 0.1em; color: #BDBDBD">MARGE PRÉVUE · DÉC.</span>
+<span class="m" style="font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #D7FF1F">41 200€</span>
+<span class="m" style="font-size: 11px; color: #BDBDBD">31,0 % DU CA · PRÉVISION</span>
+</div>
+<div style="background: #2B4BFF; color: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<span class="m" style="font-size: 11px; letter-spacing: 0.1em">✦ SIGNAUX IA NOUVEAUX</span>
+<span class="m" style="font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -0.04em">06</span>
+<span class="m" style="font-size: 11px">DONT 2 AU-DESSUS DE 80</span>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 22px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 2px solid #0A0A0A"><h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">À traiter</h2><span class="m" style="font-size: 12px">04 ITEMS</span></div>
+<sc-for list="{{todos}}" as="t" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1.5px solid #0A0A0A">
+<span class="m" style="font-size: 26px; font-weight: 800; width: 40px; color: #0A0A0A">{{t.n}}</span>
+<span aria-hidden="true" style="width: 10px; align-self: stretch; background: {{t.tag}}; border: 1.5px solid #0A0A0A"></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 700">{{t.title}}</span><span class="m" style="font-size: 11px; color: #4A4A4A">{{t.sub}}</span></div>
+<a class="btn" href="#" style="flex: 0 0 auto; padding: 8px 12px; background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 3px 3px 0 #0A0A0A; font-weight: 800; font-size: 12px; text-transform: uppercase; text-decoration: none; transition: transform .08s, box-shadow .08s">{{t.cta}}</a>
+</div>
+</sc-for>
+</section>
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Pipeline</h2><span class="m" style="font-size: 12px">1,24 M€ · PONDÉRÉ 412 K€</span></div>
+<div aria-label="Pipeline : lead 480 k€, qualifiée 390 k€, proposition 290 k€, négociation 80 k€" role="img" style="display: flex; height: 54px; border: 2px solid #0A0A0A">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="4"><div style="flex: {{s.flex}}; background: {{s.bg}}; color: {{s.ink}}; border-right: 2px solid #0A0A0A; display: flex; align-items: center; padding: 0 10px"><span class="m" style="font-size: 18px; font-weight: 800">{{s.count}}</span></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px">
+<sc-for list="{{stages}}" as="s" hint-placeholder-count="4"><span class="m" style="font-size: 11px; display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; background: {{s.bg}}; border: 1.5px solid #0A0A0A"></span>{{s.label}} · {{s.amount}}</span></sc-for>
+</div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 22px">
+<section style="background: #0A0A0A; color: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #2B4BFF">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 2px solid #2A2A2A"><h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">✦ Signaux IA</h2><a href="#" class="m" style="font-size: 12px; color: #D7FF1F">TOUT VOIR →</a></div>
+<sc-for list="{{signals}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1.5px solid #2A2A2A">
+<span class="m" style="width: 56px; height: 56px; flex: 0 0 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; background: {{g.scoreBg}}; color: #0A0A0A; border: 2px solid #FFFFFF">{{g.score}}</span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800; text-transform: uppercase; font-stretch: 112%">{{g.company}}</span><span class="m" style="font-size: 11px; color: #BDBDBD">{{g.summary}}</span></div>
+<span class="m" style="font-size: 10px; font-weight: 800; padding: 3px 6px; border: 1.5px solid #FFFFFF">{{g.kind}}</span>
+</div>
+</sc-for>
+</section>
+<section style="background: #FFFFFF; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.02em">Dispos à venir</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 6px; align-items: stretch">
+<span class="m" style="font-size: 11px">CONSULTANT</span><span class="m" style="font-size: 11px; text-align: center">JANV.</span><span class="m" style="font-size: 11px; text-align: center">FÉVR.</span>
+<sc-for list="{{avail}}" as="a" hint-placeholder-count="4">
+<span style="font-weight: 700; font-size: 14px; align-self: center">{{a.name}}</span>
+<span class="m" style="text-align: center; padding: 6px 0; font-weight: 800; font-size: 13px; background: {{a.janBg}}; border: 1.5px solid #0A0A0A">{{a.jan}}</span>
+<span class="m" style="text-align: center; padding: 6px 0; font-weight: 800; font-size: 13px; background: {{a.febBg}}; border: 1.5px solid #0A0A0A">{{a.feb}}</span>
+</sc-for>
+</div>
+<span class="m" style="font-size: 11px; color: #4A4A4A">CAPACITÉ LIBRE · 100 % = INTERCONTRAT</span>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bg = (p) => (p === 0 ? '#FFFFFF' : p >= 100 ? '#FFB020' : '#D7FF1F');
+    const mk = (name, jan, feb) => ({ name, jan: jan + '%', feb: feb + '%', janBg: bg(jan), febBg: bg(feb) });
+    return {
+      cra: Array.from({ length: 11 }, (_, i) => (i < 3 ? '#0A0A0A' : '#FFFFFF')),
+      todos: [
+        { n: '01', tag: '#2B4BFF', title: '8 consultants sans CRA de décembre', sub: 'RELANCE AUTO LE 23.12 À 07:00', cta: 'Relancer' },
+        { n: '02', tag: '#FFB020', title: 'Attestation URSSAF de Bob Leroy expire le 4 janv.', sub: 'VIGILANCE · RENOUVELLEMENT TOUS LES 6 MOIS', cta: 'Demander' },
+        { n: '03', tag: '#D7FF1F', title: 'Alice Martin libre le 1er février', sub: '2 SIGNAUX IA CORRESPONDENT À SON PROFIL', cta: 'Signaux' },
+        { n: '04', tag: '#FF3D2E', title: 'TJM consultant manquant · Chloé Dubois', sub: 'MARGE DE LA MISSION VERNAY INCALCULABLE', cta: 'Compléter' }
+      ],
+      stages: [
+        { label: 'LEAD', count: '7', amount: '480K€', flex: '480', bg: '#FFFFFF', ink: '#0A0A0A' },
+        { label: 'QUALIFIÉE', count: '4', amount: '390K€', flex: '390', bg: '#D7FF1F', ink: '#0A0A0A' },
+        { label: 'PROPOSITION', count: '3', amount: '290K€', flex: '290', bg: '#2B4BFF', ink: '#FFFFFF' },
+        { label: 'NÉGOCIATION', count: '1', amount: '80K€', flex: '80', bg: '#0A0A0A', ink: '#FFFFFF' }
+      ],
+      signals: [
+        { company: 'Groupe Vernay', summary: '3 OFFRES / 30 J · MIGRATION S/4 FI-CO, SD', score: '86', scoreBg: '#D7FF1F', kind: 'CLIENT FINAL' },
+        { company: 'Laboratoires Pelletan', summary: 'CDI CHEF DE PROJET SAP · ROLLOUT', score: '81', scoreBg: '#D7FF1F', kind: 'CLIENT FINAL' },
+        { company: 'Kéranis Conseil', summary: 'FREELANCE SAP CCM · 6 MOIS', score: '74', scoreBg: '#FFFFFF', kind: 'INTERMÉDIAIRE' }
+      ],
+      avail: [mk('Alice Martin', 0, 100), mk('Bob Leroy', 50, 50), mk('Chloé Dubois', 0, 0), mk('Hugo Perrin', 100, 100)]
+    };
+  }
+}
+</script>
+</body>
+</html>
