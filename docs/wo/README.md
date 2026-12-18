@@ -15,6 +15,7 @@ Work orders (WO) turn the spec (`docs/specs/next-features.md`) into units of wor
 | [WO-009](WO-009-radar-accounts-heat.md) | F6 — Radar: SAP picture per account, heat, radar and renewals views, watch alerts | WO-008 | To do |
 | [WO-010](WO-010-lead-agent.md) | F6 — Lead agent and lead files | WO-009 | To do |
 | [WO-011](WO-011-ask-the-radar-learning.md) | F6 — Ask the radar, weight learning, GDELT | WO-010 | To do |
+| [WO-012](WO-012-themes.md) | Two themes, `claude` and `not_claude`, chosen per user | — | To do |
 
 ## Running several WOs in one unattended session
 
