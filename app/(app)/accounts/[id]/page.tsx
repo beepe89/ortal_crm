@@ -56,9 +56,9 @@ export default async function AccountPage({
         <h1 style={{ margin: 0 }}>{account.name}</h1>
         <span className={`badge ACC_${account.status}`}>{ACCOUNT_STATUS_LABELS[account.status]}</span>
       </div>
-      {error && <div className="error-box" role="alert">{error}</div>}
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
 
-      <div className="panel">
+      <div className="card">
         <div className="form-grid">
           <div><span className="muted small">Secteur</span><br />{account.sector ?? "—"}</div>
           <div><span className="muted small">Ville</span><br />{account.city ?? "—"}</div>
@@ -79,9 +79,9 @@ export default async function AccountPage({
         )}
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Contacts</h2>
-        <table>
+        <table className="table">
           <thead><tr><th>Nom</th><th>Fonction</th><th>Coordonnées</th><th>Rôles tenus</th></tr></thead>
           <tbody>
             {account.contacts.map((c) => {
@@ -119,7 +119,7 @@ export default async function AccountPage({
         )}
       </div>
 
-      <div className="panel">
+      <div className="card">
         <div className="row space-between">
           <h2 style={{ margin: 0 }}>Opportunités</h2>
           {["ADMIN", "COMMERCIAL", "MANAGER"].includes(user.role) && (
@@ -142,9 +142,9 @@ export default async function AccountPage({
         </table>
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Missions</h2>
-        <table>
+        <table className="table">
           <thead><tr><th>Mission</th><th>Statut</th><th>Période</th></tr></thead>
           <tbody>
             {account.missions.map((m) => (

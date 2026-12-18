@@ -47,8 +47,8 @@ export default async function EditMissionPage({
     <>
       <p className="small" style={{ margin: 0 }}><Link href={`/missions/${mission.id}`}>← {mission.title}</Link></p>
       <h1>Modifier la mission</h1>
-      {error && <div className="error-box" role="alert">{error}</div>}
-      <div className="panel">
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
+      <div className="card">
         <form action={updateMissionAction}>
           <input type="hidden" name="missionId" value={mission.id} />
           <MissionFields

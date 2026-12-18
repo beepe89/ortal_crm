@@ -1,0 +1,30 @@
+# End-to-end scripts (Playwright)
+
+Scenario scripts run against a throw-away Docker stack on seed data. They are not part of `npm test`
+(no browser, no database there); each prints `OK`/`FAIL` per check and a final `n/m OK`.
+
+| Script | Covers |
+| --- | --- |
+| `activity2.mjs` | F1 activity report (grid, rules, submission, validation, reopen, rights) |
+| `fiches.mjs` | Profile and mission editing, history, rights |
+| `admin2.mjs` | Admin console (accounts, roles, resets) and form validation |
+| `edit2.mjs` | Opportunity editing, history, stage changes (run with Bob as MANAGER, see below) |
+| `crm2.mjs` | Accounts, contacts, opportunities, missions, incentives |
+| `wo2.mjs` | WO-002: profile page, supplier record, compliance, CV import |
+| `wo3.mjs` | WO-003: reminder jobs at fixed dates, notifications, checks C1–C6, `/admin/jobs` |
+| `wo4.mjs` | WO-004: market watch pipeline, signals inbox, conversion, digest, retention |
+| `wo5.mjs` | WO-005: rates confidentiality (consultant payloads), ACTIVE rules, fixed price, `/finance` totals |
+| `wo6.mjs` | WO-006: dashboard KPIs and "À traiter" against SQL, "Relancer maintenant", opportunity page |
+
+Run one from the repository root (needs Docker and `npx playwright install chromium` once):
+
+```bash
+export SESSION_SECRET=testsecret-0123456789abcdef POSTGRES_PASSWORD=testpw APP_PORT=3999 COMPANY_LOOKUP=fake APP_BASE_URL=http://localhost:3999
+docker compose -p ortaltest --profile seed build
+docker compose -p ortaltest down -v && FEATURE_INCENTIVES=true docker compose -p ortaltest up -d && sleep 10
+docker compose -p ortaltest --profile seed run --rm seed
+# edit2 only: docker compose -p ortaltest exec -T db psql -U ortal -d ortal_crm -c "update \"User\" set role='MANAGER' where email='bob@ortal.fr';"
+node tests/e2e/wo5.mjs
+```
+
+Each script changes data: reset the stack (`down -v`, `up`, seed) before running another one.

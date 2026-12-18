@@ -71,9 +71,9 @@ export default async function AdminUserPage({
         {user.active ? <span className="badge ACTIVE_USER">Actif</span> : <span className="badge INACTIVE">Désactivé</span>}
         <span className="badge">{ROLE_LABELS[user.role]}</span>
       </div>
-      {error && <div className="error-box" role="alert">{error}</div>}
+      {error && <div className="banner banner--danger" role="alert">{error}</div>}
 
-      <div className="panel">
+      <div className="card">
         <h2>Identité et droits</h2>
         <EditUserForm
           user={{ id: user.id, name: user.name, email: user.email, role: user.role }}
@@ -85,7 +85,7 @@ export default async function AdminUserPage({
         </p>
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Profil consultant</h2>
         {user.consultant ? (
           <p>
@@ -121,7 +121,7 @@ export default async function AdminUserPage({
         )}
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Mot de passe</h2>
         <ResetPasswordForm
           userId={user.id}
@@ -131,7 +131,7 @@ export default async function AdminUserPage({
         />
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>{user.active ? "Désactiver le compte" : "Réactiver le compte"}</h2>
         {user.active ? (
           cannotDeactivate ? (
@@ -156,12 +156,12 @@ export default async function AdminUserPage({
         )}
       </div>
 
-      <div className="panel">
+      <div className="card">
         <h2>Historique</h2>
         {log.length === 0 ? (
           <p className="muted small">Aucune action enregistrée sur ce compte.</p>
         ) : (
-          <table>
+          <table className="table">
             <thead><tr><th>Date</th><th>Action</th><th>Détail</th><th>Par</th></tr></thead>
             <tbody>
               {log.map((l) => (

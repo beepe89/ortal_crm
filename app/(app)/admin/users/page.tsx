@@ -41,7 +41,7 @@ export default async function AdminUsersPage({
 
   return (
     <>
-      <div className="row space-between mb">
+      <div className="page-head">
         <h1 style={{ margin: 0 }}>Comptes utilisateurs</h1>
         <div className="row">
           <Link className="btn secondary" href="/admin/jobs">Tâches planifiées</Link>
@@ -54,7 +54,7 @@ export default async function AdminUsersPage({
         historique (comptes rendus d&apos;activité, staffings, opportunités).
       </p>
 
-      <div className="panel">
+      <div className="card">
         <form className="filters" method="get">
           <div>
             <label htmlFor="q">Recherche</label>
@@ -79,8 +79,8 @@ export default async function AdminUsersPage({
         </form>
       </div>
 
-      <div className="panel">
-        <table>
+      <div className="card">
+        <table className="table">
           <thead>
             <tr><th>Nom</th><th>Rôle</th><th>Profil consultant</th><th>Statut</th><th>Dernière connexion</th></tr>
           </thead>

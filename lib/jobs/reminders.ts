@@ -3,7 +3,7 @@
 import type { ActivityStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { appUrl, notify } from "@/lib/notify";
-import { formatMonth, monthLabel, shiftMonth, workingDaysOfMonth } from "@/lib/calendar";
+import { formatMonth, monthLabel, monthOf, shiftMonth, workingDaysOfMonth } from "@/lib/calendar";
 import { prefill } from "@/lib/activity";
 import { docState } from "@/lib/compliance";
 import { dueOn, needsReminder, parseOffsets, scheduleOf, type ReminderKind } from "@/lib/jobs/schedule";
@@ -148,4 +148,36 @@ export async function notifyRejection(report: { id: string; month: Date; consult
       text: [`Bonjour ${c.user.name.split(" ")[0]},`, "", `Ortal te renvoie ton compte rendu de ${monthLabel(report.month)} :`, `« ${report.rejectionReason ?? ""} »`, "", "Corrige-le puis soumets-le à nouveau :", appUrl(`/activity/${formatMonth(report.month)}`), "", "Ortal CRM"].join("\n"),
     },
   });
+}
+
+/**
+ * "Relancer maintenant" (dashboard, WO-006): reminds now every consultant who still owes the report of the
+ * current month, except those already reminded today (any reminder, automatic or manual).
+ */
+export async function remindNow(now: Date, actorId: string) {
+  const { parisDay } = await import("@/lib/jobs/schedule");
+  const day = parisDay(now);
+  const month = monthOf(day);
+  const kind = { code: "manual", offset: -2, escalation: false };
+  const all = await candidates(month);
+  const due = all.filter((c) => needsReminder(c, month, kind));
+  const since = new Date(day.getTime() - 2 * 3_600_000); // Paris midnight is 22:00 or 23:00 UTC the day before
+  const stats = { due: due.length, sent: 0, skipped: 0, failed: 0 };
+  for (const c of due) {
+    const today = day.toISOString().slice(0, 10);
+    const already = await prisma.notification.count({ where: { userId: c.userId, type: { startsWith: "activity.reminder" }, createdAt: { gte: since } } });
+    if (already > 0) {
+      stats.skipped += 1;
+      continue;
+    }
+    const r = await notify({
+      userId: c.userId, to: c.email, type: "activity.reminder.manual",
+      dedupKey: `activity.reminder.manual:${c.consultantId}:${formatMonth(month)}:${today}`,
+      payload: { month: formatMonth(month), by: actorId }, message: reminderText(kind, month, c),
+    });
+    if (r === "sent") stats.sent += 1;
+    else if (r === "duplicate") stats.skipped += 1;
+    else stats.failed += 1;
+  }
+  return stats;
 }

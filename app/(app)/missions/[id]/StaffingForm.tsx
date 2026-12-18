@@ -9,17 +9,20 @@ export function StaffingForm({
   consultants,
   showSellRate,
   showConsultantRate,
+  initialConsultantId,
 }: {
   missionId: string;
   consultants: { id: string; label: string; freelance: boolean; targetRate: number | null }[];
   showSellRate: boolean;
   showConsultantRate: boolean;
+  /** Pre-selected consultant ("Proposer" from an opportunity's pre-matching). */
+  initialConsultantId?: string;
 }) {
-  const [cid, setCid] = useState(consultants[0]?.id ?? "");
+  const [cid, setCid] = useState(consultants.some((c) => c.id === initialConsultantId) ? initialConsultantId! : consultants[0]?.id ?? "");
   const current = consultants.find((c) => c.id === cid);
   const [rate, setRate] = useState(current?.targetRate ? String(current.targetRate) : "");
   return (
-    <form action={addStaffingAction} className="mt">
+    <form action={addStaffingAction} className="mt" id="staffing">
       <input type="hidden" name="missionId" value={missionId} />
       <div className="form-grid">
         <div>
