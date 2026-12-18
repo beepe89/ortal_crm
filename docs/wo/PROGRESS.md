@@ -129,7 +129,7 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | #29 |
 | 3 | `feat/wo-010-lead-agent` | `feat/wo-009-radar-accounts` | #30 |
 | 4 | `feat/wo-011-ask-radar` | `feat/wo-010-lead-agent` | #31 |
-| 5 | `feat/wo-012-themes` | `feat/wo-011-ask-radar` | (this one) |
+| 5 | `feat/wo-012-themes` | `feat/wo-011-ask-radar` | #32 |
 
 ## Run-level decisions (run 2)
 
@@ -187,7 +187,7 @@ Tests: vitest 231; e2e `wo12` 11/11; activity2, fiches, admin2, wo6, wo9, wo10, 
 3. **#29** — WO-009 picture, heat, radar screens, watch alerts.
 4. **#30** — WO-010 lead agent and lead files.
 5. **#31** — WO-011 ask the radar, weight refit, GDELT.
-6. **WO-012** — two themes (this branch).
+6. **#32** — WO-012 two themes.
 
 **Before deploying**: migrations `7_…` to `9_20261218_user_theme` (all additive, no data change); new optional variables in `.env.example` (`RADAR_DEMO=false`, `LEAD_AGENT_*`, `EUR_PER_USD`, `APP_DEFAULT_THEME`, plus `LLM_PRICE_*` to see costs); new jobs `radar_collect` 05:30, `radar_watch` 07:15, `lead_auto` 06:30, `radar_refit` monthly. The first `radar_collect` back-fills DECP over six years (about 230 SAP contracts) and BOAMP/TED over a year: expect a long first run and a few hundred Haiku calls.
 
