@@ -5,6 +5,12 @@ import { Sparkline } from "@/components/Sparkline";
 import { PHASE_LABELS } from "@/lib/radar/labels";
 import { loadRadarList, type RadarFilters } from "@/lib/radar/view";
 import { openSignalCount } from "@/lib/market/view";
+import { SubmitButton } from "@/components/SubmitButton";
+import { decodeQuery, encodeQuery, queryChips, runRadarQuery } from "@/lib/radar/ask";
+import { loadRadarMetrics } from "@/lib/radar/metrics";
+import { SOURCE_LABELS } from "@/lib/radar/labels";
+import { EXAMPLE_QUESTIONS } from "@/lib/llm/prompts/radar-ask";
+import { askRadarAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +23,14 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
   const user = await requireRole("ADMIN", "COMMERCIAL");
   const sp = await searchParams;
   const f: RadarFilters = { region: sp.region || undefined, sector: sp.sector || undefined, size: sp.size || undefined, product: sp.product || undefined, phase: sp.phase || undefined, status: sp.status || undefined, watched: sp.watched === "1" };
-  const [{ list, total, options }, pending, signals] = await Promise.all([
+  const now = new Date();
+  const asked = decodeQuery(sp.f);
+  const [{ list, total, options }, pending, signals, metrics, answers] = await Promise.all([
     loadRadarList(f, user.id),
     prisma.evidence.count({ where: { resolution: "PENDING" } }),
     openSignalCount(),
+    loadRadarMetrics(now),
+    asked ? runRadarQuery(asked, user.id, now) : Promise.resolve(null),
   ]);
   const active = Object.values(f).some(Boolean);
 
@@ -40,6 +50,46 @@ export default async function RadarPage({ searchParams }: { searchParams: Promis
           {user.role === "ADMIN" && <Link className="btn btn--secondary" href="/radar/sources">Sources</Link>}
         </div>
       </header>
+
+      <section className="card radar-metrics" aria-label="Indicateurs du radar">
+        <div><div className="muted small">Comptes avec un fait SAP</div><strong className="num" style={{ fontSize: 22 }}>{metrics.accounts}</strong></div>
+        <div><div className="muted small">Nouveaux éléments cette semaine</div><strong className="num" style={{ fontSize: 22 }}>{metrics.newThisWeek.reduce((t, x) => t + x.count, 0)}</strong>{metrics.newThisWeek.length > 0 && <div className="muted small">{metrics.newThisWeek.map((x) => `${SOURCE_LABELS[x.source]} ${x.count}`).join(" · ")}</div>}</div>
+        <div><div className="muted small">Dossiers préparés / convertis</div><strong className="num" style={{ fontSize: 22 }}>{metrics.files} / {metrics.converted}</strong>{metrics.conversion.length > 0 && <div className="muted small">Conversion par première source : {metrics.conversion.map((c) => `${SOURCE_LABELS[c.source]} ${c.rate} % (${c.converted}/${c.total})`).join(" · ")}</div>}</div>
+        <div><div className="muted small">Coût IA ce mois</div><strong className="num" style={{ fontSize: 22 }}>{metrics.cost.pricesSet || metrics.cost.agent ? `${metrics.cost.total.toLocaleString("fr-FR")} €` : "—"}</strong><div className="muted small">{metrics.cost.pricesSet ? `agent ${metrics.cost.agent.toLocaleString("fr-FR")} €, lecture des sources ${metrics.cost.sources.toLocaleString("fr-FR")} €` : "prix non configurés (LLM_PRICE_*)"}</div></div>
+        {user.role === "ADMIN" && <Link href="/radar/weights" className="small" style={{ marginLeft: "auto", alignSelf: "flex-end" }}>Poids de la chaleur</Link>}
+      </section>
+
+      <section className="card" aria-label="Interroger le radar" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <form action={askRadarAction} style={{ display: "flex", gap: 8 }}>
+          <input name="q" defaultValue={sp.q ?? ""} placeholder="Interroger le radar, par ex. « quels contrats publics SAP finissent en 2027 ? »" aria-label="Question" style={{ flex: 1 }} maxLength={500} />
+          <SubmitButton pendingLabel="…">Interroger</SubmitButton>
+        </form>
+        {!asked && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }} aria-label="Exemples de questions">
+            {EXAMPLE_QUESTIONS.slice(0, 6).map((q) => (
+              <form key={q} action={askRadarAction}><input type="hidden" name="q" value={q} /><button type="submit" className="chip chip--outline" style={{ cursor: "pointer", border: 0 }}>{q}</button></form>
+            ))}
+          </div>
+        )}
+        {asked && (asked.refused ? (
+          <div className="banner banner--warning" role="status"><span>{asked.refusal}</span></div>
+        ) : (
+          <>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }} aria-label="Ce que j'ai compris">
+              <span className="small" style={{ fontWeight: 600 }}>Ce que j&apos;ai compris :</span>
+              {queryChips(asked).map((c) => (
+                <Link key={c.label} className="chip chip--accent" href={`/radar?${new URLSearchParams({ q: sp.q ?? "", f: encodeQuery(c.without) })}`} title="Retirer ce filtre">{c.label} ×</Link>
+              ))}
+              {queryChips(asked).length === 0 && <span className="muted small">aucun filtre : tout le radar</span>}
+              <Link href="/radar" className="small">Effacer</Link>
+            </div>
+            <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }} aria-label="Réponse">
+              {answers!.map((r) => <li key={r.id}><Link href={`/accounts/${r.id}?tab=radar`}><strong>{r.name}</strong></Link> <span className="muted small">· chaleur {r.heat}{r.reasons.length ? ` · ${r.reasons.join(" · ")}` : ""}</span></li>)}
+              {answers!.length === 0 && <li className="muted">Aucun compte ne correspond.</li>}
+            </ul>
+          </>
+        ))}
+      </section>
 
       <form className="card radar-filters" method="get" aria-label="Filtres">
         <div><label htmlFor="f-region">Région</label><select id="f-region" name="region" defaultValue={f.region ?? ""}><option value="">Toutes</option>{options.regions.map((r) => <option key={r}>{r}</option>)}</select></div>

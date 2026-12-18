@@ -998,6 +998,7 @@ model LeadFile {
   status        LeadFileStatus @default(DRAFT)
   sections      Json // { [key]: { title, content, sources, issues, validatedAt, validatedById, editedAt } }
   heatAtCreation Int?
+  heatValuesAtCreation Json? // heat components 0..1 when the file was created: features of the weight refit (WO-011)
   discardReason String?
   createdById   String?
   createdBy     User?          @relation("LeadFileCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)

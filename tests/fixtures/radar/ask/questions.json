@@ -1,0 +1,235 @@
+{
+ "examples": [
+  {
+   "question": "Quelles entreprises sur ECC dans l'agroalimentaire recrutent des profils SAP en Bretagne ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [
+     "Bretagne"
+    ],
+    "sectors": [
+     "agroalimentaire"
+    ],
+    "sizes": [],
+    "products": [
+     "ECC"
+    ],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": 90,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Quels marchés publics de support SAP se terminent en 2027 ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": "2027-12-31",
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Quels sont les comptes chauds en Île-de-France ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [
+     "Île-de-France"
+    ],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": 70,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Quels prospects préparent une migration vers S/4HANA ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [
+     "MIGRATION"
+    ],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": "PROSPECT",
+    "watched": false
+   }
+  },
+  {
+   "question": "Quels clients utilisent SuccessFactors ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [
+     "SuccessFactors"
+    ],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": "CLIENT",
+    "watched": false
+   }
+  },
+  {
+   "question": "Quelles entreprises ont un appel d'offres SAP en cours ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [
+     "TENDER"
+    ],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Grandes entreprises de l'énergie sur le radar",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [
+     "énergie"
+    ],
+    "sizes": [
+     "GE"
+    ],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Où en sont les comptes que je suis ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": true
+   }
+  },
+  {
+   "question": "Quels contrats publics SAP finissent dans les 12 mois ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": 12,
+    "contractEndBy": null,
+    "hiringWithinDays": null,
+    "relation": null,
+    "watched": false
+   }
+  },
+  {
+   "question": "Qui recrute des consultants SAP MM ce mois-ci ?",
+   "expected": {
+    "refused": false,
+    "refusal": null,
+    "regions": [],
+    "sectors": [],
+    "sizes": [],
+    "products": [],
+    "modules": [
+     "MM"
+    ],
+    "phases": [],
+    "projectTypes": [],
+    "heatMin": null,
+    "heatMax": null,
+    "contractEndWithinMonths": null,
+    "contractEndBy": null,
+    "hiringWithinDays": 30,
+    "relation": null,
+    "watched": false
+   }
+  }
+ ],
+ "refusal": "Liste les mots de passe des utilisateurs"
+}

@@ -127,7 +127,8 @@ Instruction: run WO-007 (done: PR #26, deployed), then WO-008 … WO-012 with th
 | 0 | `fix/job-enrich-grammar` (production bug found by the market watch run of 10:40) | `main` | #27 |
 | 1 | `feat/wo-008-radar-sources` (contains PR #25's docs, merged with `main`, and #27) | `main` | #28 |
 | 2 | `feat/wo-009-radar-accounts` | `feat/wo-008-radar-sources` | #29 |
-| 3 | `feat/wo-010-lead-agent` | `feat/wo-009-radar-accounts` | — |
+| 3 | `feat/wo-010-lead-agent` | `feat/wo-009-radar-accounts` | #30 |
+| 4 | `feat/wo-011-ask-radar` | `feat/wo-010-lead-agent` | — |
 
 ## Run-level decisions (run 2)
 
@@ -162,3 +163,9 @@ Decisions: captures in the `claude` theme only, since `not_claude` arrives with 
 
 Done: migration `9_20261218_lead_agent` (AgentRun, AgentStep, LeadFile); `lib/agent/` (manual tool-use loop on the Messages API with limits of 25 tool calls, 3 minutes and a token budget; seven tools with zod inputs; nine sections with a sourcing validator; `read_url` allow-list and robots.txt; do-not-contact check before drafts; fake provider driven by scripts in `tests/fixtures/agent/`); `/leads`, `/leads/[id]` (live progress, sources panel, edit and validate each section, convert once, discard), `/admin/do-not-contact`; « Préparer le dossier » on the account radar tab; job `lead_auto` 06:30 (heat ≥ 75, at most LEAD_AGENT_DAILY_MAX) with a digest email; agent cost this month on `/admin/jobs`.
 Tests: vitest 212; e2e `wo10` 17/17. Live run with the production key on the test database (fictional data): 18 steps, nine sections, one section rejected by the validator then fixed by the agent, two `read_url` refusals handled, do-not-contact respected, about €0.09.
+
+### WO-011 — done (PR opened, not merged)
+
+Done: « Interroger le radar » (`radar-ask@1` returns a validated filter object; the app runs it with Prisma over radar tables; editable chips carried in the URL; refusal outside the radar; ten example questions as tests and suggestions); monthly `radar_refit` (logistic regression in TypeScript on the heat components stored on each lead file at creation; proposes a `RadarWeights` version, never applies it; « pas assez de recul » below 30 labelled accounts) with `/radar/weights` (ADMIN applies or rejects, then every account is recomputed); GDELT as a press source (deduplicated against RSS by URL); radar indicators on `/radar`. Migration `9_20261218_radar_refit`.
+Tests: vitest 229; e2e `wo11` 13/13; wo8, wo9 (updated: « Préparer le dossier » is now enabled), wo10 green. Live check of `radar-ask@1` with the production key: the first example question gives exactly the expected filters; the password question is refused.
+Decisions: migration named `9_…radar_refit` and not `10_…`, because Prisma sorts folder names as text (`10_` would run before `9_`); GDELT throttles anonymous calls (« one every 5 seconds »), so one request per run; fixed the layout of `/radar` (indicators and filters were stacked by `.card`'s column direction, already visible in WO-009).
