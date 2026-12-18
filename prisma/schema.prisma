@@ -129,6 +129,7 @@ model User {
   dismissedSignals   MarketSignal[]       @relation("SignalDismissedBy")
   convertedSignals   MarketSignal[]       @relation("SignalConvertedBy")
   endClientDecisions EndClientGuess[]     @relation("EndClientDecidedBy")
+  accountWatches     AccountWatch[]
   validatedReports   ActivityReport[]     @relation("ReportValidator")
 }
 
@@ -330,6 +331,13 @@ model Account {
   owner     User?         @relation("AccountOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @default(now()) @updatedAt
+  // F6 radar (WO-009): recomputed from the facts
+  sapPicture       Json?
+  pictureUpdatedAt DateTime?
+  heat             Int?
+  heatBreakdown    Json?
+  heatHistory      Json? // [{ week: "2026-W51", heat }], last 12
+  companyCategory  String? // PME | ETI | GE, from the company register
 
   contacts      Contact[]
   opportunities Opportunity[]
@@ -338,8 +346,10 @@ model Account {
   facts         Fact[]
   missions      Mission[]
   signals       MarketSignal[]
+  watches       AccountWatch[]
 
   @@index([name])
+  @@index([heat])
   @@index([status])
   @@index([ownerId])
 }
@@ -891,4 +901,36 @@ model DoNotContact {
   siren     String?
   reason    String
   createdAt DateTime @default(now())
+}
+
+enum WeightsStatus {
+  ACTIVE
+  PROPOSED
+  REJECTED
+  RETIRED
+}
+
+// Heat weights, versioned (WO-009; WO-011 proposes refits).
+model RadarWeights {
+  id          String        @id @default(cuid())
+  version     Int           @unique
+  weights     Json // { need, timing, fit, access, momentum } summing to 100
+  status      WeightsStatus @default(PROPOSED)
+  sampleSize  Int?
+  notes       String?
+  createdAt   DateTime      @default(now())
+  appliedAt   DateTime?
+  appliedById String?
+}
+
+model AccountWatch {
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId      String
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  lastNotifiedAt DateTime?
+
+  @@id([userId, accountId])
+  @@index([accountId])
 }

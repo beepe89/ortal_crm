@@ -11,6 +11,7 @@ import { press } from "@/lib/radar/sources/press";
 import { jobs } from "@/lib/radar/sources/jobs";
 import { extractFacts, RADAR_PROMPT_VERSION, textHash } from "@/lib/radar/extract";
 import { resolveCompany } from "@/lib/radar/resolve";
+import { refreshRadarAccounts } from "@/lib/radar/account";
 import type { CollectContext, Collector, RawEvidence } from "@/lib/radar/types";
 
 const DAY = 86_400_000;
@@ -122,8 +123,15 @@ export async function runRadarCollect(now: Date): Promise<JobStats> {
     for (const k of Object.keys(t) as (keyof SourceStats)[]) t[k] += s[k];
     return t;
   }, emptyStats());
+  // pictures and heat of the radar accounts (also when nothing new: pressure and momentum move with time)
+  let accountsRefreshed = 0;
+  try {
+    accountsRefreshed = await refreshRadarAccounts(now);
+  } catch (e) {
+    errors.push(`Comptes : ${e instanceof Error ? e.message.slice(0, 200) : String(e)}`);
+  }
   const bySource = Object.entries(perSource).map(([k, s]) => `${k} : ${s.fetched} lus, ${s.new} nouveaux, ${s.resolved} rattachés, ${s.pending} en attente, ${s.facts} faits${s.dropped ? `, ${s.dropped} écartés (citation absente)` : ""}`);
-  return { ...total, ...usage, providerCalls: fakeCallCount() - fakeBefore, bySource, errors };
+  return { ...total, ...usage, accountsRefreshed, providerCalls: fakeCallCount() - fakeBefore, bySource, errors };
 }
 
 /** Retention (spec F6, compliance): evidence text kept 24 months; facts, links and titles stay. */
