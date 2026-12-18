@@ -23,7 +23,7 @@ await A.goto(`${base}/profiles`); ok(await A.locator(M+'.status-dot--danger').co
 // ---- seeded import: nothing written before apply, LOWER unticked by default
 const before=sql(`select title from "Consultant" where id='${alice}'`);
 await A.goto(`${base}/profiles/${alice}`); await A.click('a:has-text("Vérifier les changements")'); await A.waitForURL('**/import/**');
-ok(before==='Cheffe de projet S/4HANA' && level(alice,'SAP Fiori / UX')==='3','rien n\'est écrit avant « Appliquer »');
+ok(before==='Cheffe de projet S/4HANA' && level(alice,'SAP Fiori / UX')==='2','rien n\'est écrit avant « Appliquer »');
 const lowerBox=A.locator('tr',{hasText:'SAP Fiori / UX'}).locator('input[type=checkbox]');
 ok(!(await lowerBox.isChecked()) && (await A.locator('tr',{hasText:'SAP Fiori / UX'}).textContent()).includes('Plus bas'),'proposition « Plus bas » décochée par défaut');
 ok((await A.locator('tr',{hasText:'S/4HANA SD (ventes)'}).first().textContent()).includes('Nouveau') && (await body(A)).includes('Hors catalogue'),'nouvelle compétence (alias SAP SD) et hors catalogue');
@@ -33,8 +33,8 @@ await A.locator('tr',{hasText:'SAP Analytics Cloud'}).locator('input[type=checkb
 await A.click('button:has-text("Appliquer à la fiche")'); await A.waitForURL(`**/profiles/${alice}?imported=*`);
 ok((await body(A)).includes('Import appliqué'),'import appliqué');
 ok(sql(`select title||'|'||location from "Consultant" where id='${alice}'`)==='Consultante SAP FI-CO senior · S/4HANA|Lyon','titre et localisation écrits');
-ok(level(alice,'SAP Fiori / UX')==='3','« Plus bas » non coché : niveau actuel conservé');
-ok(level(alice,'S/4HANA SD (ventes)')==='3' && level(alice,'Group Reporting')==='3','compétence nouvelle + hors catalogue créée par l\'admin');
+ok(level(alice,'SAP Fiori / UX')==='2','« Plus bas » non coché : niveau actuel conservé');
+ok(level(alice,'S/4HANA SD (ventes)')==='2' && level(alice,'Group Reporting')==='2','compétence nouvelle + hors catalogue créée par l\'admin');
 ok(sql(`select count(*) from "Skill" where name='SAP Analytics Cloud'`)==='0','compétence décochée non créée');
 ok(sql(`select count(*) from "Experience" where "consultantId"='${alice}'`)==='3' && sql(`select count(*) from "Certification" where "consultantId"='${alice}'`)==='1','expériences et certification ajoutées');
 ok(sql(`select count(*) from "AuditLog" where action='profile.import_apply'`)==='1' && sql(`select count(*) from "StoredFile" where "deleteAfter" is not null`)==='1','journal d\'audit + fichier programmé pour suppression à 30 jours');
@@ -49,7 +49,7 @@ await Al.click('button:has-text("Appliquer à la fiche")'); await Al.waitForURL(
 ok(sql(`select count(*) from "SkillProposal" where "consultantId"='${alice}' and status='PENDING'`)==='1' && sql(`select count(*) from "Skill" where name='SAP Analytics Cloud'`)==='0','hors catalogue par une consultante : en attente, pas de compétence créée');
 await A.goto(`${base}/profiles/${alice}`); ok((await body(A)).includes('hors catalogue en attente') && (await body(A)).includes('SAP Analytics Cloud'),'admin : proposition listée sur la fiche');
 await A.locator('form:has(input[name=proposalId])').locator('button',{hasText:'Créer au catalogue'}).click(); await A.waitForTimeout(1500);
-ok(sql(`select count(*) from "Skill" where name='SAP Analytics Cloud'`)==='1' && level(alice,'SAP Analytics Cloud')==='3','admin : compétence créée au catalogue et rattachée');
+ok(sql(`select count(*) from "Skill" where name='SAP Analytics Cloud'`)==='1' && level(alice,'SAP Analytics Cloud')==='2','admin : compétence créée au catalogue et rattachée');
 
 // ---- consultant cannot see others' import, file, supplier
 const bobImport=sql(`insert into "ProfileImport"(id,"consultantId","sourceType","fileName","fileHash",extracted,model,"promptVersion","createdById") select 'imp-bob','${bob}','CV','cv.pdf','h','{"fullName":null,"title":null,"location":null,"summary":null,"experiences":[],"certifications":[],"skills":[]}','fake-llm','cv-extract@1',id from "User" where email='admin@ortal.fr' returning id`);

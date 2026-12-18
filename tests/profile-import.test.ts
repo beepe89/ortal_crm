@@ -30,7 +30,7 @@ describe("skill mapping", () => {
 });
 
 describe("level from years", () => {
-  it.each([[null, 2], [1, 2], [2, 3], [4.5, 3], [5, 4], [10, 4], [11, 5]])("%s years → %i", (y, l) => {
+  it.each([[null, 1], [1, 1], [2, 2], [4.5, 2], [5, 3], [10, 3], [11, 4]])("%s years → %i", (y, l) => {
     expect(levelFromYears(y as number | null)).toBe(l);
   });
 });
@@ -48,7 +48,7 @@ const extraction = (over: Partial<CvExtraction> = {}): CvExtraction => ({
 const current = {
   title: "Consultante FI-CO",
   location: "Paris",
-  skills: [{ skillId: "fiori", level: 3 }, { skillId: "fi", level: 5 }],
+  skills: [{ skillId: "fiori", level: 2 }, { skillId: "fi", level: 4 }],
   experiences: [{ id: "e1", title: "Consultante FI", client: "Groupe Kerlan", startDate: new Date(Date.UTC(2024, 0, 1)), endDate: new Date(Date.UTC(2026, 1, 1)) }],
   certifications: [{ name: "SAP Activate" }],
 };

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Proposal, ProposalKind, Section } from "@/lib/profile-import";
+import { SKILL_LEVELS } from "@/lib/skill-levels";
 
 // Review screen of a CV import (docs/design/screens/cv-import): one table per section, current vs proposed
 // value, evidence quote, checkbox per line; a sticky bar applies the ticked lines.
@@ -116,7 +117,7 @@ export function ImportReview({
                               aria-label={`Niveau retenu pour ${p.label}`}
                               style={{ width: 140, padding: "4px 8px", fontSize: 13 }}
                             >
-                              {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>Niveau {l}</option>)}
+                              {SKILL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
                             </select>
                           )}
                           {p.detail && (

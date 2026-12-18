@@ -98,15 +98,15 @@ describe("skills and score", () => {
   const aliases = [{ alias: "sap fi-co", skillId: "fi" }, { alias: "sap sd", skillId: "sd" }];
   const e = (skills: [string, number][]) => ({ skills: skills.map(([name, level]) => ({ name, level, evidence: "" })) }) as unknown as JobEnrichment;
   it("maps extracted skills to the catalogue, highest level wins, unknown ones kept aside", () => {
-    const r = requirementsOf([e([["SAP FI-CO", 4], ["SAP SD", 3]]), e([["SAP SD", 4], ["SAP CCM", 3]])], catalog, aliases);
-    expect(r.requirements).toEqual([{ skillId: "fi", levelRequired: 4, headcount: 1 }, { skillId: "sd", levelRequired: 4, headcount: 1 }]);
+    const r = requirementsOf([e([["SAP FI-CO", 3], ["SAP SD", 2]]), e([["SAP SD", 3], ["SAP CCM", 2]])], catalog, aliases);
+    expect(r.requirements).toEqual([{ skillId: "fi", levelRequired: 3, headcount: 1 }, { skillId: "sd", levelRequired: 3, headcount: 1 }]);
     expect(r.unmapped).toEqual(["SAP CCM"]);
   });
   const bench: BenchConsultant[] = [
-    { id: "a", name: "Alice", levels: new Map([["fi", 5], ["pm", 5]]), staffings: [{ startDate: new Date("2026-11-01"), endDate: new Date("2027-01-31"), allocation: 100 }] },
-    { id: "b", name: "Bob", levels: new Map([["sd", 4]]), staffings: [] },
+    { id: "a", name: "Alice", levels: new Map([["fi", 4], ["pm", 4]]), staffings: [{ startDate: new Date("2026-11-01"), endDate: new Date("2027-01-31"), allocation: 100 }] },
+    { id: "b", name: "Bob", levels: new Map([["sd", 3]]), staffings: [] },
   ];
-  const base = { requirements: [{ skillId: "fi", levelRequired: 4, headcount: 1 }], bench, start: new Date("2027-02-01T00:00:00Z"), lastSeenAt: new Date("2026-12-17T00:00:00Z"), today: NOW };
+  const base = { requirements: [{ skillId: "fi", levelRequired: 3, headcount: 1 }], bench, start: new Date("2027-02-01T00:00:00Z"), lastSeenAt: new Date("2026-12-17T00:00:00Z"), today: NOW };
   it("scores an end client with a fitting consultant free at start, and explains it", () => {
     const r = scoreSignal({ ...base, kind: "END_CLIENT", posterTypes: ["END_CLIENT"], accountStatus: "CLIENT" });
     expect(r.breakdown.map((p) => p.points)).toEqual([40, 25, 15, 10, 10]);

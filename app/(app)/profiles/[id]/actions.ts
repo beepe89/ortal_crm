@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { dateField, numField, withError } from "@/lib/forms";
 import { SPONSORSHIP_TYPES, isIn, overlaps } from "@/lib/crm";
 import { isSeniority } from "@/lib/users";
+import { parseSkillLevel } from "@/lib/skill-levels";
 
 const back = (consultantId: string, error?: string): never =>
   redirect(error ? withError(`/profiles/${consultantId}`, error) : `/profiles/${consultantId}#incentives`);
@@ -131,7 +132,7 @@ export async function updateProfileAction(fd: FormData) {
   const skills = await prisma.skill.findMany({ select: { id: true } });
   const levels = skills
     .filter((s) => fd.get(`skill-${s.id}`) === "on")
-    .map((s) => ({ skillId: s.id, level: Math.min(5, Math.max(1, Math.round(Number(fd.get(`level-${s.id}`))) || 3)) }));
+    .map((s) => ({ skillId: s.id, level: parseSkillLevel(fd.get(`level-${s.id}`)) }));
 
   const changes: Record<string, { from: string | null; to: string | null }> = {};
   for (const k of ["title", "seniority", "location", "phone", "targetRate", "dailyCost"] as const) {

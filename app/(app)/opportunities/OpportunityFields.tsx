@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ACCOUNT_STATUS_LABELS, STAGES, STAGE_LABELS } from "@/lib/crm";
+import { SKILL_LEVELS, DEFAULT_SKILL_LEVEL } from "@/lib/skill-levels";
 
 type Defaults = {
   title?: string;
@@ -113,8 +114,8 @@ export function OpportunityFields({
                 <label htmlFor={`skill-${s.id}`} style={{ margin: 0, fontWeight: 400, color: "var(--ink)" }}>
                   {s.name} <span className="muted">({s.category})</span>
                 </label>
-                <select name={`level-${s.id}`} aria-label={`Niveau requis ${s.name}`} defaultValue={String(cur?.level ?? 3)} style={{ width: "90px" }}>
-                  {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>niv. {l}</option>)}
+                <select name={`level-${s.id}`} aria-label={`Niveau requis ${s.name}`} defaultValue={String(cur?.level ?? DEFAULT_SKILL_LEVEL)} style={{ width: "110px" }}>
+                  {SKILL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
                 </select>
                 <input
                   type="number"

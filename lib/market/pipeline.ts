@@ -12,6 +12,7 @@ import { companyKey, contentHash, displayName, duplicateKey, enrichmentInput, me
 import { scoreSignal, type BenchConsultant } from "@/lib/market/scoring";
 import type { Requirement } from "@/lib/matching";
 import type { JobStats } from "@/lib/jobs/run";
+import { MAX_SKILL_LEVEL } from "@/lib/skill-levels";
 
 const DAY = 86_400_000;
 export const SIGNAL_WINDOW_DAYS = 60;
@@ -36,7 +37,7 @@ export function requirementsOf(enrichments: JobEnrichment[], catalog: { id: stri
       const id = mapSkill(s.name, catalog, aliases);
       if (!id) { unmapped.add(s.name); continue; }
       const cur = req.get(id);
-      req.set(id, { skillId: id, levelRequired: Math.max(cur?.levelRequired ?? 0, s.level), headcount: 1 });
+      req.set(id, { skillId: id, levelRequired: Math.min(MAX_SKILL_LEVEL, Math.max(cur?.levelRequired ?? 0, s.level)), headcount: 1 });
     }
   }
   return { requirements: [...req.values()], unmapped: [...unmapped] };

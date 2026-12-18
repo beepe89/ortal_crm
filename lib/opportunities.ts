@@ -2,6 +2,7 @@ import type { OppStage } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dateField, numField } from "@/lib/forms";
 import { STAGES, isIn } from "@/lib/crm";
+import { parseSkillLevel } from "@/lib/skill-levels";
 
 export type OpportunityInput = {
   title: string;
@@ -52,7 +53,7 @@ export async function readOpportunityForm(
     .filter((s) => fd.get(`skill-${s.id}`) === "on")
     .map((s) => ({
       skillId: s.id,
-      levelRequired: Math.min(5, Math.max(1, Math.round(Number(fd.get(`level-${s.id}`))) || 3)),
+      levelRequired: parseSkillLevel(fd.get(`level-${s.id}`)),
       headcount: Math.max(1, Math.round(Number(fd.get(`headcount-${s.id}`))) || 1),
     }));
 

@@ -110,15 +110,15 @@ async function main() {
 
   const c1 = await ensureConsultant(
     "alice@ortal.fr", "Alice Martin", "Cheffe de projet S/4HANA", "SENIOR", "Paris", 900,
-    { "S/4HANA Finance (FI)": 5, "Gestion de projet SAP": 5, "Conduite du changement": 4, "SAP Fiori / UX": 3 },
+    { "S/4HANA Finance (FI)": 4, "Gestion de projet SAP": 4, "Conduite du changement": 3, "SAP Fiori / UX": 2 },
   );
   const c2 = await ensureConsultant(
     "bob@ortal.fr", "Bob Dupont", "Expert fonctionnel MM", "CONFIRMED", "Lyon", 750,
-    { "S/4HANA MM (achats)": 5, "S/4HANA SD (ventes)": 4, "ABAP": 2 },
+    { "S/4HANA MM (achats)": 4, "S/4HANA SD (ventes)": 3, "ABAP": 1 },
   );
   const c3 = await ensureConsultant(
     "chloe@ortal.fr", "Chloé Bernard", "Consultante SuccessFactors", "JUNIOR", "Paris", 550,
-    { "SAP SuccessFactors": 4, "Conduite du changement": 3 },
+    { "SAP SuccessFactors": 3, "Conduite du changement": 2 },
   );
 
   const ensureAccount = async (name: string, data: Omit<Prisma.AccountUncheckedCreateInput, "name">) =>
@@ -171,9 +171,9 @@ async function main() {
       },
       requiredSkills: {
         create: [
-          { skillId: skillId("S/4HANA Finance (FI)"), levelRequired: 5, headcount: 1 },
-          { skillId: skillId("S/4HANA MM (achats)"), levelRequired: 4, headcount: 2 },
-          { skillId: skillId("Gestion de projet SAP"), levelRequired: 4, headcount: 1 },
+          { skillId: skillId("S/4HANA Finance (FI)"), levelRequired: 4, headcount: 1 },
+          { skillId: skillId("S/4HANA MM (achats)"), levelRequired: 3, headcount: 2 },
+          { skillId: skillId("Gestion de projet SAP"), levelRequired: 3, headcount: 1 },
         ],
       },
     },

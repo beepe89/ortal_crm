@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { SENIORITIES, SENIORITY_LABELS } from "@/lib/users";
 import { updateProfileAction } from "../actions";
+import { SKILL_LEVELS, DEFAULT_SKILL_LEVEL } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +69,7 @@ export default async function EditProfilePage({
               </div>
             )}
             <div className="full">
-              <label>Compétences et niveau (1 à 5)</label>
+              <label>Compétences et niveau</label>
               <div className="form-grid">
                 {skills.map((s) => (
                   <div key={s.id} className="row">
@@ -76,8 +77,8 @@ export default async function EditProfilePage({
                     <label htmlFor={`skill-${s.id}`} style={{ margin: 0, fontWeight: 400, color: "var(--ink)", flex: 1 }}>
                       {s.name} <span className="muted">({s.category})</span>
                     </label>
-                    <select name={`level-${s.id}`} aria-label={`Niveau ${s.name}`} defaultValue={String(level.get(s.id) ?? 3)} style={{ width: 90 }}>
-                      {[1, 2, 3, 4, 5].map((l) => <option key={l} value={l}>niv. {l}</option>)}
+                    <select name={`level-${s.id}`} aria-label={`Niveau ${s.name}`} defaultValue={String(level.get(s.id) ?? DEFAULT_SKILL_LEVEL)} style={{ width: 110 }}>
+                      {SKILL_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
                     </select>
                   </div>
                 ))}

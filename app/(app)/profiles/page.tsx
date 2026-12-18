@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { SENIORITY_LABELS } from "@/lib/users";
 import { COMPLIANCE_LABELS, supplierCompliance } from "@/lib/compliance";
 import { canImportCv } from "@/lib/profile-access";
+import { skillLevelLabel } from "@/lib/skill-levels";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function ProfilesPage({ searchParams }: { searchParams: Pro
                     <td>{c.title}</td>
                     <td>{SENIORITY_LABELS[c.seniority]}</td>
                     <td>{c.location ?? "—"}</td>
-                    <td className="small">{c.skills.slice(0, 3).map((s) => `${s.skill.name} (${s.level})`).join(", ") || "—"}</td>
+                    <td className="small">{c.skills.slice(0, 3).map((s) => `${s.skill.name} (${skillLevelLabel(s.level)})`).join(", ") || "—"}</td>
                     <td className="r">{c._count.staffings}</td>
                   </tr>
                 );
