@@ -4,7 +4,7 @@ import { isJunkCompany, knownIntermediary, posterTypeOf } from "@/lib/market/int
 import { assignMissions, jaccard, shingles, type MissionInput } from "@/lib/market/mission";
 import { candidatesFor, directMatch, pickWebMissions, MAX_CANDIDATES, type PostingView } from "@/lib/market/end-client";
 import { cleanWebGuess } from "@/lib/market/web-search";
-import { fakeJobDefault } from "@/lib/llm/prompts/job-enrich";
+import { fakeCluesDefault, toClues } from "@/lib/llm/prompts/job-clues";
 import { meetsTargets, runEndClientEval } from "@/lib/market/end-client-eval";
 
 const d = (s: string) => new Date(`${s}T09:00:00Z`);
@@ -133,8 +133,8 @@ describe("web search", () => {
 
 describe("clues (fake reader)", () => {
   it("reads sector, size, site and programme", () => {
-    const e = fakeJobDefault("Titre : Consultant SAP FI-CO\nEntreprise : Nexalis Consulting\nLieu : Lyon\nContrat : non précisé\n\nPour un grand groupe industriel lyonnais, programme Phoenix de migration S/4HANA.");
-    expect(e.clues).toMatchObject({ sector: { value: "industrie", nafSection: "C" }, companySize: { value: "GE" }, site: { department: "69" }, program: { value: "programme Phoenix" } });
+    const c = toClues(fakeCluesDefault("Titre : Consultant SAP FI-CO\nEntreprise : Nexalis Consulting\nLieu : Lyon\nContrat : non précisé\n\nPour un grand groupe industriel lyonnais, programme Phoenix de migration S/4HANA."));
+    expect(c).toMatchObject({ sector: { value: "industrie", nafSection: "C" }, companySize: { value: "GE" }, site: { department: "69" }, program: { value: "programme Phoenix" } });
   });
 });
 

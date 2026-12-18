@@ -21,7 +21,7 @@ Scenario scripts run against a throw-away Docker stack on seed data. They are no
 Run one from the repository root (needs Docker and `npx playwright install chromium` once):
 
 ```bash
-export SESSION_SECRET=testsecret-0123456789abcdef POSTGRES_PASSWORD=testpw APP_PORT=3999 COMPANY_LOOKUP=fake APP_BASE_URL=http://localhost:3999 MARKET_DEMO=true MARKET_SOURCES=france_travail,adzuna ADZUNA_APP_ID= ADZUNA_APP_KEY= FRANCE_TRAVAIL_CLIENT_ID= ANTHROPIC_API_KEY=
+export SESSION_SECRET=testsecret-0123456789abcdef POSTGRES_PASSWORD=testpw APP_PORT=3999 COMPANY_LOOKUP=fake APP_BASE_URL=http://localhost:3999 MARKET_DEMO=true MARKET_SOURCES=france_travail,adzuna ADZUNA_APP_ID= ADZUNA_APP_KEY= FRANCE_TRAVAIL_CLIENT_ID= ANTHROPIC_API_KEY= END_CLIENT_WEB_SEARCH=false
 docker compose -p ortaltest --profile seed build
 docker compose -p ortaltest down -v && FEATURE_INCENTIVES=true docker compose -p ortaltest up -d && sleep 10
 docker compose -p ortaltest --profile seed run --rm seed
